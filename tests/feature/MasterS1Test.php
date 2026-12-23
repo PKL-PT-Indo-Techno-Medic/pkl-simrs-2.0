@@ -39,6 +39,9 @@ final class MasterS1Test extends CIUnitTestCase
             ->getRowArray();
 
         $sessionData = [
+            'logged_in'     => true,
+            'user_id'       => (int) $admisi['id'],
+            'login_time'    => time(),
             'user' => [
                 'id'           => (int) $admisi['id'],
                 'role_id'      => (int) $admisi['role_id'],
@@ -205,6 +208,9 @@ final class MasterS1Test extends CIUnitTestCase
             ->getRowArray();
 
         return [
+            'logged_in'     => true,
+            'user_id'       => (int) $admin['id'],
+            'login_time'    => time(),
             'user' => [
                 'id'           => (int) $admin['id'],
                 'role_id'      => (int) $admin['role_id'],

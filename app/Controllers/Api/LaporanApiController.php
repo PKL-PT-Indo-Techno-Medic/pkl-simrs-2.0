@@ -100,7 +100,7 @@ class LaporanApiController extends BaseAdminApiController
                 $this->csvSafe($row['nama_lengkap'] ?? ''),
                 $this->csvSafe($row['nik_masked'] ?? '-'),
                 $this->csvSafe($row['no_bpjs_masked'] ?? '-'),
-                $this->csvSafe('Zona ' . ($row['zona_layanan'] ?? '')),
+                $this->csvSafe('Zona ' . preg_replace('/^ZONA_/i', '', (string) ($row['zona_layanan'] ?? ''))),
                 $this->csvSafe($row['nama_poli'] ?? ''),
                 $this->csvSafe($row['nama_dokter'] ?? ''),
                 $this->csvSafe($row['sesi'] ?? ''),

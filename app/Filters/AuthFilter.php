@@ -2,7 +2,6 @@
 
 namespace App\Filters;
 
-use App\Models\PasienModel;
 use App\Models\UserModel;
 use CodeIgniter\Filters\FilterInterface;
 use CodeIgniter\HTTP\IncomingRequest;
@@ -44,19 +43,9 @@ class AuthFilter implements FilterInterface
 
         $pasienId = ! empty($dbUser['pasien_id'])
             ? (int) $dbUser['pasien_id']
-            : (! empty($user['pasien_id']) ? (int) $user['pasien_id'] : null);
-        if ($pasienId === null && strtoupper((string) ($dbUser['kode_role'] ?? '')) === 'PASIEN') {
-            $cleanNama = trim((string) preg_replace('/\s*\([^)]*\)\s*$/', '', (string) $dbUser['nama_lengkap']));
-            $pasienRow = (new PasienModel())
-                ->where('status_pasien', 'AKTIF')
-                ->groupStart()
-                    ->where('no_rm', $dbUser['username'])
-                    ->orWhere('LOWER(nama_lengkap)', strtolower((string) $dbUser['nama_lengkap']))
-                    ->orWhere('LOWER(nama_lengkap)', strtolower($cleanNama))
-                ->groupEnd()
-                ->first();
-            $pasienId = is_array($pasienRow) ? (int) $pasienRow['id'] : null;
-        }
+            : (! empty($user['pasien_id'])
+                ? (int) $user['pasien_id']
+                : (new UserModel())->resolvePasienIdForUser($dbUser));
 
         // Segarkan data role/nama dan last_activity
         $session->set('user', [

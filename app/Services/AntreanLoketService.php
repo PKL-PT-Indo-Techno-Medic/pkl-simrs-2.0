@@ -59,12 +59,15 @@ class AntreanLoketService
         $tipeLoket = self::JENIS_MAP[$rawJenis]['tipe_loket'];
         $prefix    = self::JENIS_MAP[$rawJenis]['prefix'];
 
-        $db      = Database::connect();
-        $tz      = new DateTimeZone('Asia/Jakarta');
-        $now     = new DateTimeImmutable('now', $tz);
-        $today   = $now->format('Y-m-d');
-        $nowSql  = $now->format('Y-m-d H:i:s');
-        $task1Ms = (int) round(microtime(true) * 1000);
+        $db           = Database::connect();
+        $loketTable   = $db->prefixTable('loket_admisi');
+        $antreanTable = $db->prefixTable('antrean_loket');
+        $forUpdate    = $db->DBDriver === 'Postgre' ? "\n                 FOR UPDATE" : '';
+        $tz           = new DateTimeZone('Asia/Jakarta');
+        $now          = new DateTimeImmutable('now', $tz);
+        $today        = $now->format('Y-m-d');
+        $nowSql       = $now->format('Y-m-d H:i:s');
+        $task1Ms      = (int) round(microtime(true) * 1000);
 
         $db->transBegin();
         $txActive = true;
@@ -74,15 +77,14 @@ class AntreanLoketService
             //    Prioritas: (1) cocok zona + tipe_loket, (2) cocok zona saja, (3) loket buka pertama.
             $loketQuery = $db->query(
                 "SELECT id, kode_loket, nama_loket, zona_layanan, tipe_loket
-                 FROM loket_admisi
+                 FROM {$loketTable}
                  WHERE status_buka = TRUE
                  ORDER BY
                    CASE WHEN zona_layanan = ? AND tipe_loket = ? THEN 0
                         WHEN zona_layanan = ? THEN 1
                         ELSE 2 END,
                    id ASC
-                 LIMIT 1
-                 FOR UPDATE",
+                 LIMIT 1{$forUpdate}",
                 [$zona, $tipeLoket, $zona]
             );
 
@@ -99,9 +101,9 @@ class AntreanLoketService
 
             // 2. Hitung nomor urut hari ini pada loket terkunci (tanpa FOR UPDATE).
             $countQuery = $db->query(
-                'SELECT COUNT(*) AS total
-                 FROM antrean_loket
-                 WHERE loket_id = ? AND tgl_antrean = ?',
+                "SELECT COUNT(*) AS total
+                 FROM {$antreanTable}
+                 WHERE loket_id = ? AND tgl_antrean = ?",
                 [(int) $loket['id'], $today]
             );
 
@@ -113,23 +115,22 @@ class AntreanLoketService
             $nomorTiket = sprintf('Z%d%s-%03d', $zonaNo, $prefix, $nextUrut);
 
             // 3. Insert sesuai 11 kolom resmi antrean_loket SKPL (tanpa created_at/updated_at).
-            $insertQuery = $db->query(
-                "INSERT INTO antrean_loket (
-                    loket_id, user_admisi_id, tgl_antrean, nomor_antrean_loket,
-                    jenis_antrean, waktu_ambil, waktu_panggil, waktu_selesai,
-                    jumlah_panggil, status_panggil
-                 ) VALUES (?, NULL, ?, ?, ?, ?, NULL, NULL, 0, 'MENUNGGU')
-                 RETURNING id, loket_id, user_admisi_id, tgl_antrean, nomor_antrean_loket,
-                           jenis_antrean, waktu_ambil, waktu_panggil, waktu_selesai,
-                           jumlah_panggil, status_panggil",
-                [(int) $loket['id'], $today, $nomorTiket, $jenis, $nowSql]
-            );
+            $insertData = [
+                'loket_id'            => (int) $loket['id'],
+                'user_admisi_id'      => null,
+                'tgl_antrean'         => $today,
+                'nomor_antrean_loket' => $nomorTiket,
+                'jenis_antrean'       => $jenis,
+                'waktu_ambil'         => $nowSql,
+                'waktu_panggil'       => null,
+                'waktu_selesai'       => null,
+                'jumlah_panggil'      => 0,
+                'status_panggil'      => 'MENUNGGU',
+            ];
+            $db->table('antrean_loket')->insert($insertData);
+            $newId = (int) $db->insertID();
+            $row   = $db->table('antrean_loket')->where('id', $newId)->get()->getRowArray();
 
-            if ($insertQuery === false) {
-                throw new RuntimeException('Gagal menyimpan tiket antrean: ' . ($db->error()['message'] ?? 'unknown DB error'));
-            }
-
-            $row = $insertQuery->getRowArray();
             if (! $row || $db->transStatus() === false) {
                 $db->transRollback();
                 $txActive = false;
@@ -169,6 +170,11 @@ class AntreanLoketService
         }
 
         $db           = Database::connect();
+        $loketTable   = $db->prefixTable('loket_admisi');
+        $antreanTable = $db->prefixTable('antrean_loket');
+        $isPg         = $db->DBDriver === 'Postgre';
+        $forUpdate    = $isPg ? "\n                     FOR UPDATE" : '';
+        $forUpdateA   = $isPg ? "\n                     FOR UPDATE OF a" : '';
         $tz           = new DateTimeZone('Asia/Jakarta');
         $now          = new DateTimeImmutable('now', $tz);
         $today        = $now->format('Y-m-d');
@@ -184,18 +190,17 @@ class AntreanLoketService
             if ($specificTicketId !== null) {
                 $ticketQuery = $db->query(
                     "SELECT a.*
-                     FROM antrean_loket a
+                     FROM {$antreanTable} a
                      WHERE a.id = ? AND a.status_panggil IN ('MENUNGGU', 'LEWAT')
-                     LIMIT 1
-                     FOR UPDATE",
+                     LIMIT 1{$forUpdate}",
                     [$specificTicketId]
                 );
             } else {
                 // Prioritaskan (1) jenis sesuai tipe loket & zona sama, (2) zona sama, (3) loket ini.
                 $ticketQuery = $db->query(
                     "SELECT a.*
-                     FROM antrean_loket a
-                     LEFT JOIN loket_admisi l ON l.id = a.loket_id
+                     FROM {$antreanTable} a
+                     LEFT JOIN {$loketTable} l ON l.id = a.loket_id
                      WHERE a.tgl_antrean = ? AND a.status_panggil = 'MENUNGGU'
                      ORDER BY
                        CASE WHEN l.zona_layanan = ? AND a.jenis_antrean = ? THEN 0
@@ -204,8 +209,7 @@ class AntreanLoketService
                             ELSE 3 END,
                        a.waktu_ambil ASC,
                        a.id ASC
-                     LIMIT 1
-                     FOR UPDATE OF a",
+                     LIMIT 1{$forUpdateA}",
                     [$today, $zonaLoket, $targetJenis ?? '', $zonaLoket, $loketAdmisiId]
                 );
             }
@@ -221,25 +225,16 @@ class AntreanLoketService
                 throw new RuntimeException('Tidak ada antrean MENUNGGU pada zona/loket ini.', 404);
             }
 
-            $updateQuery = $db->query(
-                "UPDATE antrean_loket
-                 SET loket_id = ?,
-                     user_admisi_id = ?,
-                     status_panggil = 'DIPANGGIL',
-                     jumlah_panggil = jumlah_panggil + 1,
-                     waktu_panggil = ?
-                 WHERE id = ?
-                 RETURNING id, loket_id, user_admisi_id, tgl_antrean, nomor_antrean_loket,
-                           jenis_antrean, waktu_ambil, waktu_panggil, waktu_selesai,
-                           jumlah_panggil, status_panggil",
-                [$loketAdmisiId, $petugasParam, $nowSql, (int) $ticketRow['id']]
-            );
+            $ticketId = (int) $ticketRow['id'];
+            $db->table('antrean_loket')->where('id', $ticketId)->update([
+                'loket_id'       => $loketAdmisiId,
+                'user_admisi_id' => $petugasParam,
+                'status_panggil' => 'DIPANGGIL',
+                'jumlah_panggil' => ((int) ($ticketRow['jumlah_panggil'] ?? 0)) + 1,
+                'waktu_panggil'  => $nowSql,
+            ]);
 
-            if ($updateQuery === false) {
-                throw new RuntimeException('Gagal memperbarui status panggilan tiket: ' . ($db->error()['message'] ?? 'unknown DB error'));
-            }
-
-            $updatedRow = $updateQuery->getRowArray();
+            $updatedRow = $db->table('antrean_loket')->where('id', $ticketId)->get()->getRowArray();
             if (! $updatedRow || $db->transStatus() === false) {
                 $db->transRollback();
                 $txActive = false;

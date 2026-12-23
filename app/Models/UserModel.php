@@ -145,4 +145,61 @@ class UserModel extends Model
 
         return $row;
     }
+
+    /**
+     * Tautkan akun PASIEN ke baris pasien aktif yang belum di-merge secara deterministik:
+     * Prioritas 1: kecocokan eksak no_rm = username
+     * Prioritas 2: kecocokan eksak LOWER(TRIM(nama_lengkap)) (dengan/tanpa akhiran kurung)
+     *
+     * @param array<string, mixed> $user
+     */
+    public function resolvePasienIdForUser(array $user): ?int
+    {
+        if (! empty($user['pasien_id'])) {
+            return (int) $user['pasien_id'];
+        }
+
+        if (strtoupper((string) ($user['kode_role'] ?? '')) !== 'PASIEN') {
+            return null;
+        }
+
+        $username  = trim((string) ($user['username'] ?? ''));
+        $rawName   = trim((string) ($user['nama_lengkap'] ?? ''));
+        $cleanName = trim((string) (preg_replace('/\s*\([^)]*\)\s*$/', '', $rawName) ?? $rawName));
+
+        // Prioritas 1: Username sama persis dengan no_rm (misal RM-0001)
+        if ($username !== '') {
+            $byRm = $this->db->table('pasien')
+                ->select('id')
+                ->where('UPPER(no_rm)', strtoupper($username))
+                ->where('merged_to_id IS NULL', null, false)
+                ->where('status_pasien', 'AKTIF')
+                ->get()
+                ->getRowArray();
+
+            if ($byRm) {
+                return (int) $byRm['id'];
+            }
+        }
+
+        // Prioritas 2: Kecocokan eksak nama_lengkap (tanpa LIKE agar tidak tertukar pasien lain)
+        $candidates = array_values(array_unique(array_filter([$rawName, $cleanName])));
+        foreach ($candidates as $name) {
+            $byExactName = $this->db->table('pasien')
+                ->select('id')
+                ->where('LOWER(TRIM(nama_lengkap))', mb_strtolower($name))
+                ->where('merged_to_id IS NULL', null, false)
+                ->where('status_pasien', 'AKTIF')
+                ->orderBy('id', 'ASC')
+                ->limit(1)
+                ->get()
+                ->getRowArray();
+
+            if ($byExactName) {
+                return (int) $byExactName['id'];
+            }
+        }
+
+        return null;
+    }
 }

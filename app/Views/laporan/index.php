@@ -9,8 +9,8 @@
             <input type="date" id="filterTglSelesai" class="input" value="<?= esc($today) ?>">
             <select id="filterZona" class="select">
                 <option value="">Semua Zona</option>
-                <option value="1">Zona 1</option>
-                <option value="2">Zona 2</option>
+                <option value="ZONA_1">Zona 1</option>
+                <option value="ZONA_2">Zona 2</option>
             </select>
             <select id="filterPoli" class="select">
                 <option value="">Semua Poliklinik</option>
@@ -205,7 +205,7 @@ const table = SimrsAdmin.createServerTable({
                 <div style="font-size:12px;color:#64748b;">NIK: ${esc(row.nik_masked)} · BPJS: ${esc(row.no_bpjs_masked)}</div>
             </td>
             <td>
-                <div>${esc(row.nama_poli)} <span class="badge badge-info">Z${esc(row.zona_layanan)}</span></div>
+                <div>${esc(row.nama_poli)} <span class="badge badge-info">Z${esc(String(row.zona_layanan || '').replace(/^ZONA_/i, ''))}</span></div>
                 <div style="font-size:12px;color:#64748b;">${esc(row.nama_dokter)} (${esc(row.sesi)})</div>
             </td>
             <td>

@@ -159,6 +159,43 @@ class RegistrationService
         $this->db->transBegin();
 
         try {
+            // 3.0. Kunci transaksi per (pasien_id, tgl_periksa) agar request paralel lintas poli antre (anti-race)
+            if ($this->db->DBDriver === 'Postgre') {
+                $this->db->query(
+                    'SELECT pg_advisory_xact_lock(hashtext(?))',
+                    ["simrs_reg_day_{$pasienId}_{$tglPeriksa}"]
+                );
+            }
+
+            // 3.0b. Aturan 1 pasien = maksimal 1 kunjungan aktif per tanggal periksa lintas seluruh poliklinik
+            $existingActiveDay = $this->db->query(
+                "SELECT r.id, r.kode_booking, r.nomor_antrean_poli, r.status_antrean,
+                        p.id AS poliklinik_id, p.nama_poli, kh.tgl_periksa
+                 FROM registrasi_antrean r
+                 JOIN kuota_harian kh ON kh.id = r.kuota_harian_id
+                 JOIN jadwal_dokter jd ON jd.id = kh.jadwal_dokter_id
+                 JOIN poliklinik p ON p.id = jd.poliklinik_id
+                 WHERE r.pasien_id = ?
+                   AND kh.tgl_periksa = ?
+                   AND r.status_antrean != 'BATAL'
+                 LIMIT 1",
+                [$pasienId, $tglPeriksa]
+            )->getRowArray();
+
+            if ($existingActiveDay) {
+                $this->db->transRollback();
+                return $this->fail(
+                    409,
+                    sprintf(
+                        'Anda sudah memiliki pendaftaran aktif pada %s di %s (Antrean %s / Kode %s). Silakan batalkan pendaftaran sebelumnya jika ingin pindah poliklinik.',
+                        $existingActiveDay['tgl_periksa'],
+                        $existingActiveDay['nama_poli'],
+                        $existingActiveDay['nomor_antrean_poli'],
+                        $existingActiveDay['kode_booking']
+                    )
+                );
+            }
+
             // 3a. GEMBOK 1 BARIS KUOTA HARIAN SPESIFIK HINGGA COMMIT/ROLLBACK
             $kuota = $this->db->query(
                 'SELECT id, jadwal_dokter_id, tgl_periksa,
@@ -328,12 +365,23 @@ class RegistrationService
         } catch (Throwable $e) {
             $this->db->transRollback();
 
-            // Tangkap pelanggaran Partial Unique Index PostgreSQL (SQLSTATE 23505)
-            if (str_contains($e->getMessage(), 'uq_reg_pasien_kuota_aktif')) {
-                return $this->fail(409, 'Pasien sudah memiliki antrean aktif pada jadwal dan tanggal tersebut.');
+            $msg = $e->getMessage();
+            // Tangkap pelanggaran Partial Unique Index maupun trigger lintas poli PostgreSQL (SQLSTATE 23505)
+            if (
+                str_contains($msg, '23505')
+                || str_contains($msg, 'sudah terdaftar aktif')
+                || str_contains($msg, 'uq_reg_pasien_kuota_aktif')
+            ) {
+                $cleanMsg = preg_replace('/^.*ERROR:\s*/s', '', $msg);
+                $cleanMsg = trim(explode("\n", (string) $cleanMsg)[0]);
+
+                return $this->fail(
+                    409,
+                    $cleanMsg !== '' ? $cleanMsg : 'Pasien sudah memiliki antrean aktif pada tanggal tersebut.'
+                );
             }
 
-            return $this->fail(500, 'Terjadi kesalahan internal saat memproses pendaftaran: ' . $e->getMessage());
+            return $this->fail(500, 'Terjadi kesalahan internal saat memproses pendaftaran: ' . $msg);
         }
     }
 
@@ -931,6 +979,9 @@ class RegistrationService
     /**
      * Ambil daftar booking aktif terbaru milik pasien (hari ini & mendatang)
      * agar tiket tidak hilang meski halaman di-refresh di HP.
+     *
+     * Hanya mencocokkan secara deterministik via pasien_id atau no_rm eksak
+     * (tanpa fallback LIKE nama_lengkap agar tidak tertukar dengan pasien lain).
      */
     public function getLatestActiveBookingsForPatient(?int $pasienId = null, ?string $noRm = null, ?string $namaHint = null): array
     {
@@ -944,10 +995,6 @@ class RegistrationService
         } elseif ($noRm !== null && trim($noRm) !== '') {
             $where[]  = 'UPPER(ps.no_rm) = UPPER(?)';
             $params[] = trim($noRm);
-        } elseif ($namaHint !== null && trim($namaHint) !== '') {
-            $cleanName = trim((string) preg_replace('/\s*\(pasien\)\s*$/i', '', $namaHint));
-            $where[]   = 'ps.nama_lengkap ILIKE ?';
-            $params[]  = '%' . $cleanName . '%';
         } else {
             return [];
         }

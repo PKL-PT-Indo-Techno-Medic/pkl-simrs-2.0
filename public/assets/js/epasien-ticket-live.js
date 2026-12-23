@@ -80,10 +80,15 @@
 
   function renderTicket(ticket, list = []) {
     const box = ensureMountNode();
-    if (!ticket || !ticket.kode_booking) {
+    if (!ticket || !ticket.kode_booking || String(ticket.status_antrean || '').toUpperCase() === 'BATAL') {
       box.style.display = 'none';
+      box.innerHTML = '';
       return;
     }
+
+    // Filter ekstra: hanya tiket aktif (non-BATAL) agar tidak ada sisa poli yang sudah dibatalkan
+    const activeList = (Array.isArray(list) ? list : [])
+      .filter(item => item && item.kode_booking && String(item.status_antrean || '').toUpperCase() !== 'BATAL');
 
     currentKode = ticket.kode_booking;
     localStorage.setItem(STORAGE_KEY, currentKode);
@@ -113,13 +118,13 @@
       infoGiliran    = 'Anda di urutan terdepan (siap dipanggil)';
     }
 
-    const switcherHtml = list.length > 1
+    const switcherHtml = activeList.length > 1
       ? `<div class="ep-ticket-switcher">
-           <span>Booking Aktif Anda (${list.length}):</span>
-           ${list.map(item => `
+           <span>Booking Aktif Anda (${activeList.length}):</span>
+           ${activeList.map(item => `
              <button type="button" class="ep-chip-btn ${item.kode_booking === ticket.kode_booking ? 'is-active' : ''}"
                data-switch-kode="${esc(item.kode_booking)}">
-               ${esc(item.nomor_antrean_poli)} · ${esc(item.tgl_periksa)} (${esc(item.status_antrean)})
+               ${esc(item.nama_poli || item.kode_poli_rs || '')} (${esc(item.nomor_antrean_poli)}) · ${esc(item.tgl_periksa)} (${esc(item.status_antrean)})
              </button>
            `).join('')}
          </div>`
@@ -295,6 +300,14 @@
           document.getElementById('epasienLiveTicketCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
         startPolling();
+      } else {
+        localStorage.removeItem(STORAGE_KEY);
+        currentKode = '';
+        const box = document.getElementById('epasienLiveTicketCard');
+        if (box) {
+          box.style.display = 'none';
+          box.innerHTML = '';
+        }
       }
     } catch {}
   }

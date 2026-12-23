@@ -118,10 +118,15 @@ final class PortalAndApmS4Test extends CIUnitTestCase
 
     public function testApmRbacAndHttpFallbackHandling201_202_409_422(): void
     {
-        // Role PASIEN tidak boleh mengakses terminal APM -> 403
+        // Role PASIEN tidak boleh mengakses terminal APM -> redirect /dashboard (HTML) & 403 (API)
         $pasienSession = $this->sessionFor('pasien1');
         $forbid        = $this->withSession($pasienSession)->get('/apm');
-        $forbid->assertStatus(403);
+        $forbid->assertRedirectTo('/dashboard');
+        $this->withSession($pasienSession)
+            ->withHeaders($this->jsonHeaders())
+            ->withBodyFormat('json')
+            ->post('/api/apm/checkin', ['kode_booking' => 'BK-TEST-001'])
+            ->assertStatus(403);
 
         $apmSession = $this->sessionFor('apm_kiosk1');
         $apmPage    = $this->withSession($apmSession)->get('/apm');
@@ -141,7 +146,7 @@ final class PortalAndApmS4Test extends CIUnitTestCase
                 {
                 }
 
-                public function forwardApmCheckIn(string $kodeBooking): array
+                public function forwardApmCheckIn(string $kodeBooking, array $options = []): array
                 {
                     return [
                         'ok'          => in_array($this->code, [200, 201, 202], true),
@@ -183,6 +188,9 @@ final class PortalAndApmS4Test extends CIUnitTestCase
         }
 
         return [
+            'logged_in'     => true,
+            'user_id'       => (int) $user['id'],
+            'login_time'    => time(),
             'user' => [
                 'id'           => (int) $user['id'],
                 'role_id'      => (int) $user['role_id'],

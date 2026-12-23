@@ -180,6 +180,9 @@ final class LoketS3Test extends CIUnitTestCase
             ->getRowArray();
 
         return [
+            'logged_in'     => true,
+            'user_id'       => (int) $user['id'],
+            'login_time'    => time(),
             'user' => [
                 'id'           => (int) $user['id'],
                 'role_id'      => (int) $user['role_id'],

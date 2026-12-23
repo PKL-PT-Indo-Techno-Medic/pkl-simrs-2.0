@@ -40,6 +40,16 @@ class ReportReadModel
 
         $hasSep = $this->db->tableExists('sep_bpjs');
 
+        // Normalisasi filter zona_layanan agar '1'/'2' maupun 'ZONA_1'/'ZONA_2' sama-sama valid
+        if (isset($params['zona_layanan']) && trim((string) $params['zona_layanan']) !== '') {
+            $normZona = strtoupper(trim((string) $params['zona_layanan']));
+            if (in_array($normZona, ['1', 'ZONA 1', 'ZONA_1'], true)) {
+                $params['zona_layanan'] = 'ZONA_1';
+            } elseif (in_array($normZona, ['2', 'ZONA 2', 'ZONA_2'], true)) {
+                $params['zona_layanan'] = 'ZONA_2';
+            }
+        }
+
         $builder = $this->db->table('registrasi_antrean')
             ->select(
                 'registrasi_antrean.id, registrasi_antrean.kode_booking, registrasi_antrean.no_rawat, '
@@ -233,7 +243,7 @@ class ReportReadModel
 
         if ($dimension === 'zona') {
             foreach ($rows as &$r) {
-                $r['label'] = 'Zona ' . $r['label'];
+                $r['label'] = 'Zona ' . preg_replace('/^ZONA_/i', '', (string) $r['label']);
             }
             unset($r);
         }

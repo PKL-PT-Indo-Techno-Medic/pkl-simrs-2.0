@@ -85,12 +85,17 @@ class MonitoringReadModel
         }
 
         $hasReg  = $this->db->tableExists('registrasi_antrean');
+        $tbl     = $this->db->prefixTable('bridging_logs');
         $builder = $this->db->table('bridging_logs');
+        $retryExpr = $this->db->DBDriver === 'Postgre'
+            ? "COALESCE(({$tbl}.response_masked->'_retry_meta'->>'attempts')::int, CASE WHEN {$tbl}.status_retry = 'RESOLVED' THEN 1 ELSE 0 END) AS retry_attempts"
+            : "CASE WHEN {$tbl}.status_retry = 'RESOLVED' THEN 1 ELSE 0 END AS retry_attempts";
+
         if ($hasReg) {
-            $builder->select("bridging_logs.*, registrasi_antrean.kode_booking, COALESCE((bridging_logs.response_masked->'_retry_meta'->>'attempts')::int, CASE WHEN bridging_logs.status_retry = 'RESOLVED' THEN 1 ELSE 0 END) AS retry_attempts", false)
+            $builder->select("{$tbl}.*, " . $this->db->prefixTable('registrasi_antrean') . ".kode_booking, {$retryExpr}", false)
                 ->join('registrasi_antrean', 'registrasi_antrean.id = bridging_logs.registrasi_id', 'left');
         } else {
-            $builder->select("bridging_logs.*, COALESCE((bridging_logs.response_masked->'_retry_meta'->>'attempts')::int, CASE WHEN bridging_logs.status_retry = 'RESOLVED' THEN 1 ELSE 0 END) AS retry_attempts", false);
+            $builder->select("{$tbl}.*, {$retryExpr}", false);
         }
 
         $searchCols = ['bridging_logs.layanan', 'bridging_logs.endpoint', 'bridging_logs.pesan_error'];

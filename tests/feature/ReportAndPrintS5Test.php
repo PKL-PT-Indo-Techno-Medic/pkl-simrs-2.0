@@ -54,9 +54,13 @@ final class ReportAndPrintS5Test extends CIUnitTestCase
         $adminSession  = $this->sessionFor('admin');
         $admisiSession = $this->sessionFor('admisi1');
 
-        // 1. RBAC: ADMISI boleh akses laporan, tapi ditolak 403 di Monitoring Admin
+        // 1. RBAC: ADMISI boleh akses laporan, tapi ditolak di Monitoring Admin (redirect /dashboard untuk HTML & 403 untuk API)
         $this->withSession($admisiSession)->get('/laporan')->assertStatus(200);
-        $this->withSession($admisiSession)->get('/admin/monitoring')->assertStatus(403);
+        $this->withSession($admisiSession)->get('/admin/monitoring')->assertRedirectTo('/dashboard');
+        $this->withSession($admisiSession)
+            ->withHeaders(['Accept' => 'application/json'])
+            ->get('/api/admin/monitoring/audit-logs')
+            ->assertStatus(403);
 
         // 2. Kunjungan Harian + Data Masking UU PDP
         $kunjRes = $this->withSession($adminSession)
@@ -256,6 +260,9 @@ final class ReportAndPrintS5Test extends CIUnitTestCase
             ->getRowArray();
 
         return [
+            'logged_in'     => true,
+            'user_id'       => (int) $user['id'],
+            'login_time'    => time(),
             'user' => [
                 'id'           => (int) $user['id'],
                 'role_id'      => (int) $user['role_id'],
