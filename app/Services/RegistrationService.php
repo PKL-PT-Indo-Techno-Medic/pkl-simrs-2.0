@@ -167,7 +167,7 @@ class RegistrationService
                 );
             }
 
-            // 3.0b. Aturan 1 pasien = maksimal 1 kunjungan aktif per tanggal periksa lintas seluruh poliklinik
+            // 3.0b. Cek ketat: 1 pasien maksimal 1 registrasi aktif per tanggal periksa LINTAS SELURUH POLIKLINIK
             $existingActiveDay = $this->db->query(
                 "SELECT r.id, r.kode_booking, r.nomor_antrean_poli, r.status_antrean,
                         p.id AS poliklinik_id, p.nama_poli, kh.tgl_periksa
@@ -175,9 +175,7 @@ class RegistrationService
                  JOIN kuota_harian kh ON kh.id = r.kuota_harian_id
                  JOIN jadwal_dokter jd ON jd.id = kh.jadwal_dokter_id
                  JOIN poliklinik p ON p.id = jd.poliklinik_id
-                 WHERE r.pasien_id = ?
-                   AND kh.tgl_periksa = ?
-                   AND r.status_antrean != 'BATAL'
+                 WHERE r.pasien_id = ? AND kh.tgl_periksa = ? AND r.status_antrean != 'BATAL'
                  LIMIT 1",
                 [$pasienId, $tglPeriksa]
             )->getRowArray();
@@ -365,8 +363,8 @@ class RegistrationService
         } catch (Throwable $e) {
             $this->db->transRollback();
 
-            $msg = $e->getMessage();
             // Tangkap pelanggaran Partial Unique Index maupun trigger lintas poli PostgreSQL (SQLSTATE 23505)
+            $msg = $e->getMessage();
             if (
                 str_contains($msg, '23505')
                 || str_contains($msg, 'sudah terdaftar aktif')
@@ -989,6 +987,7 @@ class RegistrationService
         $where  = ["r.status_antrean != 'BATAL'", 'k.tgl_periksa >= ?'];
         $params = [$today];
 
+        // Pencocokan ketat berdasarkan pasien_id atau no_rm eksak (tanpa fallback ILIKE nama)
         if ($pasienId !== null && $pasienId > 0) {
             $where[]  = 'r.pasien_id = ?';
             $params[] = $pasienId;

@@ -88,8 +88,8 @@ class MonitoringReadModel
         $tbl     = $this->db->prefixTable('bridging_logs');
         $builder = $this->db->table('bridging_logs');
         $retryExpr = $this->db->DBDriver === 'Postgre'
-            ? "COALESCE(({$tbl}.response_masked->'_retry_meta'->>'attempts')::int, CASE WHEN {$tbl}.status_retry = 'RESOLVED' THEN 1 ELSE 0 END) AS retry_attempts"
-            : "CASE WHEN {$tbl}.status_retry = 'RESOLVED' THEN 1 ELSE 0 END AS retry_attempts";
+            ? "COALESCE(NULLIF({$tbl}.response_masked->'_retry_meta'->>'attempts', '')::int, CASE WHEN {$tbl}.status_retry IN ('RESOLVED', 'EXHAUSTED') THEN 1 ELSE 0 END) AS retry_attempts"
+            : "CASE WHEN {$tbl}.status_retry IN ('RESOLVED', 'EXHAUSTED') THEN 1 ELSE 0 END AS retry_attempts";
 
         if ($hasReg) {
             $builder->select("{$tbl}.*, " . $this->db->prefixTable('registrasi_antrean') . ".kode_booking, {$retryExpr}", false)

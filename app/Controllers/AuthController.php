@@ -82,7 +82,9 @@ class AuthController extends BaseController
         $session->regenerate(true);
 
         $kodeRole = strtoupper((string) $user['kode_role']);
-        $pasienId = $userModel->resolvePasienIdForUser(array_merge($user, ['kode_role' => $kodeRole]));
+        $pasienId = $kodeRole === 'PASIEN'
+            ? $userModel->resolvePasienIdForUser(array_merge($user, ['kode_role' => $kodeRole]))
+            : (! empty($user['pasien_id']) ? (int) $user['pasien_id'] : null);
 
         $safeUser = [
             'id'           => (int) $user['id'],

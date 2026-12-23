@@ -270,24 +270,12 @@
 
       const listJson = await listRes.json();
       if (seq !== requestSeq) return;
-      const allList  = Array.isArray(listJson.list) ? listJson.list : (listJson.data ? [listJson.data] : []);
+      const rawList  = Array.isArray(listJson.list) ? listJson.list : (listJson.data ? [listJson.data] : []);
+      const allList  = rawList.filter(item => item && String(item.status_antrean || '').toUpperCase() !== 'BATAL');
 
       let selected = null;
       if (kode) {
         selected = allList.find(item => item.kode_booking === kode) || null;
-        if (!selected) {
-          const singleRes = await fetch(`/api/e-pasien/tiket-aktif?kode_booking=${encodeURIComponent(kode)}`, {
-            headers: { 'Accept': 'application/json' },
-            credentials: 'same-origin',
-          });
-          if (seq !== requestSeq) return;
-          if (singleRes.ok) {
-            selected = (await singleRes.json()).data || null;
-          } else {
-            localStorage.removeItem(STORAGE_KEY);
-            currentKode = '';
-          }
-        }
       }
 
       if (!selected && allList.length > 0) {
@@ -303,11 +291,7 @@
       } else {
         localStorage.removeItem(STORAGE_KEY);
         currentKode = '';
-        const box = document.getElementById('epasienLiveTicketCard');
-        if (box) {
-          box.style.display = 'none';
-          box.innerHTML = '';
-        }
+        renderTicket(null, []);
       }
     } catch {}
   }

@@ -376,7 +376,7 @@ class QaMasterScenarioSeeder extends Seeder
                 ]
             );
 
-            // Booking #3: Hari Ini Jadwal #1, Pasien #7 Dewi (BPJS), CHECKED_IN -> disertai SEP + Task 3
+            // Booking #3: Hari Ini Jadwal #1, Pasien #7 Dewi Lestari (BPJS), CHECKED_IN -> disertai SEP + Task 3
             // Dipisah ke RM-0007 agar RM-0001 (Budi Santoso / pasien_demo) selalu bersih saat mulai uji E-Pasien.
             $regIds['BK-DEMO-CHECKEDIN'] = $this->insertReturningId(
                 "INSERT INTO registrasi_antrean (

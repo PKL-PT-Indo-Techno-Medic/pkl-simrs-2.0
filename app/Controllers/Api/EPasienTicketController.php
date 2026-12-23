@@ -36,7 +36,6 @@ class EPasienTicketController extends BaseController
         $isPasien = $role === 'PASIEN';
         $pasienId = (int) ($this->request->getGet('pasien_id') ?? 0);
         $noRm     = trim((string) ($this->request->getGet('no_rm') ?? ''));
-        $namaHint = '';
 
         if ($isPasien) {
             // Anti-IDOR (OWASP A01): akun PASIEN hanya boleh membaca tiket miliknya sendiri
@@ -59,13 +58,12 @@ class EPasienTicketController extends BaseController
             if ($pasienId <= 0 && $noRm === '' && ! empty($authUser['pasien_id'])) {
                 $pasienId = (int) $authUser['pasien_id'];
             }
-            $namaHint = (string) ($authUser['nama_lengkap'] ?? $authUser['name'] ?? '');
         }
 
         // 1. Jika kode_booking spesifik diminta -> kembalikan detail + posisi real-time-nya
         if ($kodeBooking !== '') {
             $ticket = $this->registrationService->getLiveTicketByKodeBooking($kodeBooking);
-            if (! $ticket || ($isPasien && (int) $ticket['pasien_id'] !== $pasienId)) {
+            if (! $ticket || ($isPasien && (int) ($ticket['pasien_id'] ?? 0) !== $pasienId)) {
                 return $this->response->setStatusCode(404)->setJSON([
                     'success' => false,
                     'message' => 'Kode booking tidak ditemukan atau bukan milik akun Anda.',
@@ -74,8 +72,7 @@ class EPasienTicketController extends BaseController
 
             $list = $this->registrationService->getLatestActiveBookingsForPatient(
                 $pasienId > 0 ? $pasienId : null,
-                $noRm !== '' ? $noRm : null,
-                $isPasien ? null : ($namaHint !== '' ? $namaHint : null)
+                $noRm !== '' ? $noRm : null
             );
 
             return $this->response->setJSON([
@@ -85,11 +82,10 @@ class EPasienTicketController extends BaseController
             ]);
         }
 
-        // 2. Jika belum ada kode_booking di parameter -> cari otomatis tiket aktif terbaru pasien ini
+        // 2. Jika belum ada kode_booking di parameter -> cari otomatis tiket aktif terbaru pasien ini (ketat pasien_id / no_rm)
         $list = $this->registrationService->getLatestActiveBookingsForPatient(
             $pasienId > 0 ? $pasienId : null,
-            $noRm !== '' ? $noRm : null,
-            $isPasien ? null : ($namaHint !== '' ? $namaHint : null)
+            $noRm !== '' ? $noRm : null
         );
 
         return $this->response->setJSON([

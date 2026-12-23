@@ -147,16 +147,27 @@ class UserModel extends Model
     }
 
     /**
-     * Tautkan akun PASIEN ke baris pasien aktif yang belum di-merge secara deterministik:
-     * Prioritas 1: kecocokan eksak no_rm = username
-     * Prioritas 2: kecocokan eksak LOWER(TRIM(nama_lengkap)) (dengan/tanpa akhiran kurung)
+     * Tautkan akun PASIEN ke baris pasien aktif yang belum di-merge secara deterministik (tanpa LIKE):
+     * Prioritas 1: pasien_id terverifikasi aktif & belum di-merge
+     * Prioritas 2: kecocokan eksak no_rm = username
+     * Prioritas 3: kecocokan eksak LOWER(TRIM(nama_lengkap)) (dengan/tanpa akhiran kurung)
      *
      * @param array<string, mixed> $user
      */
     public function resolvePasienIdForUser(array $user): ?int
     {
         if (! empty($user['pasien_id'])) {
-            return (int) $user['pasien_id'];
+            $direct = $this->db->table('pasien')
+                ->select('id')
+                ->where('id', (int) $user['pasien_id'])
+                ->where('merged_to_id IS NULL', null, false)
+                ->where('status_pasien', 'AKTIF')
+                ->get()
+                ->getRowArray();
+
+            if ($direct) {
+                return (int) $direct['id'];
+            }
         }
 
         if (strtoupper((string) ($user['kode_role'] ?? '')) !== 'PASIEN') {
@@ -167,7 +178,7 @@ class UserModel extends Model
         $rawName   = trim((string) ($user['nama_lengkap'] ?? ''));
         $cleanName = trim((string) (preg_replace('/\s*\([^)]*\)\s*$/', '', $rawName) ?? $rawName));
 
-        // Prioritas 1: Username sama persis dengan no_rm (misal RM-0001)
+        // Prioritas 2: Username sama persis dengan no_rm (misal RM-0001)
         if ($username !== '') {
             $byRm = $this->db->table('pasien')
                 ->select('id')

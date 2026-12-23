@@ -52,12 +52,18 @@ class WebAuthFilter implements FilterInterface
             return $this->denyUnauthorized($request, 'Akun Anda sudah tidak aktif.');
         }
 
-        // Sinkronkan profil & role terbaru dari DB (pertahankan pasien_id untuk PASIEN)
+        // Sinkronkan profil & role terbaru dari DB (pertahankan pasien_id deterministik untuk PASIEN)
         $currentRole = strtoupper((string) $dbUser['kode_role']);
         $sessionUser = $session->get('user');
-        $pasienId    = is_array($sessionUser) && ! empty($sessionUser['pasien_id'])
-            ? (int) $sessionUser['pasien_id']
-            : (new UserModel())->resolvePasienIdForUser(array_merge($dbUser, ['kode_role' => $currentRole]));
+        $pasienId    = $currentRole === 'PASIEN'
+            ? (new UserModel())->resolvePasienIdForUser(array_merge(
+                $dbUser,
+                [
+                    'kode_role' => $currentRole,
+                    'pasien_id' => is_array($sessionUser) ? ($sessionUser['pasien_id'] ?? null) : null,
+                ]
+            ))
+            : (is_array($sessionUser) && ! empty($sessionUser['pasien_id']) ? (int) $sessionUser['pasien_id'] : null);
 
         $safeUser = [
             'id'           => (int) $dbUser['id'],
