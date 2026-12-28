@@ -6,93 +6,20 @@ use CodeIgniter\Router\RouteCollection;
 
 // =========================================================================
 // RUTE WEB UI, MASTER DATA, E-PASIEN, APM, LOKET, DISPLAY TV & LAPORAN (DEV 2)
+// Dilindungi global default-deny & isolasi role oleh StrictSessionFilter
 // =========================================================================
-$routes->get('/', 'Home::index');
-$routes->get('display-tv', 'LoketPageController::displayTv');
-$routes->get('api/display/status', 'Api\DisplayController::status');
-$routes->get('api/display/stream', 'Api\DisplayController::stream');
 
-// Autentikasi Web UI
+// === GERBANG UTAMA & AUTH (PUBLIK) ===
+$routes->get('/', 'AuthController::login');
 $routes->get('login', 'AuthController::login');
 $routes->post('login', 'AuthController::attemptLogin');
+$routes->get('auth/tab-reset', 'AuthController::tabReset');
 $routes->match(['get', 'post'], 'logout', 'AuthController::logout');
 $routes->get('api/session/status', 'AuthController::sessionStatus');
 
-// Dashboard (semua peran terautentikasi)
-$routes->get('dashboard', 'DashboardController::index', ['filter' => 'web_auth']);
-
-// Portal E-Pasien (PASIEN, ADMIN, ADMISI) -> memanggil API Subsistem A
-$routes->group('', ['filter' => 'web_auth:ADMIN,ADMISI,PASIEN'], static function (RouteCollection $routes) {
-    $routes->get('e-pasien', 'PortalController::index');
-    $routes->get('e-pasien/status', 'PortalController::status');
-    // Tiket Aktif & Posisi Antrean Real-Time E-Pasien (Web Session / Fetch Polling)
-    $routes->get('api/e-pasien/tiket-aktif', 'Api\EPasienTicketController::activeTicket');
-});
-$routes->group('api/portal', ['filter' => 'web_auth:ADMIN,ADMISI,PASIEN'], static function (RouteCollection $routes) {
-    $routes->get('slots', 'Api\PortalApiController::slots');
-    $routes->post('booking', 'Api\PortalApiController::booking');
-    $routes->get('status', 'Api\PortalApiController::status');
-    $routes->post('cancel', 'Api\PortalApiController::cancel');
-});
-
-// Kios APM 4-Langkah NFR-06 (APM_KIOSK, ADMIN, ADMISI) -> memanggil API Subsistem A
-$routes->get('apm', 'ApmController::index', ['filter' => 'web_auth:ADMIN,ADMISI,APM_KIOSK']);
-$routes->group('api/apm', ['filter' => 'web_auth:ADMIN,ADMISI,APM_KIOSK'], static function (RouteCollection $routes) {
-    $routes->post('lookup', 'Api\ApmApiController::lookup');
-    $routes->post('checkin', 'Api\ApmApiController::checkin');
-});
-
-// Riwayat & Laporan Terfilter (ADMIN & ADMISI)
-$routes->get('laporan', 'LaporanController::index', ['filter' => 'web_auth:ADMIN,ADMISI']);
-$routes->group('api/laporan', ['filter' => 'web_auth:ADMIN,ADMISI'], static function (RouteCollection $routes) {
-    $routes->get('kunjungan', 'Api\LaporanApiController::kunjungan');
-    $routes->get('task-compliance', 'Api\LaporanApiController::taskCompliance');
-    $routes->get('rekap', 'Api\LaporanApiController::rekap');
-    $routes->get('export', 'Api\LaporanApiController::export');
-});
-
-// Cetak Perangkat Eksternal (Thermal 58/80mm & SEP A5/A4)
-$routes->group('cetak', ['filter' => 'web_auth:ADMIN,ADMISI,APM_KIOSK,PASIEN'], static function (RouteCollection $routes) {
-    $routes->get('thermal/(:segment)', 'PrintController::thermal/$1');
-    $routes->get('sep/(:segment)', 'PrintController::sep/$1');
-});
-$routes->get('api/cetak/thermal/(:segment)/escpos', 'PrintController::thermalEscPos/$1', ['filter' => 'web_auth:ADMIN,ADMISI,APM_KIOSK']);
-
-// Kios Ambil Tiket Antrean Loket (ADMIN, ADMISI, APM_KIOSK) -> Hook Task ID 1
-$routes->get('antrean-tiket', 'LoketPageController::tiket', ['filter' => 'web_auth:ADMIN,ADMISI,APM_KIOSK']);
-$routes->post('api/loket/tiket', 'Api\AntreanLoketController::ambilTiket', ['filter' => 'web_auth:ADMIN,ADMISI,APM_KIOSK']);
-
-// Meja Kerja Admisi & Loket Eskalasi BPJS (ADMIN & ADMISI) -> Hook Task ID 2
-$routes->get('admisi', 'LoketPageController::admisi', ['filter' => 'web_auth:ADMIN,ADMISI']);
-$routes->group('api/loket', ['filter' => 'web_auth:ADMIN,ADMISI'], static function (RouteCollection $routes) {
-    $routes->get('antrean', 'Api\AntreanLoketController::index');
-    $routes->post('panggil', 'Api\AntreanLoketController::panggil');
-    $routes->patch('(:num)/panggil-ulang', 'Api\AntreanLoketController::panggilUlang/$1');
-    $routes->patch('(:num)/lewat', 'Api\AntreanLoketController::lewat/$1');
-    $routes->patch('(:num)/selesai', 'Api\AntreanLoketController::selesai/$1');
-    $routes->post('eskalasi-registrasi', 'Api\AntreanLoketController::eskalasiRegistrasi');
-});
-
-// Manajemen Pasien (ADMIN & ADMISI)
-$routes->get('pasien', 'PasienPageController::index', ['filter' => 'web_auth:ADMIN,ADMISI']);
-$routes->group('api/pasien', ['filter' => 'web_auth:ADMIN,ADMISI'], static function (RouteCollection $routes) {
-    $routes->get('/', 'Api\PasienController::index');
-    $routes->get('search', 'Api\PasienController::search');
-    $routes->get('next-no-rm', 'Api\PasienController::nextNoRm');
-    $routes->get('(:num)', 'Api\PasienController::show/$1');
-    $routes->post('/', 'Api\PasienController::create');
-    $routes->put('(:num)', 'Api\PasienController::update/$1');
-    $routes->patch('(:num)/status', 'Api\PasienController::toggleStatus/$1');
-});
-
-// Pembacaan Jadwal & Kuota untuk ADMIN & ADMISI
-$routes->group('api/admin', ['filter' => 'web_auth:ADMIN,ADMISI'], static function (RouteCollection $routes) {
-    $routes->get('jadwal-dokter', 'Api\Admin\JadwalDokterController::index');
-    $routes->get('kuota-harian', 'Api\Admin\KuotaHarianController::index');
-});
-
-// Panel Web Admin (khusus role ADMIN)
-$routes->group('admin', ['filter' => 'web_auth:ADMIN'], static function (RouteCollection $routes) {
+// === ROLE ADMIN (EKSKLUSIF) ===
+$routes->group('admin', static function (RouteCollection $routes) {
+    $routes->get('dashboard', 'DashboardController::index');
     $routes->get('master/poliklinik', 'Admin\MasterPageController::poliklinik');
     $routes->get('master/dokter', 'Admin\MasterPageController::dokter');
     $routes->get('master/penjamin', 'Admin\MasterPageController::penjamin');
@@ -104,8 +31,17 @@ $routes->group('admin', ['filter' => 'web_auth:ADMIN'], static function (RouteCo
     $routes->get('monitoring', 'Admin\MonitoringController::index');
 });
 
-// REST API Admin Web (khusus role ADMIN)
-$routes->group('api/admin', ['filter' => 'web_auth:ADMIN'], static function (RouteCollection $routes) {
+// Riwayat & Laporan Terfilter (EKSKLUSIF ADMIN)
+$routes->get('laporan', 'LaporanController::index');
+$routes->group('api/laporan', static function (RouteCollection $routes) {
+    $routes->get('kunjungan', 'Api\LaporanApiController::kunjungan');
+    $routes->get('task-compliance', 'Api\LaporanApiController::taskCompliance');
+    $routes->get('rekap', 'Api\LaporanApiController::rekap');
+    $routes->get('export', 'Api\LaporanApiController::export');
+});
+
+// REST API Admin Web (EKSKLUSIF ADMIN)
+$routes->group('api/admin', static function (RouteCollection $routes) {
     // Poliklinik
     $routes->get('poliklinik', 'Api\Admin\PoliklinikController::index');
     $routes->get('poliklinik/(:num)', 'Api\Admin\PoliklinikController::show/$1');
@@ -148,12 +84,14 @@ $routes->group('api/admin', ['filter' => 'web_auth:ADMIN'], static function (Rou
     $routes->patch('users/(:num)/status', 'Api\Admin\UserController::toggleStatus/$1');
     $routes->patch('users/(:num)/password', 'Api\Admin\UserController::resetPassword/$1');
 
-    // Jadwal Dokter (mutasi khusus ADMIN)
+    // Jadwal Dokter
+    $routes->get('jadwal-dokter', 'Api\Admin\JadwalDokterController::index');
     $routes->post('jadwal-dokter', 'Api\Admin\JadwalDokterController::create');
     $routes->put('jadwal-dokter/(:num)', 'Api\Admin\JadwalDokterController::update/$1');
     $routes->patch('jadwal-dokter/(:num)/status', 'Api\Admin\JadwalDokterController::toggleStatus/$1');
 
-    // Kuota Harian Generator & Kontrol Slot (khusus ADMIN)
+    // Kuota Harian Generator & Kontrol Slot
+    $routes->get('kuota-harian', 'Api\Admin\KuotaHarianController::index');
     $routes->post('kuota-harian/generate', 'Api\Admin\KuotaHarianController::generate');
     $routes->patch('kuota-harian/(:num)/slot', 'Api\Admin\KuotaHarianController::updateSlot/$1');
 
@@ -162,6 +100,62 @@ $routes->group('api/admin', ['filter' => 'web_auth:ADMIN'], static function (Rou
     $routes->get('monitoring/bridging-logs', 'Api\Admin\MonitoringApiController::bridgingLogs');
     $routes->post('monitoring/bridging-logs/(:num)/retry', 'Api\Admin\MonitoringApiController::retryBridging/$1');
 });
+
+// === ROLE ADMISI (EKSKLUSIF) ===
+$routes->get('admisi', 'LoketPageController::admisi');
+$routes->group('api/loket', static function (RouteCollection $routes) {
+    $routes->get('antrean', 'Api\AntreanLoketController::index');
+    $routes->post('panggil', 'Api\AntreanLoketController::panggil');
+    $routes->patch('(:num)/panggil-ulang', 'Api\AntreanLoketController::panggilUlang/$1');
+    $routes->patch('(:num)/lewat', 'Api\AntreanLoketController::lewat/$1');
+    $routes->patch('(:num)/selesai', 'Api\AntreanLoketController::selesai/$1');
+    $routes->post('eskalasi-registrasi', 'Api\AntreanLoketController::eskalasiRegistrasi');
+});
+
+// Manajemen Pasien (EKSKLUSIF ADMISI)
+$routes->get('pasien', 'PasienPageController::index');
+$routes->group('api/pasien', static function (RouteCollection $routes) {
+    $routes->get('/', 'Api\PasienController::index');
+    $routes->get('search', 'Api\PasienController::search');
+    $routes->get('next-no-rm', 'Api\PasienController::nextNoRm');
+    $routes->get('(:num)', 'Api\PasienController::show/$1');
+    $routes->post('/', 'Api\PasienController::create');
+    $routes->put('(:num)', 'Api\PasienController::update/$1');
+    $routes->patch('(:num)/status', 'Api\PasienController::toggleStatus/$1');
+});
+
+// === ROLE APM_KIOSK (EKSKLUSIF) ===
+$routes->get('apm', 'ApmController::index');
+$routes->group('api/apm', static function (RouteCollection $routes) {
+    $routes->post('lookup', 'Api\ApmApiController::lookup');
+    $routes->post('checkin', 'Api\ApmApiController::checkin');
+});
+$routes->get('antrean-tiket', 'LoketPageController::tiket');
+$routes->post('api/loket/tiket', 'Api\AntreanLoketController::ambilTiket');
+
+// === ROLE PASIEN (EKSKLUSIF) ===
+$routes->get('e-pasien/dashboard', 'DashboardController::index');
+$routes->get('e-pasien', 'PortalController::index');
+$routes->get('e-pasien/status', 'PortalController::status');
+$routes->get('api/e-pasien/tiket-aktif', 'Api\EPasienTicketController::activeTicket');
+$routes->group('api/portal', static function (RouteCollection $routes) {
+    $routes->get('slots', 'Api\PortalApiController::slots');
+    $routes->post('booking', 'Api\PortalApiController::booking');
+    $routes->get('status', 'Api\PortalApiController::status');
+    $routes->post('cancel', 'Api\PortalApiController::cancel');
+});
+
+// === MONITOR TV LOBI (ADMISI & APM_KIOSK) ===
+$routes->get('display-tv', 'LoketPageController::displayTv');
+$routes->get('api/display/status', 'Api\DisplayController::status');
+$routes->get('api/display/stream', 'Api\DisplayController::stream');
+
+// === CETAK PERANGKAT EKSTERNAL (ADMIN, ADMISI, APM_KIOSK) ===
+$routes->group('cetak', static function (RouteCollection $routes) {
+    $routes->get('thermal/(:segment)', 'PrintController::thermal/$1');
+    $routes->get('sep/(:segment)', 'PrintController::sep/$1');
+});
+$routes->get('api/cetak/thermal/(:segment)/escpos', 'PrintController::thermalEscPos/$1');
 
 // =========================================================================
 // WEB SERVICE RESMI BPJS MOBILE JKN (WS RS ANTROL V2)

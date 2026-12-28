@@ -16,11 +16,37 @@ class AuthController extends BaseController
         return $this->login();
     }
 
+    /**
+     * GET / dan GET /login
+     * KETAT: Tidak pernah auto-redirect ke dashboard!
+     * Membuka http://localhost:8080 di tab baru langsung menampilkan form login & mereset sesi lama.
+     */
     public function login()
     {
-        if (session()->get('logged_in') === true && ! empty(session()->get('user_id'))) {
-            return redirect()->to($this->defaultRedirectByRole((string) session()->get('kode_role')));
+        $session = session();
+
+        // Simpan dulu pesan flash error/success sebelum membersihkan data autentikasi
+        $flashError   = $session->getFlashdata('error');
+        $flashSuccess = $session->getFlashdata('success');
+
+        if ($session->get('logged_in') === true) {
+            $session->remove([
+                'logged_in', 'user', 'user_id', 'username', 'nama_lengkap',
+                'kode_role', 'role', 'login_time', 'last_activity', 'tab_id', 'tab_token',
+            ]);
+            $session->regenerate(true);
         }
+
+        if ($flashError) {
+            $session->setFlashdata('error', $flashError);
+        }
+        if ($flashSuccess) {
+            $session->setFlashdata('success', $flashSuccess);
+        }
+
+        $this->response
+            ->setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0, private')
+            ->setHeader('Pragma', 'no-cache');
 
         return view('auth/login', [
             'title' => 'Login SIMRS-REG',
@@ -35,7 +61,7 @@ class AuthController extends BaseController
         ];
 
         if (! $this->validate($rules)) {
-            return redirect()->back()
+            return redirect()->to('/login')
                 ->withInput()
                 ->with('error', 'Username dan password wajib diisi dengan benar.');
         }
@@ -48,17 +74,17 @@ class AuthController extends BaseController
         $throttler   = Services::throttler();
         $throttleKey = 'weblogin_' . md5($ipAddress . '_' . strtolower($username));
         if ($throttler->check($throttleKey, self::MAX_ATTEMPTS, self::DECAY_SECONDS) === false) {
-            return redirect()->back()
+            return redirect()->to('/login')
                 ->withInput()
                 ->with('error', 'Terlalu banyak percobaan login. Tunggu 1 menit.');
         }
 
         // 2. Verifikasi ke PostgreSQL (JOIN roles -> ambil kode_role & nama_role)
         $userModel = new UserModel();
-        $user      = $userModel->findForAuth($username);
+        $user      = $userModel->findWithRoleByUsername($username);
 
         if (! $user || ! password_verify($password, (string) $user['password_hash'])) {
-            return redirect()->back()
+            return redirect()->to('/login')
                 ->withInput()
                 ->with('error', 'Username atau password salah.');
         }
@@ -68,16 +94,15 @@ class AuthController extends BaseController
             ? $user['status_aktif']
             : in_array(strtolower(trim((string) ($user['status_aktif'] ?? ''))), ['t', 'true', '1', 'yes', 'on'], true);
         if (! $isActive) {
-            return redirect()->back()
+            return redirect()->to('/login')
                 ->withInput()
-                ->with('error', 'Akun Anda dinonaktifkan. Hubungi Admin SIMRS.');
+                ->with('error', 'Akun Anda non-aktif. Hubungi Admin SIMRS.');
         }
 
         // 4. Update last_login_at
-        $nowSql = date('Y-m-d H:i:s');
-        $userModel->update((int) $user['id'], ['last_login_at' => $nowSql]);
+        $userModel->update((int) $user['id'], ['last_login_at' => date('Y-m-d H:i:s')]);
 
-        // 5. Regenerate Session ID (WAJIB untuk cegah Session Fixation)
+        // 5. Regenerate Session ID + terbitkan kunci khusus TAB ini (Per-Tab Isolation)
         $session = session();
         $session->regenerate(true);
 
@@ -85,6 +110,10 @@ class AuthController extends BaseController
         $pasienId = $kodeRole === 'PASIEN'
             ? $userModel->resolvePasienIdForUser(array_merge($user, ['kode_role' => $kodeRole]))
             : (! empty($user['pasien_id']) ? (int) $user['pasien_id'] : null);
+
+        $tabId    = bin2hex(random_bytes(16));
+        $tabToken = bin2hex(random_bytes(32));
+        $nowTs    = time();
 
         $safeUser = [
             'id'           => (int) $user['id'],
@@ -97,17 +126,24 @@ class AuthController extends BaseController
             'status_aktif' => true,
         ];
 
-        $nowTs = time();
         $session->set([
             'logged_in'     => true,
             'user'          => $safeUser,
             'user_id'       => $safeUser['id'],
             'username'      => $safeUser['username'],
             'nama_lengkap'  => $safeUser['nama_lengkap'],
-            'kode_role'     => $safeUser['kode_role'],
-            'role'          => $safeUser['kode_role'],
+            'kode_role'     => $kodeRole,
+            'role'          => $kodeRole,
             'login_time'    => $nowTs,
             'last_activity' => $nowTs,
+            'tab_id'        => $tabId,
+            'tab_token'     => $tabToken,
+        ]);
+
+        // Flashdata 1x pakai: HANYA diterima oleh tab yang baru saja submit form login
+        $session->setFlashdata('init_tab_payload', [
+            'tab_id'    => $tabId,
+            'tab_token' => $tabToken,
         ]);
 
         // 6. Catat ke Audit Trail PMK 24/2022
@@ -117,18 +153,27 @@ class AuthController extends BaseController
             'users',
             $safeUser['id'],
             null,
-            ['channel' => 'WEB_SESSION', 'username' => $safeUser['username'], 'kode_role' => $safeUser['kode_role']],
+            ['channel' => 'WEB_STRICT_TAB', 'username' => $safeUser['username'], 'kode_role' => $kodeRole],
             $ipAddress
         );
 
-        // Arahkan kembali ke URL tujuan semula jika sempat terpotong redirect (cegah open redirect '//')
-        $intended = $session->getTempdata('intended_url');
-        if (is_string($intended) && str_starts_with($intended, '/') && ! str_starts_with($intended, '//')) {
-            return redirect()->to($intended);
-        }
+        return redirect()->to($this->exclusiveLandingByRole($kodeRole));
+    }
 
-        return redirect()->to($this->defaultRedirectByRole($safeUser['kode_role']))
-            ->with('success', 'Selamat datang, ' . $safeUser['nama_lengkap'] . '.');
+    /**
+     * GET /auth/tab-reset
+     * Dipanggil otomatis oleh Blocking Tab Guard jika user membuka URL terproteksi di Tab Baru.
+     */
+    public function tabReset()
+    {
+        $session = session();
+        $session->remove([
+            'logged_in', 'user', 'user_id', 'username', 'nama_lengkap',
+            'kode_role', 'role', 'login_time', 'last_activity', 'tab_id', 'tab_token',
+        ]);
+        $session->regenerate(true);
+
+        return redirect()->to('/login')->with('error', 'Tab baru terdeteksi. Demi keamanan SIMRS, silakan login kembali.');
     }
 
     public function logout()
@@ -144,18 +189,19 @@ class AuthController extends BaseController
                 'users',
                 $userId,
                 null,
-                ['channel' => 'WEB_SESSION', 'username' => $uname],
+                ['channel' => 'WEB_STRICT_TAB', 'username' => $uname],
                 $this->request->getIPAddress()
             );
         }
 
         $session->remove([
             'logged_in', 'user', 'user_id', 'username',
-            'nama_lengkap', 'kode_role', 'role', 'login_time', 'last_activity',
+            'nama_lengkap', 'kode_role', 'role', 'login_time',
+            'last_activity', 'tab_id', 'tab_token',
         ]);
-        $session->destroy();
+        $session->regenerate(true);
 
-        return redirect()->to('/login')->with('success', 'Anda telah keluar dengan aman.');
+        return redirect()->to('/login')->with('success', 'Anda telah keluar. Sesi & token tab dibersihkan.');
     }
 
     /**
@@ -185,12 +231,14 @@ class AuthController extends BaseController
         ]);
     }
 
-    private function defaultRedirectByRole(string $role): string
+    private function exclusiveLandingByRole(string $role): string
     {
         return match (strtoupper($role)) {
-            'APM_KIOSK' => '/apm',
+            'ADMIN'     => '/admin/dashboard',
             'ADMISI'    => '/admisi',
-            default     => '/dashboard',
+            'APM_KIOSK' => '/apm',
+            'PASIEN'    => '/e-pasien/dashboard',
+            default     => '/login',
         };
     }
 }

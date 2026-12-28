@@ -15,7 +15,7 @@
                 <span class="kpi-number"><?= esc((string) ($stats['pasien'] ?? 0)) ?></span>
                 <span class="kpi-unit">Orang</span>
             </div>
-            <a href="<?= base_url('pasien') ?>" class="kpi-link">Kelola Pasien →</a>
+            <a href="<?= base_url($role === 'ADMIN' ? 'laporan' : 'pasien') ?>" class="kpi-link"><?= $role === 'ADMIN' ? 'Lihat Laporan →' : 'Kelola Pasien →' ?></a>
         </div>
 
         <div class="kpi-card kpi-green">
@@ -39,7 +39,7 @@
                 <span class="kpi-number"><?= esc((string) ($stats['antrean_hari'] ?? 0)) ?></span>
                 <span class="kpi-unit">Tiket</span>
             </div>
-            <a href="<?= base_url('admisi') ?>" class="kpi-link">Buka Meja Admisi →</a>
+            <a href="<?= base_url($role === 'ADMIN' ? 'admin/monitoring' : 'admisi') ?>" class="kpi-link"><?= $role === 'ADMIN' ? 'Monitoring Log →' : 'Buka Meja Admisi →' ?></a>
         </div>
 
         <?php if ($role === 'ADMIN'): ?>
@@ -61,7 +61,7 @@
     <div class="card card-panel">
         <div class="card-header-blue">
             <span>Tabel Pasien Terbaru</span>
-            <a href="<?= base_url('pasien') ?>" style="color:#ffffff;font-size:12.5px;text-decoration:underline;">Lihat Semua Pasien →</a>
+            <a href="<?= base_url($role === 'ADMIN' ? 'laporan' : 'pasien') ?>" style="color:#ffffff;font-size:12.5px;text-decoration:underline;"><?= $role === 'ADMIN' ? 'Lihat Riwayat & Laporan →' : 'Lihat Semua Pasien →' ?></a>
         </div>
         <div class="card-panel-body" style="padding:0;">
             <div class="table-wrap">
