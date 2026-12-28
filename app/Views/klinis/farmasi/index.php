@@ -6,7 +6,7 @@
     <div class="card card-panel">
         <div class="card-header-blue">
             <span>Antrean Resep Masuk (Farmasi FEFO)</span>
-            <button type="button" class="btn btn-sm" style="background:#fff;color:#1e88e5;" onclick="loadQueue()">↻ Segarkan</button>
+            <button type="button" class="btn btn-sm" style="background:#fff;color:#1e88e5;display:inline-flex;align-items:center;gap:5px;" onclick="loadQueue()"><svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg> Segarkan</button>
         </div>
         <div class="card-panel-body">
             <select id="filterDisp" class="select" style="margin-bottom:10px;" onchange="loadQueue()">
@@ -50,7 +50,7 @@
                 </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
                     <button type="button" class="btn btn-primary btn-sm" onclick="startReview()">1. Mulai Telaah (Task 6)</button>
-                    <button type="button" class="btn btn-warning btn-sm" onclick="openClarifyModal()">? Kirim Klarifikasi ke Dokter</button>
+                    <button type="button" class="btn btn-warning btn-sm" style="display:inline-flex;align-items:center;gap:6px;" onclick="openClarifyModal()"><svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg> Kirim Klarifikasi ke Dokter</button>
                 </div>
             </div>
 
@@ -59,15 +59,15 @@
                 <button type="button" class="btn btn-primary btn-sm" onclick="prepareFefo(false)">2. Siapkan Obat (FEFO Penuh)</button>
                 <button type="button" class="btn btn-outline btn-sm" onclick="prepareFefo(true)">2b. Siapkan Sebagian / Beli Luar</button>
                 <button type="button" class="btn btn-primary btn-sm" onclick="markReady()">3. Obat Selesai Disiapkan (Task 7)</button>
-                <a id="btnCetakEtiket" href="#" target="_blank" class="btn btn-outline btn-sm">🖨 Etiket Thermal</a>
-                <a id="btnCetakSalinan" href="#" target="_blank" class="btn btn-outline btn-sm">🖨 Salinan Resep A5</a>
+                <a id="btnCetakEtiket" href="#" target="_blank" class="btn btn-outline btn-sm" style="display:inline-flex;align-items:center;gap:6px;"><svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg> Etiket Thermal</a>
+                <a id="btnCetakSalinan" href="#" target="_blank" class="btn btn-outline btn-sm" style="display:inline-flex;align-items:center;gap:6px;"><svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg> Salinan Resep A5</a>
             </div>
 
             <div style="padding:10px;border:1px solid #0f766e;border-radius:8px;margin-bottom:12px;">
                 <label>4. Verifikasi 2 Identitas Pasien &amp; Serahkan Obat + KIE</label>
                 <div style="display:flex;gap:8px;margin-top:6px;">
                     <input type="text" id="kieInput" class="input" placeholder="Catatan KIE (mis. 5 benar obat sudah dijelaskan)">
-                    <button type="button" class="btn btn-primary btn-sm" onclick="handover()">✓ Serahkan Obat + KIE</button>
+                    <button type="button" class="btn btn-primary btn-sm" style="display:inline-flex;align-items:center;gap:6px;" onclick="handover()"><svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Serahkan Obat + KIE</button>
                 </div>
             </div>
 
@@ -88,7 +88,7 @@
 <!-- Modal Klarifikasi -->
 <div class="modal-backdrop" id="clarifyModal">
     <div class="modal" style="max-width:460px;">
-        <div class="modal-header"><h3>Kirim Klarifikasi Resep ke Dokter</h3><button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('clarifyModal').classList.remove('open')">✕</button></div>
+        <div class="modal-header"><h3>Kirim Klarifikasi Resep ke Dokter</h3><button type="button" class="btn btn-outline btn-sm" aria-label="Tutup" onclick="document.getElementById('clarifyModal').classList.remove('open')"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
         <div class="modal-body">
             <div class="form-field"><label>Kategori</label><select id="clarKat" class="select"><option value="STOK_KOSONG">STOK_KOSONG</option><option value="DOSIS">DOSIS</option><option value="INTERAKSI">INTERAKSI</option><option value="ALERGI">ALERGI</option></select></div>
             <div class="form-field full"><label>Pesan Klarifikasi *</label><textarea id="clarPesan" class="input" rows="3"></textarea></div>

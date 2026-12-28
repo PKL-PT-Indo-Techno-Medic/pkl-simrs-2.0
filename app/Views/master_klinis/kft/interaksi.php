@@ -53,7 +53,7 @@
     <div class="modal">
         <div class="modal-header">
             <h3 id="modalTitle">Tambah Interaksi Obat</h3>
-            <button type="button" class="btn btn-outline btn-sm" onclick="closeModal()">✕</button>
+            <button type="button" class="btn btn-outline btn-sm" aria-label="Tutup" onclick="closeModal()"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
         </div>
         <form id="entityForm">
             <div class="modal-body">
@@ -130,7 +130,7 @@ const table = SimrsAdmin.createServerTable({
         const cls = ['MAJOR', 'CONTRAINDICATED'].includes(row.tingkat_keparahan) ? 'badge-danger' : 'badge-warning';
         return `
             <tr>
-                <td><strong>${esc(row.nama_zat_a)}</strong> ↔ <strong>${esc(row.nama_zat_b)}</strong></td>
+                <td><strong>${esc(row.nama_zat_a)}</strong> <svg class="ui-icon ui-icon-sm" style="margin:0 4px;color:#64748b;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 3 4 4-4 4"/><path d="M3 7h18"/><path d="m7 21-4-4 4-4"/><path d="M21 17H3"/></svg> <strong>${esc(row.nama_zat_b)}</strong></td>
                 <td><span class="badge ${cls}">${esc(row.tingkat_keparahan)}</span></td>
                 <td>${esc(row.ringkasan_klinis)}</td>
                 <td>${esc(row.sumber_referensi || '-')} <div style="font-size:12px;color:#64748b;">v${esc(row.versi || '-')}</div></td>

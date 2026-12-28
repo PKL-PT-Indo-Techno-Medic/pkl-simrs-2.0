@@ -7,8 +7,8 @@
         <div class="card-header-blue">
             <span>Antrean Nurse Station (Zero-Page-Reload)</span>
             <div style="display:flex;gap:8px;">
-                <a href="<?= base_url('display-poli') ?>" target="_blank" class="btn btn-sm" style="background:#ffffff;color:#1e88e5;">Display TV Poli ↗</a>
-                <button type="button" class="btn btn-sm" style="background:#ffffff;color:#1e88e5;" onclick="loadQueue()">↻ Segarkan</button>
+                <a href="<?= base_url('display-poli') ?>" target="_blank" class="btn btn-sm" style="background:#ffffff;color:#1e88e5;display:inline-flex;align-items:center;gap:5px;">Display TV Poli <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></a>
+                <button type="button" class="btn btn-sm" style="background:#ffffff;color:#1e88e5;display:inline-flex;align-items:center;gap:5px;" onclick="loadQueue()"><svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg> Segarkan</button>
             </div>
         </div>
         <div class="card-panel-body">
@@ -57,10 +57,10 @@
             <div id="patientBanner" style="padding:12px;border-radius:8px;background:#f8fafc;border:1px solid #cbd5e1;margin-bottom:12px;"></div>
 
             <div id="criticalTtvBanner" class="alert alert-danger" style="display:none;font-weight:700;border:2px solid #dc2626;">
-                ⚠️ PERINGATAN TTV ZONA KRITIS! Pertimbangkan eskalasi gawat darurat segera.
+                <div style="display:flex;align-items:center;gap:8px;"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>PERINGATAN TTV ZONA KRITIS! Pertimbangkan eskalasi gawat darurat segera.</span></div>
                 <div style="margin-top:8px;">
-                    <button type="button" class="btn btn-danger" style="background:#dc2626;color:#fff;font-weight:700;" onclick="openIgdModal()">
-                        🚨 Eskalasi IGD Segera
+                    <button type="button" class="btn btn-danger" style="background:#dc2626;color:#fff;font-weight:700;display:inline-flex;align-items:center;gap:6px;" onclick="openIgdModal()">
+                        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18v-6a5 5 0 1 1 10 0v6"/><path d="M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2Z"/><path d="M21 12h1"/><path d="M18.5 4.5 18 5"/><path d="M2 12h1"/><path d="M12 2v1"/><path d="m4.929 4.929.707.707"/><path d="M12 12v6"/></svg> Eskalasi IGD Segera
                     </button>
                 </div>
             </div>
@@ -133,9 +133,9 @@
                 </div>
 
                 <div id="actionButtonsRow" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
-                    <button type="submit" id="btnLockSave" class="btn btn-primary">✓ Siap Periksa Dokter (Kunci Asesmen)</button>
-                    <button type="button" id="btnEscalateIgd" class="btn btn-danger" style="background:#b91c1c;color:#fff;" onclick="openIgdModal()">🚨 Eskalasi IGD Segera</button>
-                    <button type="button" class="btn btn-outline" onclick="openFlagAdmisiModal()">⚑ Flag Koreksi Admisi</button>
+                    <button type="submit" id="btnLockSave" class="btn btn-primary" style="display:inline-flex;align-items:center;gap:6px;"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Siap Periksa Dokter (Kunci Asesmen)</button>
+                    <button type="button" id="btnEscalateIgd" class="btn btn-danger" style="background:#b91c1c;color:#fff;display:inline-flex;align-items:center;gap:6px;" onclick="openIgdModal()"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18v-6a5 5 0 1 1 10 0v6"/><path d="M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2Z"/><path d="M21 12h1"/><path d="M18.5 4.5 18 5"/><path d="M2 12h1"/><path d="M12 2v1"/><path d="m4.929 4.929.707.707"/><path d="M12 12v6"/></svg> Eskalasi IGD Segera</button>
+                    <button type="button" class="btn btn-outline" style="display:inline-flex;align-items:center;gap:6px;" onclick="openFlagAdmisiModal()"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> Flag Koreksi Admisi</button>
                 </div>
             </form>
 
@@ -162,7 +162,7 @@
 <!-- Modal Eskalasi IGD -->
 <div class="modal-backdrop" id="igdModal">
     <div class="modal" style="max-width:460px;">
-        <div class="modal-header"><h3 style="color:#b91c1c;">Eskalasi Gawat Darurat (IGD)</h3><button type="button" class="btn btn-outline btn-sm" onclick="closeModal('igdModal')">✕</button></div>
+        <div class="modal-header"><h3 style="color:#b91c1c;">Eskalasi Gawat Darurat (IGD)</h3><button type="button" class="btn btn-outline btn-sm" aria-label="Tutup" onclick="closeModal('igdModal')"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
         <form id="igdForm">
             <div class="modal-body">
                 <div class="form-field full">
@@ -181,7 +181,7 @@
 <!-- Modal Flag Koreksi Admisi -->
 <div class="modal-backdrop" id="flagAdmisiModal">
     <div class="modal" style="max-width:460px;">
-        <div class="modal-header"><h3>Flag Koreksi Admisi</h3><button type="button" class="btn btn-outline btn-sm" onclick="closeModal('flagAdmisiModal')">✕</button></div>
+        <div class="modal-header"><h3>Flag Koreksi Admisi</h3><button type="button" class="btn btn-outline btn-sm" aria-label="Tutup" onclick="closeModal('flagAdmisiModal')"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
         <form id="flagAdmisiForm">
             <div class="modal-body">
                 <div class="form-field full">
@@ -234,9 +234,9 @@ async function loadQueue() {
             <td><span class="badge badge-info">${esc(r.status_episode)}</span><div style="font-size:11px;color:#64748b;">Panggil: ${Number(r.jumlah_panggil || 0)}x</div></td>
             <td>
                 <div style="display:flex;gap:4px;flex-wrap:wrap;">
-                    <button class="btn btn-primary btn-sm" onclick="callPatient(${Number(r.episode_id)})">📢 Panggil</button>
+                    <button class="btn btn-primary btn-sm" style="display:inline-flex;align-items:center;gap:5px;" onclick="callPatient(${Number(r.episode_id)})"><svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg> Panggil</button>
                     <button class="btn btn-outline btn-sm" onclick="openEpisode(${Number(r.episode_id)})">Buka</button>
-                    ${r.can_rollback ? `<button class="btn btn-outline btn-sm" onclick="rollbackCall(${Number(r.episode_id)})">↩ Rollback</button>` : ''}
+                    ${r.can_rollback ? `<button class="btn btn-outline btn-sm" style="display:inline-flex;align-items:center;gap:5px;" onclick="rollbackCall(${Number(r.episode_id)})"><svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg> Rollback</button>` : ''}
                     ${['MENUNGGU_PERAWAT','ASESMEN_PERAWAT'].includes(r.status_episode) ? `<button class="btn btn-outline btn-sm" onclick="markAbsent(${Number(r.episode_id)})">Tidak Hadir (${Number(r.jumlah_panggil || 0)}/3)</button>` : ''}
                 </div>
             </td>

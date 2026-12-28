@@ -3,7 +3,7 @@
 <?= $this->section('content') ?>
 <!-- Sticky Red Risk Banner (FR-DOC-01) -->
 <div id="stickyRiskBanner" style="display:none;position:sticky;top:0;z-index:40;background:#dc2626;color:#fff;padding:10px 16px;border-radius:8px;margin-bottom:14px;font-weight:700;box-shadow:0 4px 12px rgba(220,38,38,.35);">
-    ⚠️ RISIKO KLINIS PASIEN: <span id="stickyRiskText"></span>
+    <span style="display:inline-flex;align-items:center;gap:8px;"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>RISIKO KLINIS PASIEN: <span id="stickyRiskText"></span></span>
 </div>
 
 <div class="form-grid" style="grid-template-columns: 0.95fr 1.65fr; align-items:start; gap:16px;">
@@ -11,7 +11,7 @@
     <div class="card card-panel">
         <div class="card-header-blue">
             <span>Antrean Dokter Poliklinik</span>
-            <button type="button" class="btn btn-sm" style="background:#fff;color:#1e88e5;" onclick="loadQueue()">↻ Segarkan</button>
+            <button type="button" class="btn btn-sm" style="background:#fff;color:#1e88e5;display:inline-flex;align-items:center;gap:5px;" onclick="loadQueue()"><svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg> Segarkan</button>
         </div>
         <div class="card-panel-body">
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
@@ -106,8 +106,8 @@
                     <button type="button" class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="addRxItem()">+ Tambah Item ke Resep</button>
                     <div id="rxItemsList" style="margin-top:10px;"></div>
                     <div style="display:flex;gap:8px;margin-top:10px;">
-                        <button type="button" class="btn btn-outline btn-sm" onclick="checkCdssPreview()">🔍 Cek CDSS 5 Lapis</button>
-                        <button type="button" class="btn btn-primary btn-sm" onclick="submitPrescription()">💊 Kirim Resep ke Farmasi</button>
+                        <button type="button" class="btn btn-outline btn-sm" style="display:inline-flex;align-items:center;gap:6px;" onclick="checkCdssPreview()"><svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg> Cek CDSS 5 Lapis</button>
+                        <button type="button" class="btn btn-primary btn-sm" style="display:inline-flex;align-items:center;gap:6px;" onclick="submitPrescription()"><svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg> Kirim Resep ke Farmasi</button>
                     </div>
                 </div>
             </div>
@@ -126,9 +126,9 @@
 
             <!-- TOMBOL FINALISASI TERPISAH (FR-DOC-03) -->
             <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid #e2e8f0;">
-                <button type="button" class="btn btn-outline" onclick="saveDraftNow()">💾 Simpan Draft</button>
-                <button type="button" class="btn btn-primary" onclick="finishService()">✓ Selesai Layanan Poli (Task 5)</button>
-                <button type="button" id="btnSignRme" class="btn btn-warning" onclick="signAndLockRme()">🔒 Sign &amp; Lock RME (SHA-256 + TTE)</button>
+                <button type="button" class="btn btn-outline" style="display:inline-flex;align-items:center;gap:6px;" onclick="saveDraftNow()"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Simpan Draft</button>
+                <button type="button" class="btn btn-primary" style="display:inline-flex;align-items:center;gap:6px;" onclick="finishService()"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Selesai Layanan Poli (Task 5)</button>
+                <button type="button" id="btnSignRme" class="btn btn-warning" style="display:inline-flex;align-items:center;gap:6px;" onclick="signAndLockRme()"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Sign &amp; Lock RME (SHA-256 + TTE)</button>
             </div>
 
             <!-- ADDENDUM DOKTER -->
@@ -148,7 +148,7 @@
 <!-- MODAL HASIL CDSS 5 LAPIS & OVERRIDE HARD-STOP -->
 <div class="modal-backdrop" id="cdssModal">
     <div class="modal" style="max-width:620px;">
-        <div class="modal-header"><h3>Evaluasi CDSS Server-Side 5 Lapis</h3><button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('cdssModal').classList.remove('open')">✕</button></div>
+        <div class="modal-header"><h3>Evaluasi CDSS Server-Side 5 Lapis</h3><button type="button" class="btn btn-outline btn-sm" aria-label="Tutup" onclick="document.getElementById('cdssModal').classList.remove('open')"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
         <div class="modal-body">
             <div id="cdssResultBody"></div>
             <div id="cdssOverrideBox" style="display:none;margin-top:12px;">
@@ -371,10 +371,10 @@ function renderCdssModal(cdss) {
         html += `<div class="alert ${a.tingkat === 'HARD_STOP' ? 'alert-danger' : 'alert-warning'}" style="margin-bottom:8px;"><strong>[${esc(a.tingkat)}] ${esc(a.jenis)}:</strong> ${esc(a.pesan)}</div>`;
     });
     (cdss.unchecked || []).forEach(u => {
-        html += `<div class="alert alert-warning" style="background:#fef08a;color:#854d0e;border:1px solid #eab308;margin-bottom:8px;">⚠️ <strong>TIDAK DIPERIKSA — Data Master KFT Belum Tersedia:</strong> ${esc(u.pesan)}</div>`;
+        html += `<div class="alert alert-warning" style="background:#fef08a;color:#854d0e;border:1px solid #eab308;margin-bottom:8px;display:flex;align-items:flex-start;gap:8px;"><svg class="ui-icon" style="margin-top:2px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span><strong>TIDAK DIPERIKSA — Data Master KFT Belum Tersedia:</strong> ${esc(u.pesan)}</span></div>`;
     });
     if (cdss.is_clean_safe) {
-        html = '<div class="alert alert-success">✓ Seluruh 5 lapis CDSS terpenuhi tanpa peringatan dan data master KFT lengkap.</div>';
+        html = '<div class="alert alert-success" style="display:flex;align-items:center;gap:8px;"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span>Seluruh 5 lapis CDSS terpenuhi tanpa peringatan dan data master KFT lengkap.</span></div>';
     }
     document.getElementById('cdssResultBody').innerHTML = html;
     document.getElementById('cdssOverrideBox').style.display = cdss.has_hard_stop ? 'block' : 'none';

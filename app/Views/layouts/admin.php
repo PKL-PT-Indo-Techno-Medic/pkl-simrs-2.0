@@ -200,7 +200,8 @@ $isMasterOpen  = in_array($activeMenuKey, ['poliklinik', 'dokter', 'penjamin', '
                 <a href="<?= base_url('display-poli') ?>" class="nav-link" target="_blank">
                     <span class="nav-link-inner">
                         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-                        Display TV Poli ↗
+                        Display TV Poli
+                        <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
                     </span>
                 </a>
 

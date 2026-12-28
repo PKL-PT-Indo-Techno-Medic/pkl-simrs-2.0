@@ -63,7 +63,7 @@
     <div class="modal">
         <div class="modal-header">
             <h3 id="modalTitle">Tambah Obat / BHP</h3>
-            <button type="button" class="btn btn-outline btn-sm" onclick="closeModal()">✕</button>
+            <button type="button" class="btn btn-outline btn-sm" aria-label="Tutup" onclick="closeModal()"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
         </div>
         <form id="entityForm">
             <div class="modal-body">
@@ -133,7 +133,7 @@
     <div class="modal">
         <div class="modal-header">
             <h3 id="kompTitle">Komposisi Zat Aktif</h3>
-            <button type="button" class="btn btn-outline btn-sm" onclick="closeKompModal()">✕</button>
+            <button type="button" class="btn btn-outline btn-sm" aria-label="Tutup" onclick="closeKompModal()"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
         </div>
         <div class="modal-body">
             <input type="hidden" id="kompObatId">

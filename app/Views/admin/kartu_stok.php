@@ -4,7 +4,7 @@
 <div class="card card-panel">
     <div class="card-header-blue">
         <span>Kartu Stok (mutasi_stok) &amp; Rekonsiliasi Batch</span>
-        <button type="button" class="btn btn-sm" style="background:#fff;color:#1e88e5;" onclick="exportCsv()">📥 Export CSV</button>
+        <button type="button" class="btn btn-sm" style="background:#fff;color:#1e88e5;display:inline-flex;align-items:center;gap:6px;" onclick="exportCsv()"><svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Export CSV</button>
     </div>
     <div class="card-panel-body">
         <div class="toolbar">
