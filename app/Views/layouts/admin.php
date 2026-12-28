@@ -7,6 +7,7 @@ $isMasterOpen  = in_array($activeMenuKey, ['poliklinik', 'dokter', 'penjamin', '
 <!DOCTYPE html>
 <html lang="id">
 <head>
+    <?= $this->include('partials/tab_guard') ?>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-name" content="<?= esc(csrf_token()) ?>">
@@ -40,64 +41,11 @@ $isMasterOpen  = in_array($activeMenuKey, ['poliklinik', 'dokter', 'penjamin', '
         </div>
 
         <nav class="sidebar-nav">
-            <a href="<?= base_url('dashboard') ?>" class="nav-link <?= $activeMenuKey === 'dashboard' ? 'active' : '' ?>">
-                <span class="nav-link-inner">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-                    Dashboard
-                </span>
-            </a>
-
-            <?php if (in_array($roleCode, ['ADMIN', 'ADMISI', 'PASIEN'], true)): ?>
-                <div class="nav-section">Portal E-Pasien</div>
-                <a href="<?= base_url('e-pasien') ?>" class="nav-link <?= $activeMenuKey === 'portal' ? 'active' : '' ?>">
+            <?php if ($roleCode === 'ADMIN'): ?>
+                <a href="<?= base_url('admin/dashboard') ?>" class="nav-link <?= $activeMenuKey === 'dashboard' ? 'active' : '' ?>">
                     <span class="nav-link-inner">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-                        Daftar Poli Daring
-                    </span>
-                </a>
-                <a href="<?= base_url('e-pasien/status') ?>" class="nav-link <?= $activeMenuKey === 'portal_status' ? 'active' : '' ?>">
-                    <span class="nav-link-inner">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                        Cek Status &amp; Batal
-                    </span>
-                </a>
-            <?php endif; ?>
-
-            <?php if (in_array($roleCode, ['ADMIN', 'ADMISI', 'APM_KIOSK'], true)): ?>
-                <div class="nav-section">Antrean &amp; Loket</div>
-                <a href="<?= base_url('apm') ?>" class="nav-link" target="_blank">
-                    <span class="nav-link-inner">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M12 18h.01"/></svg>
-                        Kios APM 4-Langkah
-                        <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
-                    </span>
-                </a>
-                <a href="<?= base_url('antrean-tiket') ?>" class="nav-link <?= $activeMenuKey === 'tiket' ? 'active' : '' ?>">
-                    <span class="nav-link-inner">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg>
-                        Ambil Tiket Loket
-                    </span>
-                </a>
-            <?php endif; ?>
-
-            <?php if (in_array($roleCode, ['ADMIN', 'ADMISI'], true)): ?>
-                <a href="<?= base_url('admisi') ?>" class="nav-link <?= $activeMenuKey === 'admisi' ? 'active' : '' ?>">
-                    <span class="nav-link-inner">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-                        Meja Admisi &amp; Eskalasi
-                    </span>
-                </a>
-                <a href="<?= base_url('display-tv') ?>" class="nav-link" target="_blank">
-                    <span class="nav-link-inner">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-                        Display TV Lobi
-                        <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
-                    </span>
-                </a>
-                <a href="<?= base_url('pasien') ?>" class="nav-link <?= $activeMenuKey === 'pasien' ? 'active' : '' ?>">
-                    <span class="nav-link-inner">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
-                        Manajemen Pasien
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                        Dashboard Admin
                     </span>
                 </a>
                 <a href="<?= base_url('laporan') ?>" class="nav-link <?= $activeMenuKey === 'laporan' ? 'active' : '' ?>">
@@ -106,9 +54,7 @@ $isMasterOpen  = in_array($activeMenuKey, ['poliklinik', 'dokter', 'penjamin', '
                         Riwayat &amp; Laporan
                     </span>
                 </a>
-            <?php endif; ?>
 
-            <?php if ($roleCode === 'ADMIN'): ?>
                 <!-- Collapsible Data Master Menu Matching Screenshot -->
                 <button type="button" class="nav-group-btn" id="btnMasterGroup" onclick="toggleMasterMenu()">
                     <span class="nav-link-inner">
@@ -147,9 +93,74 @@ $isMasterOpen  = in_array($activeMenuKey, ['poliklinik', 'dokter', 'penjamin', '
                         Users &amp; Roles
                     </span>
                 </a>
+
+            <?php elseif ($roleCode === 'ADMISI'): ?>
+                <div class="nav-section">Operasional Admisi</div>
+                <a href="<?= base_url('admisi') ?>" class="nav-link <?= $activeMenuKey === 'admisi' ? 'active' : '' ?>">
+                    <span class="nav-link-inner">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                        Meja Admisi &amp; Eskalasi
+                    </span>
+                </a>
+                <a href="<?= base_url('pasien') ?>" class="nav-link <?= $activeMenuKey === 'pasien' ? 'active' : '' ?>">
+                    <span class="nav-link-inner">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+                        Manajemen Pasien
+                    </span>
+                </a>
+                <a href="<?= base_url('display-tv') ?>" class="nav-link" target="_blank">
+                    <span class="nav-link-inner">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+                        Display TV Lobi
+                        <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+                    </span>
+                </a>
+
+            <?php elseif ($roleCode === 'APM_KIOSK'): ?>
+                <div class="nav-section">Kios APM &amp; Tiket</div>
+                <a href="<?= base_url('apm') ?>" class="nav-link <?= $activeMenuKey === 'apm' ? 'active' : '' ?>">
+                    <span class="nav-link-inner">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+                        Kios APM 4-Langkah
+                    </span>
+                </a>
+                <a href="<?= base_url('antrean-tiket') ?>" class="nav-link <?= $activeMenuKey === 'tiket' ? 'active' : '' ?>">
+                    <span class="nav-link-inner">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg>
+                        Ambil Tiket Loket
+                    </span>
+                </a>
+                <a href="<?= base_url('display-tv') ?>" class="nav-link" target="_blank">
+                    <span class="nav-link-inner">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+                        Display TV Lobi
+                        <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+                    </span>
+                </a>
+
+            <?php elseif ($roleCode === 'PASIEN'): ?>
+                <a href="<?= base_url('e-pasien/dashboard') ?>" class="nav-link <?= $activeMenuKey === 'dashboard' ? 'active' : '' ?>">
+                    <span class="nav-link-inner">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                        Dashboard Pasien
+                    </span>
+                </a>
+                <div class="nav-section">Portal E-Pasien</div>
+                <a href="<?= base_url('e-pasien') ?>" class="nav-link <?= $activeMenuKey === 'portal' ? 'active' : '' ?>">
+                    <span class="nav-link-inner">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                        Daftar Poli Daring
+                    </span>
+                </a>
+                <a href="<?= base_url('e-pasien/status') ?>" class="nav-link <?= $activeMenuKey === 'portal_status' ? 'active' : '' ?>">
+                    <span class="nav-link-inner">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                        Cek Status &amp; Batal
+                    </span>
+                </a>
             <?php endif; ?>
 
-            <form method="post" action="<?= base_url('logout') ?>" style="margin:6px 0 0;">
+            <form method="post" action="<?= base_url('logout') ?>" style="margin:6px 0 0;" onsubmit="sessionStorage.clear()">
                 <?= csrf_field() ?>
                 <button type="submit" class="sidebar-logout-btn">
                     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>

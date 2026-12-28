@@ -10,7 +10,7 @@
     <div class="login-card" style="text-align:center;">
         <h1 style="margin-top:0;color:#1e88e5;">403 — Akses Ditolak</h1>
         <p style="color:#475569;"><?= esc($message ?? 'Anda tidak memiliki hak akses untuk membuka halaman ini.') ?></p>
-        <a href="<?= base_url('dashboard') ?>" class="btn btn-primary">Kembali ke Dashboard</a>
+        <a href="<?= base_url('login') ?>" class="btn btn-primary">Kembali ke Halaman Login</a>
     </div>
 </body>
 </html>

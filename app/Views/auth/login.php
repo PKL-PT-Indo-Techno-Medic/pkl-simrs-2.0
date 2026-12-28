@@ -112,12 +112,14 @@
             </form>
 
             <div class="login-helper-links">
-                <div>Akses Portal Pasien, Loket Admisi, Kios APM, &amp; Admin</div>
-                <div>Display Lobby: <a href="<?= base_url('display-tv') ?>">Buka Display TV Antrean</a></div>
+                <div>Akses terisolasi: Portal Pasien, Loket Admisi, Kios APM, &amp; Admin</div>
+                <div>Display Lobby: Login menggunakan akun <strong>ADMISI</strong> atau <strong>APM_KIOSK</strong></div>
             </div>
         </div>
     </div>
     <script>
+    sessionStorage.removeItem('simrs_tab_id');
+    sessionStorage.removeItem('simrs_tab_token');
     document.addEventListener('DOMContentLoaded', function () {
         const passwordInput = document.getElementById('password');
         const toggleBtn     = document.getElementById('togglePasswordBtn');

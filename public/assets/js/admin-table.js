@@ -83,6 +83,7 @@ window.SimrsAdmin = (() => {
             {
                 'Accept': 'application/json',
                 'X-Requested-With': 'XMLHttpRequest',
+                'X-TAB-TOKEN': sessionStorage.getItem('simrs_tab_token') || '',
             },
             options.headers || {}
         );

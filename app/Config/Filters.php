@@ -42,8 +42,9 @@ class Filters extends BaseFilters
         // === FILTER WEB UI (DEV 2) ===
         'auth'          => \App\Filters\AuthFilter::class,
         'role'          => \App\Filters\RoleFilter::class,
-        'web_auth'      => \App\Filters\WebAuthFilter::class,
-        'csrf_header'   => \App\Filters\CsrfHeaderFilter::class,
+        'web_auth'       => \App\Filters\WebAuthFilter::class,
+        'strict_session' => \App\Filters\StrictSessionFilter::class,
+        'csrf_header'    => \App\Filters\CsrfHeaderFilter::class,
     ];
 
     /**
@@ -86,9 +87,24 @@ class Filters extends BaseFilters
             // Kecualikan API stateless (api/v1/* JWT & api/ws-bpjs/* WS BPJS MJKN); pertahankan CSRF untuk Web UI & session AJAX
             'csrf' => ['except' => ['api/v1/*', 'api/ws-bpjs/*']],
             'invalidchars',
+            // DEFAULT-DENY: Seluruh rute web & API sesi wajib lolos StrictSessionFilter!
+            'strict_session' => [
+                'except' => [
+                    '/',
+                    'login',
+                    'auth/tab-reset',
+                    'logout',
+                    'api/health-db',
+                    'api/v1/*',
+                    'api/ws-bpjs/*',
+                ],
+            ],
         ],
         'after' => [
             // 'honeypot',
+            'strict_session' => [
+                'except' => ['api/v1/*', 'api/ws-bpjs/*'],
+            ],
             'csrf_header' => ['except' => ['api/v1/*', 'api/ws-bpjs/*']],
             'secureheaders',
         ],

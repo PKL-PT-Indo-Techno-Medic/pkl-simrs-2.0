@@ -51,6 +51,7 @@ window.SimrsAjax = (function () {
       {
         'Accept': 'application/json',
         'X-Requested-With': 'XMLHttpRequest',
+        'X-TAB-TOKEN': sessionStorage.getItem('simrs_tab_token') || '',
       },
       opts.headers || {}
     );

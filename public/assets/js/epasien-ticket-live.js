@@ -265,9 +265,17 @@
     const seq = ++requestSeq;
     try {
       const listRes = await fetch('/api/e-pasien/tiket-aktif', {
-        headers: { 'Accept': 'application/json' },
+        headers: {
+          'Accept': 'application/json',
+          'X-Requested-With': 'XMLHttpRequest',
+          'X-TAB-TOKEN': sessionStorage.getItem('simrs_tab_token') || '',
+        },
         credentials: 'same-origin',
       });
+      if (listRes.status === 401) {
+        window.location.replace('/login');
+        return;
+      }
       if (seq !== requestSeq || !listRes.ok) return;
 
       const listJson = await listRes.json();
