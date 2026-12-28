@@ -89,24 +89,71 @@ SATUSEHAT_CLIENT_SECRET = 'client_secret_simulasi_satusehat'
 ```
 
 ### 4. Jalankan Migrasi, Seeder & Server
+
+> **Penting untuk Dev 1 & Dev 2 (PostgreSQL `simrs_reg_db`):**
+> Pastikan semua developer menjalankan migrasi **Titik 1 + Titik 2** (`46 tabel`, `12 trigger`) dari branch `main` (bukan migrasi lama `2026-12-28-070038_CreateSimrsTitik2ClinicalSchema.php`).
+
 ```bash
+# 1. Jalankan seluruh migrasi (Titik 1 + Titik 2: 46 tabel & 12 trigger PostgreSQL)
 php spark migrate
-php spark db:seed InitAuthSeeder
-php spark db:seed DevMasterSeeder
+php spark migrate:status
+
+# 2. Seeder awal (urutan wajib):
+php spark db:seed InitAuthSeeder          # Idempotent: 4 role & akun Titik 1
+php spark db:seed DevMasterSeeder         # Jalankan SEKALI saja pada DB kosong (master pasien/poli/dokter Titik 1)
+php spark db:seed Titik2MasterS1Seeder    # Idempotent: 5 role klinis, user_klinis_mapping, master KFT/CDSS, ICD-10/9, tarif, batch FEFO
+
+# 3. Jalankan server pengembangan
 php spark serve
 ```
 
-Akses `http://localhost:8080/api/health-db` untuk memverifikasi 17 tabel PostgreSQL aktif.
+> **Catatan Seeder:**
+> - Jika `DevMasterSeeder` gagal karena `duplicate key value violates unique constraint "pasien_nik_key"`, artinya data pasien Titik 1 sudah pernah di-seed — lewati saja dan langsung jalankan `Titik2MasterS1Seeder`.
+> - Jika database lokal sebelumnya memakai migrasi lama `2026-12-28-070038` (`CreateSimrsTitik2ClinicalSchema`), rollback dulu batch tersebut lalu jalankan ulang `php spark migrate` dan `php spark db:seed Titik2MasterS1Seeder`.
+
+Akses `http://localhost:8080/api/health-db` untuk memverifikasi koneksi PostgreSQL aktif.
+
+### 5. Akun Demo Login (9 Role Eksklusif)
+
+Password default seluruh akun demo dari seeder: **`Password123!`**
+
+| Role | Username | Halaman Utama (*Exclusive Landing*) |
+| :--- | :--- | :--- |
+| `ADMIN` | `admin_rs` | `/admin/dashboard` |
+| `ADMISI` | `admisi_01` | `/admisi` |
+| `APM_KIOSK` | `apm_lobi_01` | `/apm` |
+| `PASIEN` | `pasien_demo` | `/e-pasien/dashboard` |
+| `PERAWAT` | `perawat_umum` | `/perawat` |
+| `DOKTER` | `dokter_umum` | `/dokter` |
+| `APOTEKER` | `apoteker_01` | `/farmasi` |
+| `ADMIN_KFT` | `admin_kft` | `/master-klinis/kft/obat` |
+| `ADMIN_TARIF` | `admin_tarif` | `/master-klinis/tarif/layanan` |
 
 ---
 
-## Worker CLI & Pengujian Konkurensi (TC-01)
+## Modul Titik 2 (Rawat Jalan Klinis, Farmasi FEFO & Outbox)
+
+- **Nurse Station (`PERAWAT`):** `/perawat`, `/display-poli`, API `/perawat/api/*` (TTV berbasis usia, konfirmasi alergi, hamil/menyusui, rollback `< 2 menit`, eskalasi IGD, addendum).
+- **Doctor Workspace (`DOKTER`):** `/dokter`, API `/dokter/api/*` (SOAP auto-save, diagnosa ICD-10 IM, tindakan/BHP, CDSS 5 lapis server-side, e-prescribing, `Sign & Lock RME`, Anti-IDOR per poliklinik & dokter).
+- **Farmasi & Dispensing (`APOTEKER`):** `/farmasi`, `/cetak/farmasi/etiket/{id}`, `/cetak/farmasi/salinan-resep/{id}`, API `/farmasi/api/*` (telaah, klarifikasi, alokasi FEFO `lock_timeout 2s` + retry `55P03`, beli luar/parsial, retur).
+- **Master Klinis (`ADMIN_KFT` & `ADMIN_TARIF`):** `/master-klinis/kft/*` dan `/master-klinis/tarif/*`.
+- **Monitoring Admin Klinis (`ADMIN`):** `/admin/user-klinis-mapping`, `/admin/klinis-sla`, `/admin/kartu-stok`, `/admin/billing-staging`, `/admin/bridging-outbox`.
+
+---
+
+## Worker CLI & Pengujian
 
 ```bash
-# 1. Jalankan Auto-Retry Worker untuk antrean PENDING BPJS/SATUSEHAT
+# 1. Jalankan Auto-Retry Worker untuk antrean PENDING BPJS/SATUSEHAT (Titik 1)
 php spark bridging:retry --force
 
-# 2. Jalankan Load Test 100 Request Paralel pada 1 Slot Kuota Terakhir (TC-01 / NFR-01)
+# 2. Jalankan Worker Klinis Titik 2 (release lock FEFO > 4 jam & dispatch FIFO bridging_outbox)
+php spark klinis:worker
+
+# 3. Jalankan Audit Otomatis & Pentest (pastikan php spark serve sedang berjalan)
+php spark qa:full-audit
+
+# 4. Jalankan Load Test 100 Request Paralel pada 1 Slot Kuota Terakhir (TC-01 / NFR-01)
 php spark db:seed TestS5LoadSeeder
 php scripts/test_tc01_concurrency.php <JADWAL_ID> <TANGGAL_HARI_INI> <FIRST_PASIEN_ID> 100 50
 ```

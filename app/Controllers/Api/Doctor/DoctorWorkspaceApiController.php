@@ -81,6 +81,11 @@ class DoctorWorkspaceApiController extends BaseAdminApiController
 
     public function evaluateCdss(int $episodeId): ResponseInterface
     {
+        $access = $this->service->verifyEpisodeAccess($episodeId, session()->get('user') ?? []);
+        if (! $access['ok']) {
+            return $this->jsonError((string) $access['message'], (int) $access['http_status']);
+        }
+
         $raw   = $this->getPayload();
         $items = is_array($raw['items'] ?? null) ? $raw['items'] : [];
 

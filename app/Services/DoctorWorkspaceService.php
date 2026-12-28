@@ -797,6 +797,11 @@ class DoctorWorkspaceService
         ]);
     }
 
+    public function verifyEpisodeAccess(int $episodeId, array $actorUser): array
+    {
+        return $this->fetchEpisodeForDoctor($episodeId, $actorUser);
+    }
+
     /**
      * @return array{ok: bool, http_status: int, message?: string, data?: array<string, mixed>}
      */
@@ -824,6 +829,9 @@ class DoctorWorkspaceService
         $mapping = $this->resolveDoctorMapping((int) ($actorUser['id'] ?? 0));
         if ($mapping['poliklinik_id'] !== null && (int) $row['poli_id'] !== $mapping['poliklinik_id']) {
             return ['ok' => false, 'http_status' => 403, 'message' => 'Akses ditolak: episode di luar poliklinik penugasan dokter.'];
+        }
+        if ($mapping['dokter_id'] !== null && (int) $row['dokter_id'] !== $mapping['dokter_id']) {
+            return ['ok' => false, 'http_status' => 403, 'message' => 'Akses ditolak: episode ini ditugaskan ke dokter lain.'];
         }
 
         return ['ok' => true, 'http_status' => 200, 'data' => $row];

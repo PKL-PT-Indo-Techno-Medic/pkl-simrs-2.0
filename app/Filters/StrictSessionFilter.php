@@ -296,7 +296,9 @@ class StrictSessionFilter implements FilterInterface
         $accept = strtolower($request->getHeaderLine('Accept'));
         $path   = $this->normalizePath($request->getUri()->getPath());
 
-        return str_contains($accept, 'application/json') || str_starts_with($path, '/api/');
+        return str_contains($accept, 'application/json')
+            || str_starts_with($path, '/api/')
+            || str_contains($path, '/api/');
     }
 
     private function normalizePath(string $rawPath): string
