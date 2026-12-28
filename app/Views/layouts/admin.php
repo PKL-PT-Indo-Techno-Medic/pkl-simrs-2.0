@@ -93,6 +93,36 @@ $isMasterOpen  = in_array($activeMenuKey, ['poliklinik', 'dokter', 'penjamin', '
                         Users &amp; Roles
                     </span>
                 </a>
+                <a href="<?= base_url('admin/user-klinis-mapping') ?>" class="nav-link <?= $activeMenuKey === 'user_klinis_mapping' ? 'active' : '' ?>">
+                    <span class="nav-link-inner">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+                        Mapping Akun Nakes
+                    </span>
+                </a>
+                <a href="<?= base_url('admin/klinis-sla') ?>" class="nav-link <?= $activeMenuKey === 'klinis_sla' ? 'active' : '' ?>">
+                    <span class="nav-link-inner">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        Dashboard SLA Klinis
+                    </span>
+                </a>
+                <a href="<?= base_url('admin/kartu-stok') ?>" class="nav-link <?= $activeMenuKey === 'kartu_stok' ? 'active' : '' ?>">
+                    <span class="nav-link-inner">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/></svg>
+                        Kartu Stok FEFO
+                    </span>
+                </a>
+                <a href="<?= base_url('admin/billing-staging') ?>" class="nav-link <?= $activeMenuKey === 'billing_staging' ? 'active' : '' ?>">
+                    <span class="nav-link-inner">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                        Billing Staging
+                    </span>
+                </a>
+                <a href="<?= base_url('admin/bridging-outbox') ?>" class="nav-link <?= $activeMenuKey === 'bridging_outbox' ? 'active' : '' ?>">
+                    <span class="nav-link-inner">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                        Bridging Outbox FIFO
+                    </span>
+                </a>
 
             <?php elseif ($roleCode === 'ADMISI'): ?>
                 <div class="nav-section">Operasional Admisi</div>
@@ -156,6 +186,99 @@ $isMasterOpen  = in_array($activeMenuKey, ['poliklinik', 'dokter', 'penjamin', '
                     <span class="nav-link-inner">
                         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
                         Cek Status &amp; Batal
+                    </span>
+                </a>
+
+            <?php elseif ($roleCode === 'PERAWAT'): ?>
+                <div class="nav-section">Nurse Station</div>
+                <a href="<?= base_url('perawat') ?>" class="nav-link <?= $activeMenuKey === 'nurse_station' ? 'active' : '' ?>">
+                    <span class="nav-link-inner">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                        Antrean &amp; TTV Poli
+                    </span>
+                </a>
+                <a href="<?= base_url('display-poli') ?>" class="nav-link" target="_blank">
+                    <span class="nav-link-inner">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+                        Display TV Poli ↗
+                    </span>
+                </a>
+
+            <?php elseif ($roleCode === 'DOKTER'): ?>
+                <div class="nav-section">Poliklinik Dokter</div>
+                <a href="<?= base_url('dokter') ?>" class="nav-link <?= $activeMenuKey === 'doctor_workspace' ? 'active' : '' ?>">
+                    <span class="nav-link-inner">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M12 18v-6"/><path d="M9 15h6"/></svg>
+                        Workspace SOAP &amp; Resep
+                    </span>
+                </a>
+
+            <?php elseif ($roleCode === 'APOTEKER'): ?>
+                <div class="nav-section">Instalasi Farmasi</div>
+                <a href="<?= base_url('farmasi') ?>" class="nav-link <?= $activeMenuKey === 'pharmacy_dispense' ? 'active' : '' ?>">
+                    <span class="nav-link-inner">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
+                        Telaah &amp; Dispensing FEFO
+                    </span>
+                </a>
+
+            <?php elseif ($roleCode === 'ADMIN_KFT'): ?>
+                <div class="nav-section">Master KFT &amp; CDSS</div>
+                <a href="<?= base_url('master-klinis/kft/obat') ?>" class="nav-link <?= $activeMenuKey === 'kft_obat' ? 'active' : '' ?>">
+                    <span class="nav-link-inner">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/></svg>
+                        Master Obat &amp; BHP
+                    </span>
+                </a>
+                <a href="<?= base_url('master-klinis/kft/zat-aktif') ?>" class="nav-link <?= $activeMenuKey === 'kft_zat_aktif' ? 'active' : '' ?>">
+                    <span class="nav-link-inner">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 12h6"/></svg>
+                        Zat Aktif &amp; Alergi Silang
+                    </span>
+                </a>
+                <a href="<?= base_url('master-klinis/kft/aturan-dosis') ?>" class="nav-link <?= $activeMenuKey === 'kft_aturan_dosis' ? 'active' : '' ?>">
+                    <span class="nav-link-inner">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                        Aturan Dosis CDSS
+                    </span>
+                </a>
+                <a href="<?= base_url('master-klinis/kft/interaksi') ?>" class="nav-link <?= $activeMenuKey === 'kft_interaksi' ? 'active' : '' ?>">
+                    <span class="nav-link-inner">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+                        Interaksi Obat KFT
+                    </span>
+                </a>
+                <a href="<?= base_url('master-klinis/kft/batch') ?>" class="nav-link <?= $activeMenuKey === 'kft_batch' ? 'active' : '' ?>">
+                    <span class="nav-link-inner">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/></svg>
+                        Batch Stok FEFO
+                    </span>
+                </a>
+
+            <?php elseif ($roleCode === 'ADMIN_TARIF'): ?>
+                <div class="nav-section">Master Tarif &amp; Koding</div>
+                <a href="<?= base_url('master-klinis/tarif/layanan') ?>" class="nav-link <?= $activeMenuKey === 'tarif_layanan' ? 'active' : '' ?>">
+                    <span class="nav-link-inner">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                        Master Tarif Layanan
+                    </span>
+                </a>
+                <a href="<?= base_url('master-klinis/tarif/icd10') ?>" class="nav-link <?= $activeMenuKey === 'tarif_icd10' ? 'active' : '' ?>">
+                    <span class="nav-link-inner">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                        Master ICD-10 (IM)
+                    </span>
+                </a>
+                <a href="<?= base_url('master-klinis/tarif/icd9cm') ?>" class="nav-link <?= $activeMenuKey === 'tarif_icd9cm' ? 'active' : '' ?>">
+                    <span class="nav-link-inner">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
+                        Master ICD-9-CM (IM)
+                    </span>
+                </a>
+                <a href="<?= base_url('master-klinis/tarif/referensi-ttv') ?>" class="nav-link <?= $activeMenuKey === 'tarif_ttv' ? 'active' : '' ?>">
+                    <span class="nav-link-inner">
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                        Referensi TTV Usia
                     </span>
                 </a>
             <?php endif; ?>

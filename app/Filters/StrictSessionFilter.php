@@ -58,9 +58,26 @@ class StrictSessionFilter implements FilterInterface
         '/api/display'                    => ['ADMISI', 'APM_KIOSK'],
         '/api/loket/display'              => ['ADMISI', 'APM_KIOSK'],
 
-        // === CETAK PERANGKAT EKSTERNAL (Thermal 58/80mm & SEP A5/A4) ===
+        // === CETAK PERANGKAT EKSTERNAL (Thermal 58/80mm, SEP A5/A4, & Etiket/Salinan Farmasi) ===
+        '/cetak/farmasi'                  => ['APOTEKER', 'ADMIN'],
         '/cetak'                          => ['ADMIN', 'ADMISI', 'APM_KIOSK'],
         '/api/cetak'                      => ['ADMIN', 'ADMISI', 'APM_KIOSK'],
+
+        // === TITIK 2 FASE 1: 5 ROLE KLINIS & MASTER KFT/TARIF (EKSKLUSIF) ===
+        '/perawat'                        => ['PERAWAT'],
+        '/poli/perawat'                   => ['PERAWAT'],
+        '/api/v1/nurse'                   => ['PERAWAT'],
+        '/display-poli'                   => ['PERAWAT', 'DOKTER', 'ADMISI', 'ADMIN'],
+        '/api/display-poli'               => ['PERAWAT', 'DOKTER', 'ADMISI', 'ADMIN'],
+        '/dokter'                         => ['DOKTER'],
+        '/poli/dokter'                    => ['DOKTER'],
+        '/api/v1/doctor'                  => ['DOKTER'],
+        '/farmasi'                        => ['APOTEKER'],
+        '/api/v1/pharmacy'                => ['APOTEKER'],
+        '/master-klinis/kft'              => ['ADMIN_KFT'],
+        '/api/v1/kft'                     => ['ADMIN_KFT'],
+        '/master-klinis/tarif'            => ['ADMIN_TARIF'],
+        '/api/v1/tarif'                   => ['ADMIN_TARIF'],
     ];
 
     public function before(RequestInterface $request, $arguments = null)
@@ -177,7 +194,7 @@ class StrictSessionFilter implements FilterInterface
 
         // Endpoint status sesi & logout boleh diakses semua role yang sedang login sah
         if (in_array($path, ['/api/session/status', '/logout'], true)) {
-            return ['ADMIN', 'ADMISI', 'APM_KIOSK', 'PASIEN'];
+            return ['ADMIN', 'ADMISI', 'APM_KIOSK', 'PASIEN', 'PERAWAT', 'DOKTER', 'APOTEKER', 'ADMIN_KFT', 'ADMIN_TARIF'];
         }
 
         // Aksi antrean loket per ID tiket (khusus ADMISI)

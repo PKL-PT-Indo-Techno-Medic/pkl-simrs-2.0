@@ -6,6 +6,7 @@ use App\Controllers\BaseController;
 use App\Models\DokterModel;
 use App\Models\PoliklinikModel;
 use App\Models\RoleModel;
+use App\Models\UserKlinisMappingModel;
 
 class MasterPageController extends BaseController
 {
@@ -86,6 +87,18 @@ class MasterPageController extends BaseController
             'dokterOptions' => (new DokterModel())->where('status_aktif', true)->orderBy('nama_dokter', 'ASC')->findAll(),
             'defaultStart'  => date('Y-m-d'),
             'defaultEnd'    => date('Y-m-d', strtotime('+30 days')),
+        ]);
+    }
+
+    public function userKlinisMapping(): string
+    {
+        return view('admin/user_klinis_mapping', [
+            'title'         => 'Mapping Akun Nakes Klinis',
+            'currentUser'   => session()->get('user'),
+            'activeMenu'    => 'user_klinis_mapping',
+            'nakesOptions'  => (new UserKlinisMappingModel())->getNakesUserOptions(),
+            'poliOptions'   => (new PoliklinikModel())->getActiveOptions(),
+            'dokterOptions' => (new DokterModel())->where('status_aktif', true)->orderBy('nama_dokter', 'ASC')->findAll(),
         ]);
     }
 }

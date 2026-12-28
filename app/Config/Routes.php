@@ -28,7 +28,12 @@ $routes->group('admin', static function (RouteCollection $routes) {
     $routes->get('kuota-harian', 'Admin\MasterPageController::kuotaHarian');
     $routes->get('configs', 'Admin\MasterPageController::configs');
     $routes->get('users', 'Admin\MasterPageController::users');
+    $routes->get('user-klinis-mapping', 'Admin\MasterPageController::userKlinisMapping');
     $routes->get('monitoring', 'Admin\MonitoringController::index');
+    $routes->get('klinis-sla', 'Admin\ClinicalOpsController::klinisSla');
+    $routes->get('kartu-stok', 'Admin\ClinicalOpsController::kartuStok');
+    $routes->get('billing-staging', 'Admin\ClinicalOpsController::billingStaging');
+    $routes->get('bridging-outbox', 'Admin\ClinicalOpsController::bridgingOutbox');
 });
 
 // Riwayat & Laporan Terfilter (EKSKLUSIF ADMIN)
@@ -83,6 +88,20 @@ $routes->group('api/admin', static function (RouteCollection $routes) {
     $routes->put('users/(:num)', 'Api\Admin\UserController::update/$1');
     $routes->patch('users/(:num)/status', 'Api\Admin\UserController::toggleStatus/$1');
     $routes->patch('users/(:num)/password', 'Api\Admin\UserController::resetPassword/$1');
+
+    // Mapping Akun Nakes Klinis (user_klinis_mapping)
+    $routes->get('user-klinis-mapping', 'Api\Admin\UserKlinisMappingController::index');
+    $routes->post('user-klinis-mapping', 'Api\Admin\UserKlinisMappingController::create');
+    $routes->put('user-klinis-mapping/(:num)', 'Api\Admin\UserKlinisMappingController::update/$1');
+    $routes->patch('user-klinis-mapping/(:num)/status', 'Api\Admin\UserKlinisMappingController::toggleStatus/$1');
+
+    // S5 Admin Klinis: SLA 4 Segmen, Kartu Stok, Billing Staging & Bridging Outbox
+    $routes->get('klinis-sla', 'Api\Admin\ClinicalOpsApiController::sla');
+    $routes->get('kartu-stok', 'Api\Admin\ClinicalOpsApiController::kartuStok');
+    $routes->get('kartu-stok/export', 'Api\Admin\ClinicalOpsApiController::exportKartuStokCsv');
+    $routes->get('billing-staging', 'Api\Admin\ClinicalOpsApiController::billingStaging');
+    $routes->get('bridging-outbox', 'Api\Admin\ClinicalOpsApiController::outbox');
+    $routes->post('bridging-outbox/(:num)/retrigger', 'Api\Admin\ClinicalOpsApiController::retriggerOutbox/$1');
 
     // Jadwal Dokter
     $routes->get('jadwal-dokter', 'Api\Admin\JadwalDokterController::index');
@@ -156,6 +175,127 @@ $routes->group('cetak', static function (RouteCollection $routes) {
     $routes->get('sep/(:segment)', 'PrintController::sep/$1');
 });
 $routes->get('api/cetak/thermal/(:segment)/escpos', 'PrintController::thermalEscPos/$1');
+
+// =========================================================================
+// TITIK 2 FASE 1: NAVIGASI 5 ROLE KLINIS, MASTER KFT & MASTER TARIF
+// =========================================================================
+$routes->get('perawat', 'Klinis\NurseStationController::index');
+$routes->get('poli/perawat', 'Klinis\NurseStationController::index');
+$routes->group('perawat/api', static function (RouteCollection $routes) {
+    $routes->get('queue', 'Api\Nurse\NurseStationApiController::queue');
+    $routes->get('episodes/(:num)', 'Api\Nurse\NurseStationApiController::detail/$1');
+    $routes->post('episodes/(:num)/call', 'Api\Nurse\NurseStationApiController::call/$1');
+    $routes->post('episodes/(:num)/rollback', 'Api\Nurse\NurseStationApiController::rollback/$1');
+    $routes->post('episodes/(:num)/absent', 'Api\Nurse\NurseStationApiController::markAbsent/$1');
+    $routes->post('episodes/(:num)/flag-admisi', 'Api\Nurse\NurseStationApiController::flagAdmisi/$1');
+    $routes->post('episodes/(:num)/evaluate-ttv', 'Api\Nurse\NurseStationApiController::evaluateTtv/$1');
+    $routes->post('episodes/(:num)/save-lock', 'Api\Nurse\NurseStationApiController::saveAndLock/$1');
+    $routes->post('episodes/(:num)/escalate-igd', 'Api\Nurse\NurseStationApiController::escalateIgd/$1');
+    $routes->post('episodes/(:num)/addendum', 'Api\Nurse\NurseStationApiController::addendum/$1');
+    $routes->get('zat-aktif/search', 'Api\Nurse\NurseStationApiController::searchZatAktif');
+});
+
+$routes->get('display-poli', 'Klinis\NurseStationController::displayPoli');
+$routes->get('api/display-poli/status', 'Api\Nurse\NurseStationApiController::displayPoliStatus');
+
+$routes->get('dokter', 'Klinis\DoctorWorkspaceController::index');
+$routes->get('poli/dokter', 'Klinis\DoctorWorkspaceController::index');
+$routes->group('dokter/api', static function (RouteCollection $routes) {
+    $routes->get('queue', 'Api\Doctor\DoctorWorkspaceApiController::queue');
+    $routes->get('episodes/(:num)', 'Api\Doctor\DoctorWorkspaceApiController::open/$1');
+    $routes->post('episodes/(:num)/draft', 'Api\Doctor\DoctorWorkspaceApiController::saveDraft/$1');
+    $routes->post('episodes/(:num)/finish', 'Api\Doctor\DoctorWorkspaceApiController::finish/$1');
+    $routes->post('episodes/(:num)/sign', 'Api\Doctor\DoctorWorkspaceApiController::signRme/$1');
+    $routes->post('episodes/(:num)/addendum', 'Api\Doctor\DoctorWorkspaceApiController::addendum/$1');
+    $routes->post('episodes/(:num)/cdss', 'Api\Doctor\DoctorWorkspaceApiController::evaluateCdss/$1');
+    $routes->post('episodes/(:num)/resep', 'Api\Doctor\DoctorWorkspaceApiController::sendPrescription/$1');
+    $routes->post('resep/(:num)/cancel', 'Api\Doctor\DoctorWorkspaceApiController::cancelPrescription/$1');
+    $routes->get('icd10/search', 'Api\Doctor\DoctorWorkspaceApiController::searchIcd10');
+    $routes->get('tarif/search', 'Api\Doctor\DoctorWorkspaceApiController::searchTarif');
+    $routes->get('obat/search', 'Api\Doctor\DoctorWorkspaceApiController::searchObat');
+});
+
+$routes->get('farmasi', 'Klinis\PharmacyController::index');
+$routes->group('farmasi/api', static function (RouteCollection $routes) {
+    $routes->get('queue', 'Api\Pharmacy\PharmacyApiController::queue');
+    $routes->get('resep/(:num)', 'Api\Pharmacy\PharmacyApiController::detail/$1');
+    $routes->post('resep/(:num)/review', 'Api\Pharmacy\PharmacyApiController::startReview/$1');
+    $routes->post('resep/(:num)/clarify', 'Api\Pharmacy\PharmacyApiController::clarify/$1');
+    $routes->post('resep/(:num)/prepare-fefo', 'Api\Pharmacy\PharmacyApiController::prepareFefo/$1');
+    $routes->post('resep/(:num)/ready', 'Api\Pharmacy\PharmacyApiController::markReady/$1');
+    $routes->post('resep/(:num)/handover', 'Api\Pharmacy\PharmacyApiController::handover/$1');
+    $routes->post('resep/(:num)/return', 'Api\Pharmacy\PharmacyApiController::processReturn/$1');
+});
+$routes->get('cetak/farmasi/etiket/(:num)', 'Klinis\PharmacyController::printEtiket/$1');
+$routes->get('cetak/farmasi/salinan-resep/(:num)', 'Klinis\PharmacyController::printSalinanResep/$1');
+
+// === ROLE ADMIN_KFT (EKSKLUSIF) ===
+$routes->group('master-klinis/kft', static function (RouteCollection $routes) {
+    $routes->get('obat', 'MasterKlinis\KftPageController::obat');
+    $routes->get('zat-aktif', 'MasterKlinis\KftPageController::zatAktif');
+    $routes->get('aturan-dosis', 'MasterKlinis\KftPageController::aturanDosis');
+    $routes->get('interaksi', 'MasterKlinis\KftPageController::interaksi');
+    $routes->get('batch', 'MasterKlinis\KftPageController::batch');
+
+    $routes->group('api', static function (RouteCollection $routes) {
+        $routes->get('zat-aktif', 'Api\Kft\ZatAktifController::index');
+        $routes->post('zat-aktif', 'Api\Kft\ZatAktifController::create');
+        $routes->put('zat-aktif/(:num)', 'Api\Kft\ZatAktifController::update/$1');
+        $routes->patch('zat-aktif/(:num)/verify', 'Api\Kft\ZatAktifController::verify/$1');
+
+        $routes->get('obat', 'Api\Kft\ObatController::index');
+        $routes->post('obat', 'Api\Kft\ObatController::create');
+        $routes->put('obat/(:num)', 'Api\Kft\ObatController::update/$1');
+        $routes->patch('obat/(:num)/status', 'Api\Kft\ObatController::toggleStatus/$1');
+        $routes->get('obat/(:num)/komposisi', 'Api\Kft\ObatController::komposisi/$1');
+        $routes->post('obat/(:num)/komposisi', 'Api\Kft\ObatController::saveKomposisi/$1');
+        $routes->delete('obat/(:num)/komposisi/(:num)', 'Api\Kft\ObatController::deleteKomposisi/$1/$2');
+
+        $routes->get('aturan-dosis', 'Api\Kft\AturanDosisController::index');
+        $routes->post('aturan-dosis', 'Api\Kft\AturanDosisController::create');
+        $routes->put('aturan-dosis/(:num)', 'Api\Kft\AturanDosisController::update/$1');
+        $routes->patch('aturan-dosis/(:num)/verify', 'Api\Kft\AturanDosisController::verify/$1');
+
+        $routes->get('interaksi', 'Api\Kft\InteraksiObatController::index');
+        $routes->post('interaksi', 'Api\Kft\InteraksiObatController::create');
+        $routes->put('interaksi/(:num)', 'Api\Kft\InteraksiObatController::update/$1');
+        $routes->patch('interaksi/(:num)/verify', 'Api\Kft\InteraksiObatController::verify/$1');
+
+        $routes->get('batch', 'Api\Kft\ObatBatchController::index');
+        $routes->post('batch', 'Api\Kft\ObatBatchController::create');
+        $routes->put('batch/(:num)', 'Api\Kft\ObatBatchController::update/$1');
+    });
+});
+
+// === ROLE ADMIN_TARIF (EKSKLUSIF) ===
+$routes->group('master-klinis/tarif', static function (RouteCollection $routes) {
+    $routes->get('layanan', 'MasterKlinis\TarifPageController::layanan');
+    $routes->get('icd10', 'MasterKlinis\TarifPageController::icd10');
+    $routes->get('icd9cm', 'MasterKlinis\TarifPageController::icd9cm');
+    $routes->get('referensi-ttv', 'MasterKlinis\TarifPageController::referensiTtv');
+
+    $routes->group('api', static function (RouteCollection $routes) {
+        $routes->get('layanan', 'Api\Tarif\TarifLayananController::index');
+        $routes->post('layanan', 'Api\Tarif\TarifLayananController::create');
+        $routes->put('layanan/(:num)', 'Api\Tarif\TarifLayananController::update/$1');
+        $routes->patch('layanan/(:num)/status', 'Api\Tarif\TarifLayananController::toggleStatus/$1');
+
+        $routes->get('icd10', 'Api\Tarif\Icd10Controller::index');
+        $routes->post('icd10', 'Api\Tarif\Icd10Controller::create');
+        $routes->put('icd10/(:num)', 'Api\Tarif\Icd10Controller::update/$1');
+        $routes->patch('icd10/(:num)/status', 'Api\Tarif\Icd10Controller::toggleStatus/$1');
+
+        $routes->get('icd9cm', 'Api\Tarif\Icd9cmController::index');
+        $routes->post('icd9cm', 'Api\Tarif\Icd9cmController::create');
+        $routes->put('icd9cm/(:num)', 'Api\Tarif\Icd9cmController::update/$1');
+        $routes->patch('icd9cm/(:num)/status', 'Api\Tarif\Icd9cmController::toggleStatus/$1');
+
+        $routes->get('referensi-ttv', 'Api\Tarif\ReferensiTtvController::index');
+        $routes->post('referensi-ttv', 'Api\Tarif\ReferensiTtvController::create');
+        $routes->put('referensi-ttv/(:num)', 'Api\Tarif\ReferensiTtvController::update/$1');
+        $routes->patch('referensi-ttv/(:num)/status', 'Api\Tarif\ReferensiTtvController::toggleStatus/$1');
+    });
+});
 
 // =========================================================================
 // WEB SERVICE RESMI BPJS MOBILE JKN (WS RS ANTROL V2)
