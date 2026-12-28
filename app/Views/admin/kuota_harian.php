@@ -9,9 +9,9 @@
     </p>
     <form id="generateForm" class="filter-group">
         <label style="font-size:12px;font-weight:600;">Dari:</label>
-        <input type="date" id="genStart" class="input" value="<?= esc($defaultStart) ?>" required>
+        <input type="date" id="genStart" class="input" value="<?= esc($defaultStart) ?>" min="<?= esc(date('Y-m-d')) ?>" required>
         <label style="font-size:12px;font-weight:600;">Sampai:</label>
-        <input type="date" id="genEnd" class="input" value="<?= esc($defaultEnd) ?>" required>
+        <input type="date" id="genEnd" class="input" value="<?= esc($defaultEnd) ?>" min="<?= esc(date('Y-m-d')) ?>" required>
         <button type="submit" class="btn btn-primary"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Generate Kuota Harian</button>
     </form>
 </div>

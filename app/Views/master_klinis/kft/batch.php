@@ -67,7 +67,7 @@
                     </div>
                     <div class="form-field"><label for="depo_id">Depo ID</label><input type="number" id="depo_id" class="input" value="1" min="1"></div>
                     <div class="form-field"><label for="no_batch">Nomor Batch</label><input type="text" id="no_batch" class="input" required></div>
-                    <div class="form-field"><label for="tgl_kadaluarsa">Tanggal Kadaluarsa</label><input type="date" id="tgl_kadaluarsa" class="input" required></div>
+                    <div class="form-field"><label for="tgl_kadaluarsa">Tanggal Kadaluarsa</label><input type="date" id="tgl_kadaluarsa" class="input" min="<?= esc(date('Y-m-d')) ?>" required></div>
                     <div class="form-field"><label for="stok_fisik">Stok Fisik</label><input type="number" id="stok_fisik" class="input" min="0" required></div>
                 </div>
             </div>

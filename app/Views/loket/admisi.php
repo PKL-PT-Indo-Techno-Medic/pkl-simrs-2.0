@@ -57,7 +57,7 @@
                 </div>
                 <div class="form-field">
                     <label for="eskTglPeriksa">Tanggal Periksa *</label>
-                    <input type="date" id="eskTglPeriksa" class="input" value="<?= esc($today) ?>" required>
+                    <input type="date" id="eskTglPeriksa" class="input" value="<?= esc($today) ?>" min="<?= esc($today) ?>" required>
                 </div>
                 <div class="form-field full">
                     <label for="eskPasienSearch">Cari Pasien (No. RM / NIK / BPJS / Nama) *</label>

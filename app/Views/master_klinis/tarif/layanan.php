@@ -73,8 +73,8 @@
                     <div class="form-field"><label for="jenis_penjamin">Penjamin *</label><select id="jenis_penjamin" class="select"><option value="BPJS">BPJS</option><option value="UMUM">UMUM</option><option value="ASURANSI">ASURANSI</option></select></div>
                     <div class="form-field"><label for="tarif_jasa_rs">Jasa RS (Rp)</label><input type="number" id="tarif_jasa_rs" class="input" value="0" min="0"></div>
                     <div class="form-field"><label for="tarif_jasa_medis">Jasa Medis (Rp)</label><input type="number" id="tarif_jasa_medis" class="input" value="0" min="0"></div>
-                    <div class="form-field"><label for="berlaku_mulai">Berlaku Mulai *</label><input type="date" id="berlaku_mulai" class="input" value="<?= esc(date('Y-m-d')) ?>" required></div>
-                    <div class="form-field"><label for="berlaku_sampai">Berlaku Sampai</label><input type="date" id="berlaku_sampai" class="input"></div>
+                    <div class="form-field"><label for="berlaku_mulai">Berlaku Mulai *</label><input type="date" id="berlaku_mulai" class="input" value="<?= esc(date('Y-m-d')) ?>" min="<?= esc(date('Y-m-d')) ?>" required></div>
+                    <div class="form-field"><label for="berlaku_sampai">Berlaku Sampai</label><input type="date" id="berlaku_sampai" class="input" min="<?= esc(date('Y-m-d')) ?>"></div>
                     <div class="form-field"><label><input type="checkbox" id="is_active" checked> Tarif Aktif</label></div>
                 </div>
             </div>
