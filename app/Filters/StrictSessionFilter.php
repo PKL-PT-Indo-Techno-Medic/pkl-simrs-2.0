@@ -31,6 +31,7 @@ class StrictSessionFilter implements FilterInterface
         '/konfigurasi'                    => ['ADMIN'],
         '/api/master'                     => ['ADMIN'],
         '/api/monitoring'                 => ['ADMIN'],
+        '/api/admin/outbox'               => ['ADMIN', 'ADMIN_KFT'],
         '/api/admin'                      => ['ADMIN'],
         '/api/laporan'                    => ['ADMIN'],
 
@@ -61,6 +62,19 @@ class StrictSessionFilter implements FilterInterface
         // === CETAK PERANGKAT EKSTERNAL (Thermal 58/80mm & SEP A5/A4) ===
         '/cetak'                          => ['ADMIN', 'ADMISI', 'APM_KIOSK'],
         '/api/cetak'                      => ['ADMIN', 'ADMISI', 'APM_KIOSK'],
+
+        // === MODUL KLINIS & PENUNJANG (TITIK 2) ===
+        '/perawat'                        => ['PERAWAT'],
+        '/api/perawat'                    => ['PERAWAT'],
+        '/dokter'                         => ['DOKTER'],
+        '/api/dokter'                     => ['DOKTER'],
+        '/farmasi'                        => ['APOTEKER'],
+        '/api/farmasi'                    => ['APOTEKER'],
+        '/kft'                            => ['ADMIN_KFT'],
+        '/api/kft'                        => ['ADMIN_KFT'],
+        '/tarif'                          => ['ADMIN_TARIF'],
+        '/api/tarif'                      => ['ADMIN_TARIF'],
+        '/api/klinis/lookup'              => ['PERAWAT', 'DOKTER', 'APOTEKER', 'ADMIN_KFT', 'ADMIN_TARIF'],
     ];
 
     public function before(RequestInterface $request, $arguments = null)
@@ -177,7 +191,7 @@ class StrictSessionFilter implements FilterInterface
 
         // Endpoint status sesi & logout boleh diakses semua role yang sedang login sah
         if (in_array($path, ['/api/session/status', '/logout'], true)) {
-            return ['ADMIN', 'ADMISI', 'APM_KIOSK', 'PASIEN'];
+            return ['ADMIN', 'ADMISI', 'APM_KIOSK', 'PASIEN', 'PERAWAT', 'DOKTER', 'APOTEKER', 'ADMIN_KFT', 'ADMIN_TARIF'];
         }
 
         // Aksi antrean loket per ID tiket (khusus ADMISI)

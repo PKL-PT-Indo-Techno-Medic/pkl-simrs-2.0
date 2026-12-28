@@ -244,3 +244,49 @@ $routes->group('api/v1', static function ($routes) {
         'filter' => ['jwt', 'rbac:ADMIN'],
     ]);
 });
+
+// --- SIMRS TITIK 2: MODUL PELAYANAN KLINIS RAWAT JALAN ---
+$routes->group('api/perawat', ['namespace' => 'App\Controllers\Api\Clinical'], static function ($routes) {
+    $routes->get('antrean', 'NurseApiController::queue');
+    $routes->post('panggil', 'NurseApiController::callPatient');
+    $routes->post('rollback-panggil', 'NurseApiController::rollbackCall');
+    $routes->post('tidak-hadir', 'NurseApiController::markNoShow');
+    $routes->post('asesmen', 'NurseApiController::saveAssessment');
+    $routes->post('eskalasi-igd', 'NurseApiController::escalateIgd');
+    $routes->post('addendum', 'NurseApiController::addAddendum');
+});
+
+$routes->group('api/dokter', ['namespace' => 'App\Controllers\Api\Clinical'], static function ($routes) {
+    $routes->get('antrean', 'DoctorApiController::queue');
+    $routes->post('mulai-periksa', 'DoctorApiController::startExam');
+    $routes->patch('soap-draft', 'DoctorApiController::saveSoapDraft');
+    $routes->post('diagnosa-tindakan-bhp', 'DoctorApiController::saveClinicalItems');
+    $routes->post('selesai-poli', 'DoctorApiController::finishVisit');
+    $routes->post('sign-rme', 'DoctorApiController::signRme');
+    $routes->post('addendum', 'DoctorApiController::addAddendum');
+    $routes->post('resep', 'PharmacyApiController::createOrder');
+    $routes->post('resep/revisi', 'PharmacyApiController::reviseOrder');
+    $routes->post('resep/batal', 'PharmacyApiController::cancelOrder');
+});
+
+$routes->group('api/klinis/lookup', ['namespace' => 'App\Controllers\Api\Clinical'], static function ($routes) {
+    $routes->get('icd10', 'DoctorApiController::lookupIcd10');
+    $routes->get('tarif', 'DoctorApiController::lookupTarif');
+    $routes->get('obat', 'DoctorApiController::lookupObat');
+});
+
+$routes->group('api/farmasi', ['namespace' => 'App\Controllers\Api\Clinical'], static function ($routes) {
+    $routes->get('antrean', 'PharmacyApiController::queue');
+    $routes->post('telaah', 'PharmacyApiController::startReview');
+    $routes->post('klarifikasi', 'PharmacyApiController::requestClarification');
+    $routes->post('siapkan', 'PharmacyApiController::prepareFefo');
+    $routes->post('obat-siap', 'PharmacyApiController::markReady');
+    $routes->post('serahkan', 'PharmacyApiController::dispense');
+    $routes->post('beli-luar', 'PharmacyApiController::markBuyOutside');
+    $routes->post('retur', 'PharmacyApiController::processReturn');
+});
+
+$routes->group('api/admin/outbox', ['namespace' => 'App\Controllers\Api\Clinical'], static function ($routes) {
+    $routes->get('/', 'OutboxAdminController::index');
+    $routes->post('(:num)/retrigger', 'OutboxAdminController::retrigger/$1');
+});
