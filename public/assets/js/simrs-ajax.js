@@ -27,6 +27,27 @@ window.SimrsAjax = (function () {
     }
   }
 
+  function syncCsrfFromResponse(res, payload) {
+    const headerHash = res?.headers?.get('X-CSRF-HASH') || res?.headers?.get('x-csrf-hash');
+    const bodyHash = payload && (payload.csrf_hash || payload.csrf_token);
+    const nextToken = headerHash || bodyHash;
+    if (nextToken) updateCsrfToken(nextToken);
+  }
+
+  function toBool(val) {
+    if (typeof val === 'boolean') return val;
+    if (typeof val === 'number') return val === 1;
+    if (typeof val === 'string') {
+      const v = val.trim().toLowerCase();
+      return v === 't' || v === 'true' || v === '1' || v === 'yes' || v === 'on';
+    }
+    return false;
+  }
+
+  function isAbortError(err) {
+    return Boolean(err && (err.aborted || err.isAborted || err.name === 'AbortError'));
+  }
+
   /**
    * Request AJAX terstandar (GET / POST / PUT / PATCH / DELETE)
    * @param {string} url
@@ -83,16 +104,6 @@ window.SimrsAjax = (function () {
     try {
       const res = await fetch(url, fetchOpts);
 
-      // Otomatis rotasi token CSRF dari header respons backend
-      const nextCsrf = res.headers.get('X-CSRF-HASH');
-      if (nextCsrf) updateCsrfToken(nextCsrf);
-
-      // Jika sesi WebAuthFilter habis (30 menit idle) -> arahkan bersih ke /login
-      if (res.status === 401) {
-        window.location.href = '/login';
-        throw new Error('Sesi berakhir, mengalihkan ke halaman login...');
-      }
-
       const rawText = await res.text();
       let json = null;
       try {
@@ -101,8 +112,15 @@ window.SimrsAjax = (function () {
         json = { success: false, message: 'Respons server bukan JSON valid.' };
       }
 
-      const bodyCsrf = json?.csrf_hash || json?.csrf_token;
-      if (bodyCsrf) updateCsrfToken(bodyCsrf);
+      // Sinkronkan CSRF pada SEMUA status HTTP (2xx, 4xx, 5xx) sebelum cek status
+      syncCsrfFromResponse(res, json);
+
+      // Jika sesi WebAuthFilter habis (30 menit idle) -> arahkan bersih ke /login
+      if (res.status === 401) {
+        sessionStorage.clear();
+        window.location.href = '/login';
+        throw new Error('Sesi berakhir, mengalihkan ke halaman login...');
+      }
 
       return { ok: res.ok, status: res.status, json };
     } catch (err) {
@@ -178,5 +196,5 @@ window.SimrsAjax = (function () {
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
   }
 
-  return { request, debounce, createSmartPoller, esc, getCsrfToken, updateCsrfToken };
+  return { request, debounce, createSmartPoller, esc, getCsrfToken, updateCsrfToken, syncCsrfFromResponse, toBool, isAbortError };
 })();

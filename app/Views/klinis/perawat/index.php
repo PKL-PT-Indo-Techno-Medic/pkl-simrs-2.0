@@ -1,17 +1,70 @@
 <?= $this->extend('layouts/admin') ?>
 
 <?= $this->section('content') ?>
-<div class="form-grid" style="grid-template-columns: 1.05fr 1.35fr; align-items:start; gap:16px;">
+<style>
+.perawat-split-grid {
+    display: grid;
+    grid-template-columns: minmax(430px, 1.05fr) minmax(0, 1.35fr);
+    align-items: start;
+    gap: 16px;
+}
+.perawat-split-grid > .card {
+    min-width: 0;
+}
+.nurse-queue-body {
+    padding: 14px 16px 16px;
+}
+.nurse-queue-table th,
+.nurse-queue-table td {
+    padding: 10px 8px;
+    font-size: 13px;
+}
+.nurse-queue-table th:first-child,
+.nurse-queue-table td:first-child {
+    padding-left: 10px;
+}
+.nurse-queue-table th:last-child,
+.nurse-queue-table td:last-child {
+    padding-right: 10px;
+    width: 148px;
+}
+.nurse-queue-table .nq-badges {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+}
+.nurse-queue-table .nq-badges .badge,
+.nurse-queue-table .nq-status .badge {
+    font-size: 10.5px;
+    padding: 2px 7px;
+    line-height: 1.25;
+}
+.nurse-queue-table .nq-status {
+    white-space: nowrap;
+}
+.nurse-queue-table .nq-actions {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+@media (max-width: 1220px) {
+    .perawat-split-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+<div class="perawat-split-grid">
     <!-- PANEL KIRI: ANTREAN NURSE STATION -->
     <div class="card card-panel">
         <div class="card-header-blue">
             <span>Antrean Nurse Station (Zero-Page-Reload)</span>
-            <div style="display:flex;gap:8px;">
-                <a href="<?= base_url('display-poli') ?>" target="_blank" class="btn btn-sm" style="background:#ffffff;color:#1e88e5;display:inline-flex;align-items:center;gap:5px;">Display TV Poli <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></a>
-                <button type="button" class="btn btn-sm" style="background:#ffffff;color:#1e88e5;display:inline-flex;align-items:center;gap:5px;" onclick="loadQueue()"><svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg> Segarkan</button>
+            <div style="display:flex;gap:8px;flex-shrink:0;">
+                <a href="<?= base_url('display-poli') ?>" target="_blank" class="btn btn-sm" style="background:#ffffff;color:#1e88e5;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;">Display TV Poli <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></a>
+                <button type="button" class="btn btn-sm" style="background:#ffffff;color:#1e88e5;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;" onclick="loadQueue()"><svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg> Segarkan</button>
             </div>
         </div>
-        <div class="card-panel-body">
+        <div class="card-panel-body nurse-queue-body">
             <div class="toolbar" style="margin-bottom:10px;">
                 <div class="filter-group">
                     <select id="filterStatus" class="select" onchange="loadQueue()">
@@ -25,17 +78,16 @@
                 </div>
             </div>
             <div class="table-wrap">
-                <table>
+                <table class="nurse-queue-table">
                     <thead>
                         <tr>
                             <th>Antrean &amp; Pasien</th>
-                            <th>Prioritas</th>
-                            <th>Status</th>
+                            <th class="nq-status">Status</th>
                             <th>Aksi Cepat</th>
                         </tr>
                     </thead>
                     <tbody id="queueBody">
-                        <tr><td colspan="4" style="text-align:center;color:#64748b;">Memuat antrean poli...</td></tr>
+                        <tr><td colspan="3" style="text-align:center;color:#64748b;">Memuat antrean poli...</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -94,9 +146,9 @@
                         <label for="status_konfirmasi_alergi">Konfirmasi Eksplisit Alergi *</label>
                         <select id="status_konfirmasi_alergi" class="select" required onchange="toggleAllergyBox()">
                             <option value="">-- Wajib Pilih --</option>
-                            <option value="TIDAK_ADA_ALERGI">TIDAK_ADA_ALERGI</option>
-                            <option value="ADA_ALERGI">ADA_ALERGI</option>
-                            <option value="TIDAK_DIKETAHUI_PASIEN">TIDAK_DIKETAHUI_PASIEN</option>
+                            <option value="TIDAK_ADA_ALERGI">Tidak Ada Alergi</option>
+                            <option value="ADA_ALERGI">Ada Alergi</option>
+                            <option value="TIDAK_DIKETAHUI_PASIEN">Tidak Diketahui Pasien</option>
                         </select>
                     </div>
                     <div id="allergyInputBox" style="display:none;margin-top:8px;">
@@ -116,18 +168,18 @@
                         <label for="status_hamil">Status Hamil (Wajib Wanita 12–55 th) *</label>
                         <select id="status_hamil" class="select">
                             <option value="">-- Pilih --</option>
-                            <option value="TIDAK">TIDAK</option>
-                            <option value="YA">YA</option>
-                            <option value="TIDAK_DIKETAHUI">TIDAK_DIKETAHUI</option>
+                            <option value="TIDAK">Tidak</option>
+                            <option value="YA">Ya</option>
+                            <option value="TIDAK_DIKETAHUI">Tidak Diketahui</option>
                         </select>
                     </div>
                     <div class="form-field">
                         <label for="status_menyusui">Status Menyusui (Wajib Wanita 12–55 th) *</label>
                         <select id="status_menyusui" class="select">
                             <option value="">-- Pilih --</option>
-                            <option value="TIDAK">TIDAK</option>
-                            <option value="YA">YA</option>
-                            <option value="TIDAK_DIKETAHUI">TIDAK_DIKETAHUI</option>
+                            <option value="TIDAK">Tidak</option>
+                            <option value="YA">Ya</option>
+                            <option value="TIDAK_DIKETAHUI">Tidak Diketahui</option>
                         </select>
                     </div>
                 </div>
@@ -217,26 +269,26 @@ async function loadQueue() {
     const items = res.data?.items || [];
     const tbody = document.getElementById('queueBody');
     if (items.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#64748b;">Belum ada pasien CHECKED_IN pada poliklinik Anda hari ini.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:#64748b;">Belum ada pasien CHECKED_IN pada poliklinik Anda hari ini.</td></tr>';
         return;
     }
     tbody.innerHTML = items.map((r) => `
         <tr>
             <td>
                 <strong>${esc(r.nomor_antrean_poli)}</strong> · ${esc(r.nama_lengkap)}
-                <div style="font-size:12px;color:#64748b;">${esc(r.no_rm)} · ${esc(r.usia_tahun)} th · ${esc(r.nama_poli)}</div>
+                <div style="font-size:11.5px;color:#64748b;margin-top:2px;">${esc(r.no_rm)} · ${esc(r.usia_tahun)} th · ${esc(r.nama_poli)}</div>
+                ${(r.is_lansia || r.is_hamil_prioritas || r.flag_koreksi_admisi) ? `<div class="nq-badges">
+                    ${r.is_lansia ? '<span class="badge badge-warning">Lansia</span>' : ''}
+                    ${r.is_hamil_prioritas ? '<span class="badge badge-danger">Hamil</span>' : ''}
+                    ${r.flag_koreksi_admisi ? '<span class="badge badge-info">Flag Admisi</span>' : ''}
+                </div>` : ''}
             </td>
+            <td class="nq-status"><span class="badge badge-info">${esc(r.status_episode)}</span><div style="font-size:11px;color:#64748b;margin-top:2px;">Panggil: ${Number(r.jumlah_panggil || 0)}x</div></td>
             <td>
-                ${r.is_lansia ? '<span class="badge badge-warning">Lansia</span> ' : ''}
-                ${r.is_hamil_prioritas ? '<span class="badge badge-danger">Hamil</span> ' : ''}
-                ${r.flag_koreksi_admisi ? '<span class="badge badge-info">Flag Admisi</span>' : ''}
-            </td>
-            <td><span class="badge badge-info">${esc(r.status_episode)}</span><div style="font-size:11px;color:#64748b;">Panggil: ${Number(r.jumlah_panggil || 0)}x</div></td>
-            <td>
-                <div style="display:flex;gap:4px;flex-wrap:wrap;">
-                    <button class="btn btn-primary btn-sm" style="display:inline-flex;align-items:center;gap:5px;" onclick="callPatient(${Number(r.episode_id)})"><svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg> Panggil</button>
+                <div class="nq-actions">
+                    <button class="btn btn-primary btn-sm" style="display:inline-flex;align-items:center;gap:4px;" onclick="callPatient(${Number(r.episode_id)})"><svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg> Panggil</button>
                     <button class="btn btn-outline btn-sm" onclick="openEpisode(${Number(r.episode_id)})">Buka</button>
-                    ${r.can_rollback ? `<button class="btn btn-outline btn-sm" style="display:inline-flex;align-items:center;gap:5px;" onclick="rollbackCall(${Number(r.episode_id)})"><svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg> Rollback</button>` : ''}
+                    ${r.can_rollback ? `<button class="btn btn-outline btn-sm" style="display:inline-flex;align-items:center;gap:4px;" onclick="rollbackCall(${Number(r.episode_id)})"><svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg> Rollback</button>` : ''}
                     ${['MENUNGGU_PERAWAT','ASESMEN_PERAWAT'].includes(r.status_episode) ? `<button class="btn btn-outline btn-sm" onclick="markAbsent(${Number(r.episode_id)})">Tidak Hadir (${Number(r.jumlah_panggil || 0)}/3)</button>` : ''}
                 </div>
             </td>
@@ -300,8 +352,12 @@ window.openEpisode = async (id) => {
     document.getElementById('criticalTtvBanner').style.display = 'none';
 
     if (as) {
+        const numericFields = new Set(['sistol','diastol','nadi','suhu','rr','spo2','bb_kg','tb_cm','skala_nyeri']);
         ['sistol','diastol','nadi','suhu','rr','spo2','bb_kg','tb_cm','keluhan_utama','skala_nyeri','risiko_jatuh','status_konfirmasi_alergi','status_hamil','status_menyusui'].forEach(f => {
-            if (document.getElementById(f) && as[f] !== null && as[f] !== undefined) document.getElementById(f).value = as[f];
+            const el = document.getElementById(f);
+            if (el && as[f] !== null && as[f] !== undefined) {
+                el.value = numericFields.has(f) ? String(as[f]).replace(',', '.') : as[f];
+            }
         });
         document.getElementById('imtValue').textContent = as.imt || '-';
         document.getElementById('ttvOverallBadge').textContent = as.status_ttv_keseluruhan || '-';

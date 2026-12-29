@@ -191,9 +191,10 @@ class BridgingOutboxService
             $mode = strtolower((string) env('BPJS_MODE', 'mock'));
             if ($mode === 'mock') {
                 $this->db->table('bridging_outbox')->where('outbox_id', (int) $row['outbox_id'])->update([
-                    'status'         => 'SENT',
-                    'last_http_code' => 200,
-                    'sent_at'        => $nowSql,
+                    'status'            => 'SENT',
+                    'last_http_code'    => 200,
+                    'last_error_masked' => null,
+                    'sent_at'           => $nowSql,
                 ]);
                 $stats['sent']++;
                 continue;
@@ -237,9 +238,17 @@ class BridgingOutboxService
         }
 
         $this->db->table('bridging_outbox')->where('outbox_id', $outboxId)->update([
-            'status'        => 'PENDING',
-            'next_retry_at' => null,
+            'status'            => 'PENDING',
+            'retry_count'       => 0,
+            'next_retry_at'     => null,
+            'last_error_masked' => null,
         ]);
+        $this->db->query(
+            "UPDATE bridging_outbox
+             SET status = 'PENDING', next_retry_at = NULL, last_error_masked = NULL
+             WHERE kodebooking = ? AND sequence_no > ? AND status = 'BLOCKED_DEPENDENCY'",
+            [$row['kodebooking'], (int) $row['sequence_no']]
+        );
 
         $stats = $this->dispatchBatch(50, true);
 

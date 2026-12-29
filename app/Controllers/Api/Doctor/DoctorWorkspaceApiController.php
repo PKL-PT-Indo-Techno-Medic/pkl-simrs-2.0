@@ -125,7 +125,13 @@ class DoctorWorkspaceApiController extends BaseAdminApiController
                 ->groupEnd();
         }
 
-        return $this->jsonSuccess(['data' => $b->orderBy('kode_icd10', 'ASC')->limit(15)->get()->getResultArray()]);
+        $rows = $b->orderBy('kode_icd10', 'ASC')->limit(15)->get()->getResultArray();
+        foreach ($rows as &$r) {
+            $r['is_im'] = $this->toBool($r['is_im'] ?? false);
+        }
+        unset($r);
+
+        return $this->jsonSuccess(['data' => $rows]);
     }
 
     public function searchTarif(): ResponseInterface
@@ -158,6 +164,13 @@ class DoctorWorkspaceApiController extends BaseAdminApiController
                 ->groupEnd();
         }
 
-        return $this->jsonSuccess(['data' => $b->orderBy('nama_dagang', 'ASC')->limit(15)->get()->getResultArray()]);
+        $rows = $b->orderBy('nama_dagang', 'ASC')->limit(15)->get()->getResultArray();
+        foreach ($rows as &$r) {
+            $r['is_fornas']  = $this->toBool($r['is_fornas'] ?? false);
+            $r['harga_jual'] = (float) ($r['harga_jual'] ?? 0);
+        }
+        unset($r);
+
+        return $this->jsonSuccess(['data' => $rows]);
     }
 }

@@ -189,9 +189,18 @@
         setTimeout(() => this.sync(), 0);
       };
 
+      this._onInvalid = (e) => {
+        e.preventDefault();
+        this.trigger.style.borderColor = '#ef4444';
+        if (!this.select.form || this.select.form.querySelector(':invalid') === this.select) {
+          this.trigger.focus();
+        }
+      };
+
       this.trigger.addEventListener('click', this._onTriggerClick);
       this.trigger.addEventListener('keydown', this._onTriggerKeydown);
       this.select.addEventListener('change', this._onSelectChange);
+      this.select.addEventListener('invalid', this._onInvalid);
 
       if (this.select.form) {
         this.select.form.addEventListener('reset', this._onFormReset);

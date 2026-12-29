@@ -10,9 +10,23 @@ class NurseStationController extends BaseController
 {
     public function index(): string
     {
+        $user     = session()->get('user') ?? [];
+        $namaPoli = 'Poliklinik';
+        if (! empty($user['id'])) {
+            $row = \Config\Database::connect()->table('user_klinis_mapping m')
+                ->select('p.nama_poli')
+                ->join('poliklinik p', 'p.id = m.poliklinik_id', 'inner')
+                ->where(['m.user_id' => (int) $user['id'], 'm.is_active' => true])
+                ->get()
+                ->getRowArray();
+            if ($row && ! empty($row['nama_poli'])) {
+                $namaPoli = (string) $row['nama_poli'];
+            }
+        }
+
         return view('klinis/perawat/index', [
-            'title'       => 'Nurse Station Poli Umum',
-            'currentUser' => session()->get('user'),
+            'title'       => "Nurse Station — {$namaPoli}",
+            'currentUser' => $user,
             'activeMenu'  => 'nurse_station',
         ]);
     }

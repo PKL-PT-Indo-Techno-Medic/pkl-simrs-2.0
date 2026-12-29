@@ -131,6 +131,17 @@ class ClinicalAnalyticsReadModel
             $outboxCounts[$st] = $this->db->table('bridging_outbox')->where('status', $st)->countAllResults();
         }
 
+        $eskalasiIgd = $this->db->table('episode_poli ep')
+            ->select('ep.episode_id, r.kode_booking, ps.no_rm, ps.nama_lengkap, pl.nama_poli, ep.alasan_eskalasi_igd, ep.waktu_eskalasi_igd')
+            ->join('registrasi_antrean r', 'r.id = ep.kunjungan_id', 'inner')
+            ->join('pasien ps', 'ps.id = r.pasien_id', 'inner')
+            ->join('poliklinik pl', 'pl.id = ep.poli_id', 'inner')
+            ->where('ep.status_episode', 'ESKALASI_IGD')
+            ->orderBy('ep.waktu_eskalasi_igd', 'DESC')
+            ->limit(20)
+            ->get()
+            ->getResultArray();
+
         $avg = static fn (array $arr): float => $arr === [] ? 0.0 : round(array_sum($arr) / count($arr), 1);
 
         return [
@@ -143,6 +154,7 @@ class ClinicalAnalyticsReadModel
             ],
             'klarifikasi_tertunda' => $klarifikasi,
             'pending_sign_rme'     => $pendingSign,
+            'eskalasi_igd'         => $eskalasiIgd,
             'outbox_summary'       => $outboxCounts,
         ];
     }

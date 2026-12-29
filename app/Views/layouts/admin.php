@@ -202,8 +202,8 @@ $activeMenuKey = $activeMenu ?? 'dashboard';
     </div>
 </div>
 
-<script src="<?= base_url('assets/js/simrs-ajax.js?v=1') ?>"></script>
-<script src="<?= base_url('assets/js/simrs-dropdown.js?v=1') ?>"></script>
+<script src="<?= base_url('assets/js/simrs-ajax.js?v=2') ?>"></script>
+<script src="<?= base_url('assets/js/simrs-dropdown.js?v=3') ?>"></script>
 <script src="<?= base_url('assets/js/admin-table.js') ?>"></script>
 <script>
 function toggleMasterMenu() {

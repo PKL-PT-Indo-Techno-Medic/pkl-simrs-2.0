@@ -1,10 +1,10 @@
 <?= $this->extend('layouts/admin') ?>
 
 <?= $this->section('content') ?>
-<div class="stats-grid" id="slaCards"></div>
+<div class="stats-grid" id="slaCards" style="grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));"></div>
 
-<div class="form-grid" style="margin-top:16px;gap:16px;">
-    <div class="card card-panel">
+<div class="form-grid" style="margin-top:16px;gap:16px;grid-template-columns: repeat(2, minmax(0, 1fr));">
+    <div class="card card-panel" style="min-width:0;">
         <div class="card-header-blue"><span>Resep KLARIFIKASI Tertunda</span></div>
         <div class="card-panel-body">
             <div class="table-wrap">
@@ -16,7 +16,7 @@
         </div>
     </div>
 
-    <div class="card card-panel">
+    <div class="card card-panel" style="min-width:0;">
         <div class="card-header-blue"><span>Pending Sign RME (&lt; 24 Jam)</span></div>
         <div class="card-panel-body">
             <div class="table-wrap">
@@ -25,6 +25,21 @@
                     <tbody id="signBody"></tbody>
                 </table>
             </div>
+        </div>
+    </div>
+</div>
+
+<div class="card card-panel" style="margin-top:16px;">
+    <div class="card-header-blue">
+        <span>Eskalasi IGD dari Triase Perawat</span>
+        <span id="igdCountBadge" class="badge badge-muted">0 kasus</span>
+    </div>
+    <div class="card-panel-body">
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Booking</th><th>Pasien &amp; Poli Asal</th><th>Alasan Eskalasi &amp; Waktu</th></tr></thead>
+                <tbody id="igdBody"></tbody>
+            </table>
         </div>
     </div>
 </div>
@@ -65,6 +80,16 @@ async function loadSla() {
     document.getElementById('signBody').innerHTML = sign.length === 0
         ? '<tr><td colspan="3" style="text-align:center;color:#64748b;">Semua RME telah di-Sign.</td></tr>'
         : sign.map(r => `<tr><td><strong>${esc(r.kode_booking)}</strong></td><td>${esc(r.nama_lengkap)} · ${esc(r.nama_dokter)}</td><td><span class="badge ${r.mendekati_24j ? 'badge-danger' : 'badge-warning'}">${esc(r.jam_berlalu)} jam</span></td></tr>`).join('');
+
+    const igd = d.eskalasi_igd || [];
+    const igdBadge = document.getElementById('igdCountBadge');
+    if (igdBadge) {
+        igdBadge.textContent = `${igd.length} kasus`;
+        igdBadge.className = `badge ${igd.length > 0 ? 'badge-danger' : 'badge-success'}`;
+    }
+    document.getElementById('igdBody').innerHTML = igd.length === 0
+        ? '<tr><td colspan="3" style="text-align:center;color:#64748b;">Tidak ada kasus eskalasi IGD.</td></tr>'
+        : igd.map(r => `<tr><td><strong>${esc(r.kode_booking)}</strong></td><td>${esc(r.nama_lengkap)} (${esc(r.no_rm)})<div style="font-size:11.5px;color:#64748b;">${esc(r.nama_poli)}</div></td><td><span class="badge badge-danger">ESKALASI_IGD</span> ${esc(r.alasan_eskalasi_igd || '-')}<div style="font-size:11.5px;color:#64748b;">${esc(r.waktu_eskalasi_igd || '-')}</div></td></tr>`).join('');
 
     const ob = d.outbox_summary || {};
     document.getElementById('outboxSummaryBox').innerHTML = Object.entries(ob).map(([k, v]) =>

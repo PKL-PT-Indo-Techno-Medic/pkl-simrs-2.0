@@ -145,6 +145,10 @@ class NurseStationApiController extends BaseAdminApiController
 
     public function displayPoliStatus(): ResponseInterface
     {
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_write_close();
+        }
+
         $poliRaw = $this->request->getGet('poli_id');
         $poliId  = is_numeric($poliRaw) ? (int) $poliRaw : null;
 

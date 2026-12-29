@@ -187,10 +187,10 @@ async function loadQueue() {
     document.getElementById('docQueueBody').innerHTML = items.length === 0
         ? '<tr><td colspan="3" style="text-align:center;color:#64748b;">Belum ada pasien SIAP_DOKTER hari ini.</td></tr>'
         : items.map(r => `
-            <tr>
+            <tr data-episode-id="${Number(r.episode_id)}">
                 <td><strong>${esc(r.nomor_antrean_poli)}</strong> · ${esc(r.nama_lengkap)}<div style="font-size:11.5px;color:#64748b;">${esc(r.no_rm)} · ${esc(r.nama_penjamin)}</div></td>
                 <td>
-                    <span class="badge badge-info">${esc(r.status_episode)}</span>
+                    <span class="badge badge-info js-ep-status">${esc(r.status_episode)}</span>
                     ${r.pending_sign ? '<div class="badge badge-warning" style="margin-top:2px;">Pending Sign</div>' : ''}
                     ${r.has_klarifikasi ? '<div class="badge badge-danger" style="margin-top:2px;">Klarifikasi</div>' : ''}
                 </td>
@@ -214,6 +214,8 @@ window.openEpisode = async (id) => {
     document.getElementById('stickyRiskText').textContent = risks.join(' | ');
 
     document.getElementById('docPatientInfo').innerHTML = `<strong>${esc(ep.nomor_antrean_poli)} — ${esc(ep.nama_lengkap)}</strong> (${esc(ep.no_rm)}) · ${esc(ep.nama_poli)} · Status: <strong>${esc(ep.status_episode)}</strong>`;
+    const qRowStatus = document.querySelector(`#docQueueBody tr[data-episode-id="${curEpId}"] .js-ep-status`);
+    if (qRowStatus) qRowStatus.textContent = ep.status_episode;
 
     const pd = d.pemeriksaan || {};
     document.getElementById('soapS').value = pd.subjektif || '';
@@ -221,20 +223,29 @@ window.openEpisode = async (id) => {
     document.getElementById('soapA').value = pd.asesmen || '';
     document.getElementById('soapP').value = pd.plan || '';
 
-    diagArr = (d.diagnosa || []).map(x => ({ icd10_id: Number(x.icd10_id), kode_icd10: x.kode_icd10, nama_id: x.nama_id, is_im: x.is_im, jenis: x.jenis }));
+    diagArr = (d.diagnosa || []).map(x => ({ icd10_id: Number(x.icd10_id), kode_icd10: x.kode_icd10, nama_id: x.nama_id, is_im: SimrsAjax.toBool(x.is_im), jenis: x.jenis }));
     tindArr = (d.tindakan || []).map(x => ({ tarif_id: Number(x.tarif_id), nama_layanan: x.nama_layanan, qty: Number(x.qty), tarif_snapshot: x.tarif_snapshot }));
     bhpArr  = (d.bhp || []).map(x => ({ obat_bhp_id: Number(x.obat_bhp_id), nama_dagang: x.nama_dagang, qty: Number(x.qty), harga_snapshot: x.harga_snapshot }));
     rxArr   = [];
     renderLists();
 
-    const locked = !!pd.is_locked;
+    const locked = SimrsAjax.toBool(pd.is_locked);
     document.getElementById('btnSignRme').disabled = locked;
+    document.querySelectorAll('#tab_soap input, #tab_soap textarea, #tab_soap select, #tab_soap button, #tab_tindakan input, #tab_tindakan select, #tab_tindakan button').forEach(el => {
+        el.disabled = locked;
+    });
     document.getElementById('docAddendumBox').style.display = locked ? 'block' : 'none';
     document.getElementById('docAddList').innerHTML = (d.addendums || []).map(a => `<div>• <strong>${esc(a.alasan_perubahan)}</strong>: ${esc(a.isi_addendum)}</div>`).join('');
 
     const as = d.asesmen || {};
+    const nurseAdds = d.nurse_addendums || [];
+    const alergiList = d.alergi || [];
     document.getElementById('nurseTtvBox').innerHTML = as.asesmen_id
-        ? `<div class="alert alert-success">TTV Perawat: TD ${esc(as.sistol)}/${esc(as.diastol)} · Nadi ${esc(as.nadi)} · Suhu ${esc(as.suhu)}°C · RR ${esc(as.rr)} · SpO2 ${esc(as.spo2)}% · IMT ${esc(as.imt || '-')} (${esc(as.status_ttv_keseluruhan)})</div>`
+        ? `<div class="alert alert-success">
+            <div>TTV Perawat: TD ${esc(as.sistol)}/${esc(as.diastol)} · Nadi ${esc(as.nadi)} · Suhu ${esc(as.suhu)}°C · RR ${esc(as.rr)} · SpO2 ${esc(as.spo2)}% · IMT ${esc(as.imt || '-')} (${esc(as.status_ttv_keseluruhan)})</div>
+            <div style="margin-top:4px;font-size:12.5px;"><strong>Keluhan Utama:</strong> ${esc(as.keluhan_utama || '-')} · <strong>Konfirmasi Alergi:</strong> ${esc(as.status_konfirmasi_alergi || '-')} ${alergiList.length ? '(' + alergiList.map(a => esc(a.deskripsi_alergen)).join(', ') + ')' : ''}</div>
+            ${nurseAdds.length ? `<div style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(21,128,61,.25);font-size:12px;"><strong>Addendum Perawat:</strong>${nurseAdds.map(na => `<div>• ${esc(na.alasan_perubahan)}: ${esc(na.isi_addendum)} <span style="color:#475569;">(${esc(na.created_at || '')})</span></div>`).join('')}</div>` : ''}
+           </div>`
         : '<div class="alert alert-warning">Belum ada asesmen perawat.</div>';
     document.getElementById('visitHistoryBox').innerHTML = (d.riwayat || []).map(rv => `<div style="padding:6px 0;border-bottom:1px solid #e2e8f0;"><strong>${esc(rv.created_at)}</strong> · ${esc(rv.nama_poli)} (${esc(rv.nama_dokter)})<div>A: ${esc(rv.asesmen || '-')}</div></div>`).join('') || 'Belum ada riwayat.';
 
@@ -258,27 +269,41 @@ function renderLists() {
 }
 
 const debouncedSearchIcd = SimrsAjax.debounce(async () => {
-    const q = document.getElementById('icdSearchInput').value.trim();
-    const res = await SimrsAdmin.apiRequest(`${BASE_API}/icd10/search?q=${encodeURIComponent(q)}`, { cancelKey: 'icd10' });
-    document.getElementById('icdSelect').innerHTML = (res.data || []).map(x => `<option value="${x.icd10_id}" data-kode="${esc(x.kode_icd10)}" data-nama="${esc(x.nama_id)}" data-im="${x.is_im ? 1 : 0}">${esc(x.kode_icd10)} ${x.is_im ? '[IM]' : ''} — ${esc(x.nama_id)}</option>`).join('');
+    try {
+        const q = document.getElementById('icdSearchInput').value.trim();
+        const res = await SimrsAdmin.apiRequest(`${BASE_API}/icd10/search?q=${encodeURIComponent(q)}`, { cancelKey: 'icd10' });
+        document.getElementById('icdSelect').innerHTML = (res.data || []).map(x => {
+            const isIm = SimrsAjax.toBool(x.is_im);
+            return `<option value="${x.icd10_id}" data-kode="${esc(x.kode_icd10)}" data-nama="${esc(x.nama_id)}" data-im="${isIm ? 1 : 0}">${esc(x.kode_icd10)} ${isIm ? '[IM]' : ''} — ${esc(x.nama_id)}</option>`;
+        }).join('');
+    } catch (e) { if (!SimrsAjax.isAbortError(e)) console.error(e); }
 }, 150);
 
 const debouncedSearchTarif = SimrsAjax.debounce(async () => {
-    const q = document.getElementById('tarifSearchInput').value.trim();
-    const res = await SimrsAdmin.apiRequest(`${BASE_API}/tarif/search?kategori=TINDAKAN&q=${encodeURIComponent(q)}`, { cancelKey: 'tarif' });
-    document.getElementById('tarifSelect').innerHTML = (res.data || []).map(x => `<option value="${x.tarif_id}" data-nama="${esc(x.nama_layanan)}">${esc(x.nama_layanan)} (Rp ${Number(x.tarif_total).toLocaleString('id-ID')})</option>`).join('');
+    try {
+        const q = document.getElementById('tarifSearchInput').value.trim();
+        const res = await SimrsAdmin.apiRequest(`${BASE_API}/tarif/search?kategori=TINDAKAN&q=${encodeURIComponent(q)}`, { cancelKey: 'tarif' });
+        document.getElementById('tarifSelect').innerHTML = (res.data || []).map(x => `<option value="${x.tarif_id}" data-nama="${esc(x.nama_layanan)}">${esc(x.nama_layanan)} (Rp ${Number(x.tarif_total).toLocaleString('id-ID')})</option>`).join('');
+    } catch (e) { if (!SimrsAjax.isAbortError(e)) console.error(e); }
 }, 150);
 
 const debouncedSearchBhp = SimrsAjax.debounce(async () => {
-    const q = document.getElementById('bhpSearchInput').value.trim();
-    const res = await SimrsAdmin.apiRequest(`${BASE_API}/obat/search?kategori=BHP&q=${encodeURIComponent(q)}`, { cancelKey: 'bhp' });
-    document.getElementById('bhpSelect').innerHTML = (res.data || []).map(x => `<option value="${x.obat_id}" data-nama="${esc(x.nama_dagang)}">${esc(x.nama_dagang)} (Rp ${Number(x.harga_jual).toLocaleString('id-ID')})</option>`).join('');
+    try {
+        const q = document.getElementById('bhpSearchInput').value.trim();
+        const res = await SimrsAdmin.apiRequest(`${BASE_API}/obat/search?kategori=BHP&q=${encodeURIComponent(q)}`, { cancelKey: 'bhp' });
+        document.getElementById('bhpSelect').innerHTML = (res.data || []).map(x => `<option value="${x.obat_id}" data-nama="${esc(x.nama_dagang)}">${esc(x.nama_dagang)} (Rp ${Number(x.harga_jual).toLocaleString('id-ID')})</option>`).join('');
+    } catch (e) { if (!SimrsAjax.isAbortError(e)) console.error(e); }
 }, 150);
 
 const debouncedSearchObat = SimrsAjax.debounce(async () => {
-    const q = document.getElementById('obatSearchInput').value.trim();
-    const res = await SimrsAdmin.apiRequest(`${BASE_API}/obat/search?kategori=OBAT&q=${encodeURIComponent(q)}`, { cancelKey: 'obat' });
-    document.getElementById('obatSelect').innerHTML = (res.data || []).map(x => `<option value="${x.obat_id}" data-nama="${esc(x.nama_dagang)}" data-fornas="${x.is_fornas ? 1 : 0}">${esc(x.nama_dagang)} (${esc(x.kekuatan || '')})</option>`).join('');
+    try {
+        const q = document.getElementById('obatSearchInput').value.trim();
+        const res = await SimrsAdmin.apiRequest(`${BASE_API}/obat/search?kategori=OBAT&q=${encodeURIComponent(q)}`, { cancelKey: 'obat' });
+        document.getElementById('obatSelect').innerHTML = (res.data || []).map(x => {
+            const isFornas = SimrsAjax.toBool(x.is_fornas);
+            return `<option value="${x.obat_id}" data-nama="${esc(x.nama_dagang)}" data-fornas="${isFornas ? 1 : 0}">${esc(x.nama_dagang)} (${esc(x.kekuatan || '')})</option>`;
+        }).join('');
+    } catch (e) { if (!SimrsAjax.isAbortError(e)) console.error(e); }
 }, 150);
 
 window.addDiag = () => {
@@ -368,10 +393,13 @@ window.submitPrescription = window.checkCdssPreview;
 function renderCdssModal(cdss) {
     let html = '';
     (cdss.alerts || []).forEach(a => {
-        html += `<div class="alert ${a.tingkat === 'HARD_STOP' ? 'alert-danger' : 'alert-warning'}" style="margin-bottom:8px;"><strong>[${esc(a.tingkat)}] ${esc(a.jenis)}:</strong> ${esc(a.pesan)}</div>`;
+        const isHard = a.tingkat === 'HARD_STOP';
+        const style = isHard ? 'margin-bottom:8px;' : 'background:#fffbeb;border:1px solid #fde68a;color:#92400e;margin-bottom:8px;';
+        html += `<div class="alert ${isHard ? 'alert-danger' : 'alert-warning'}" style="${style}"><strong>[${esc(a.tingkat)}] ${esc(a.jenis)}:</strong> ${esc(a.pesan)}</div>`;
     });
     (cdss.unchecked || []).forEach(u => {
-        html += `<div class="alert alert-warning" style="background:#fef08a;color:#854d0e;border:1px solid #eab308;margin-bottom:8px;display:flex;align-items:flex-start;gap:8px;"><svg class="ui-icon" style="margin-top:2px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span><strong>TIDAK DIPERIKSA — Data Master KFT Belum Tersedia:</strong> ${esc(u.pesan)}</span></div>`;
+        const cleanMsg = String(u.pesan || '').replace(/^TIDAK DIPERIKSA\s*[—-]\s*Data Master KFT Belum Tersedia\s*:?\s*/i, '').trim();
+        html += `<div class="alert alert-warning" style="background:#fef08a;color:#854d0e;border:1px solid #eab308;margin-bottom:8px;display:flex;align-items:flex-start;gap:8px;"><svg class="ui-icon" style="margin-top:2px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span><strong>TIDAK DIPERIKSA — Data Master KFT Belum Tersedia:</strong> ${esc(cleanMsg || u.pesan)}</span></div>`;
     });
     if (cdss.is_clean_safe) {
         html = '<div class="alert alert-success" style="display:flex;align-items:center;gap:8px;"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span>Seluruh 5 lapis CDSS terpenuhi tanpa peringatan dan data master KFT lengkap.</span></div>';

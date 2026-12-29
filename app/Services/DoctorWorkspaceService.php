@@ -137,6 +137,17 @@ class DoctorWorkspaceService
         }
 
         $asesmen = $this->db->table('asesmen_perawat')->where('episode_id', $episodeId)->get()->getRowArray();
+        $nurseAddendums = [];
+        if ($asesmen) {
+            $asesmen['is_locked'] = $this->toBool($asesmen['is_locked'] ?? false);
+            $nurseAddendums = $this->db->table('rme_addendum a')
+                ->select('a.*, u.nama_lengkap AS user_nama')
+                ->join('users u', 'u.id = a.user_id', 'left')
+                ->where(['a.entity_type' => 'ASESMEN_PERAWAT', 'a.entity_id' => (int) $asesmen['asesmen_id']])
+                ->orderBy('a.addendum_id', 'ASC')
+                ->get()
+                ->getResultArray();
+        }
         $alergi  = $this->db->table('pasien_alergi')
             ->where(['pasien_id' => (int) $ep['pasien_id'], 'status' => 'AKTIF'])
             ->get()
@@ -159,6 +170,10 @@ class DoctorWorkspaceService
                 ->orderBy('kd.jenis', 'ASC')
                 ->get()
                 ->getResultArray();
+            foreach ($diagnosa as &$dg) {
+                $dg['is_im'] = $this->toBool($dg['is_im'] ?? false);
+            }
+            unset($dg);
 
             $tindakan = $this->db->table('kunjungan_tindakan kt')
                 ->select('kt.*, mt.kode_layanan, mt.nama_layanan, m9.kode_icd9')
@@ -213,6 +228,10 @@ class DoctorWorkspaceService
                 ->where('roi.resep_id', (int) $ro['resep_id'])
                 ->get()
                 ->getResultArray();
+            foreach ($ro['items'] as &$roi) {
+                $roi['is_fornas'] = $this->toBool($roi['is_fornas'] ?? false);
+            }
+            unset($roi);
             $ro['klarifikasi'] = $this->db->table('resep_klarifikasi rk')
                 ->select('rk.*, u.nama_lengkap AS pengirim_nama')
                 ->join('users u', 'u.id = rk.pengirim_id', 'left')
@@ -252,8 +271,9 @@ class DoctorWorkspaceService
                 'diagnosa'    => $diagnosa,
                 'tindakan'    => $tindakan,
                 'bhp'         => $bhp,
-                'addendums'   => $addendums,
-                'riwayat'     => $riwayat,
+                'addendums'       => $addendums,
+                'nurse_addendums' => $nurseAddendums,
+                'riwayat'         => $riwayat,
                 'reseps'      => $reseps,
             ],
         ];
@@ -777,6 +797,10 @@ class DoctorWorkspaceService
         if (! $ro) {
             return ['ok' => false, 'http_status' => 404, 'message' => 'Resep tidak ditemukan.'];
         }
+        $epRes = $this->fetchEpisodeForDoctor((int) $ro['episode_id'], $actorUser);
+        if (! $epRes['ok']) {
+            return $epRes;
+        }
         if (! in_array($ro['status_order'], ['DIKIRIM', 'KLARIFIKASI'], true)) {
             return ['ok' => false, 'http_status' => 422, 'message' => "Status {$ro['status_order']} tidak dapat dibatalkan dokter."];
         }
@@ -797,11 +821,24 @@ class DoctorWorkspaceService
             return;
         }
 
-        $penj  = strtoupper((string) ($ep['tipe_penjamin'] ?? 'UMUM'));
-        $tarif = $this->db->table('master_tarif_layanan')
-            ->where(['kategori' => 'JASA_KONSUL', 'jenis_penjamin' => $penj, 'master_tarif_layanan.is_active' => true])
-            ->get()
-            ->getRowArray()
+        $penj      = strtoupper((string) ($ep['tipe_penjamin'] ?? 'UMUM'));
+        $dokterRow = $this->db->table('dokter')->where('id', (int) ($ep['dokter_id'] ?? 0))->get()->getRowArray();
+        $isSpesialis = $dokterRow && (
+            preg_match('/\bSp\./i', (string) ($dokterRow['nama_dokter'] ?? '')) === 1
+            || (trim((string) ($dokterRow['spesialisasi'] ?? '')) !== ''
+                && stripos((string) $dokterRow['spesialisasi'], 'umum') === false)
+        );
+        $kodePrefix = $isSpesialis ? 'KONSUL-SPES-%' : 'KONSUL-UMU%';
+
+        $tarif = $this->db->query(
+            "SELECT * FROM master_tarif_layanan
+             WHERE kategori = 'JASA_KONSUL'
+               AND jenis_penjamin = ?
+               AND is_active = TRUE
+             ORDER BY (kode_layanan ILIKE ?) DESC, tarif_id ASC
+             LIMIT 1",
+            [$penj, $kodePrefix]
+        )->getRowArray()
             ?? $this->db->table('master_tarif_layanan')->where('kategori', 'JASA_KONSUL')->get()->getRowArray();
 
         if (! $tarif) {

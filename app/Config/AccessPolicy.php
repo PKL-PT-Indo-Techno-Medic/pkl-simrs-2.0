@@ -55,9 +55,11 @@ class AccessPolicy extends BaseConfig
      * @var array<string, list<string>>
      */
     public const NEW_TAB_EXEMPT_READ_PATHS = [
-        '/display-tv'         => ['ADMISI', 'APM_KIOSK'],
-        '/api/display/status' => ['ADMISI', 'APM_KIOSK'],
-        '/api/display/stream' => ['ADMISI', 'APM_KIOSK'],
+        '/display-tv'              => ['ADMISI', 'APM_KIOSK'],
+        '/api/display/status'      => ['ADMISI', 'APM_KIOSK'],
+        '/api/display/stream'      => ['ADMISI', 'APM_KIOSK'],
+        '/display-poli'            => ['PERAWAT', 'DOKTER', 'ADMISI', 'ADMIN'],
+        '/api/display-poli/status' => ['PERAWAT', 'DOKTER', 'ADMISI', 'ADMIN'],
     ];
 
     /**

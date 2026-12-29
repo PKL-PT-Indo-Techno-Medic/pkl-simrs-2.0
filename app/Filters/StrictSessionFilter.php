@@ -79,13 +79,13 @@ class StrictSessionFilter implements FilterInterface
             );
         }
 
-        // 5. Verifikasi Per-Tab Token khusus request AJAX browser
-        //    (dikecualikan HANYA GET/HEAD Display TV oleh ADMISI & APM_KIOSK)
-        //    Catatan: unduhan browser langsung (window.location/open CSV & PDF export) tidak mengirim header AJAX.
+        // 5. Verifikasi Per-Tab Token khusus request AJAX / JSON API browser
+        //    (dikecualikan HANYA GET/HEAD Display TV & Display Poli, serta unduhan /export & /api/session/status)
         if (
             $request instanceof IncomingRequest
-            && $request->isAJAX()
+            && ($request->isAJAX() || $this->isJsonRequest($request))
             && ! AccessPolicy::isNewTabExempt($method, $path, $currentRole)
+            && ! ($method === 'GET' && (str_ends_with($path, '/export') || $path === '/api/session/status'))
         ) {
             $clientTabToken = trim((string) $request->getHeaderLine('X-TAB-TOKEN'));
             if ($clientTabToken === '' || ! hash_equals($tabToken, $clientTabToken)) {
