@@ -48,14 +48,29 @@ class ClinicalAnalyticsReadModel
             ->get()
             ->getResultArray();
 
+        $nowTs   = (new DateTimeImmutable('now', $this->tz))->getTimestamp();
+        $parseTs = function (mixed $val): ?int {
+            $str = trim((string) ($val ?? ''));
+            if ($str === '') {
+                return null;
+            }
+            try {
+                return (new DateTimeImmutable($str, $this->tz))->getTimestamp();
+            } catch (\Throwable) {
+                $ts = strtotime($str);
+
+                return $ts === false ? null : $ts;
+            }
+        };
+
         $tTungguPoli = [];
         $tLayanPoli  = [];
         $pendingSign = [];
 
         foreach ($episodes as $ep) {
-            $checkin = ! empty($ep['waktu_checkin']) ? strtotime((string) $ep['waktu_checkin']) : null;
-            $panggil = ! empty($ep['waktu_panggil_terakhir']) ? strtotime((string) $ep['waktu_panggil_terakhir']) : null;
-            $selesai = ! empty($ep['waktu_selesai_poli']) ? strtotime((string) $ep['waktu_selesai_poli']) : null;
+            $checkin = $parseTs($ep['waktu_checkin'] ?? null);
+            $panggil = $parseTs($ep['waktu_panggil_terakhir'] ?? null);
+            $selesai = $parseTs($ep['waktu_selesai_poli'] ?? null);
 
             if ($checkin && $panggil && $panggil >= $checkin) {
                 $tTungguPoli[] = round(($panggil - $checkin) / 60, 1);
@@ -66,13 +81,13 @@ class ClinicalAnalyticsReadModel
 
             $locked = in_array(strtolower(trim((string) ($ep['rme_locked'] ?? ''))), ['t', 'true', '1'], true);
             if ($ep['status_episode'] === 'SELESAI_PERIKSA' && ! $locked) {
-                $jamLewat = $selesai ? round((time() - $selesai) / 3600, 1) : 0;
+                $jamLewat = $selesai ? round(($nowTs - $selesai) / 3600, 1) : 0;
                 $pendingSign[] = [
-                    'kode_booking' => $ep['kode_booking'],
-                    'nama_lengkap' => $ep['nama_lengkap'],
-                    'nama_poli'    => $ep['nama_poli'],
-                    'nama_dokter'  => $ep['nama_dokter'],
-                    'jam_berlalu'  => $jamLewat,
+                    'kode_booking'  => $ep['kode_booking'],
+                    'nama_lengkap'  => $ep['nama_lengkap'],
+                    'nama_poli'     => $ep['nama_poli'],
+                    'nama_dokter'   => $ep['nama_dokter'],
+                    'jam_berlalu'   => $jamLewat,
                     'mendekati_24j' => $jamLewat >= 18,
                 ];
             }
@@ -87,9 +102,9 @@ class ClinicalAnalyticsReadModel
         $tSiapObat  = [];
         $tTungguObat = [];
         foreach ($disps as $dp) {
-            $tOrder = ! empty($dp['order_at']) ? strtotime((string) $dp['order_at']) : null;
-            $tSiap  = ! empty($dp['obat_siap_at']) ? strtotime((string) $dp['obat_siap_at']) : null;
-            $tSerah = ! empty($dp['diserahkan_at']) ? strtotime((string) $dp['diserahkan_at']) : null;
+            $tOrder = $parseTs($dp['order_at'] ?? null);
+            $tSiap  = $parseTs($dp['obat_siap_at'] ?? null);
+            $tSerah = $parseTs($dp['diserahkan_at'] ?? null);
 
             if ($tOrder && $tSiap && $tSiap >= $tOrder) {
                 $tSiapObat[] = round(($tSiap - $tOrder) / 60, 1);

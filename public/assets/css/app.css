@@ -848,3 +848,57 @@ tbody tr:hover {
     .login-split-card { grid-template-columns: 1fr; }
     .login-illustration { display: none; }
 }
+
+/* ==========================================================================
+   Sidebar Bottom Logout Slot (Konsisten untuk Semua 9 Role & Halaman)
+   ========================================================================== */
+.sidebar {
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar > nav,
+.sidebar .sidebar-nav {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.sidebar-logout-slot {
+    flex: 0 0 auto;
+    margin-top: auto;
+    padding: 10px 14px;
+    border-top: 1px solid var(--border, #e2e8f0);
+    background: var(--bg-sidebar, #ffffff);
+}
+
+.sidebar-logout-form {
+    margin: 0;
+    width: 100%;
+}
+
+.sidebar-logout-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid transparent;
+    border-radius: var(--radius, 10px);
+    background: transparent;
+    color: var(--text-main, #1e293b);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.sidebar-logout-btn:hover,
+.sidebar-logout-btn:focus-visible {
+    background: #fef2f2;
+    color: var(--danger, #ef4444);
+    border-color: #fecaca;
+    outline: none;
+}

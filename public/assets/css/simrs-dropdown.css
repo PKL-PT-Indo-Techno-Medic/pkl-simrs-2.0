@@ -1,0 +1,294 @@
+/* ==========================================================================
+   SIMRS Unified Floating Popover Dropdown
+   Konsisten di seluruh halaman & 9 role — Zero Theme Override pada app.css
+   ========================================================================== */
+
+:root {
+  --dd-bg: #ffffff;
+  --dd-text: #334155;
+  --dd-text-strong: #0f172a;
+  --dd-placeholder: #94a3b8;
+  --dd-muted-text: #94a3b8;
+  --dd-chevron-color: #475569;
+  --dd-border: #d5dae2;
+  --dd-border-hover: #bfc7d4;
+  --dd-panel-border: #e5e7eb;
+  --dd-divider: #edf0f4;
+  --dd-item-hover: #eef0f4;
+  --dd-item-selected-bg: #f1f5f9;
+  --dd-disabled-bg: #f8fafc;
+  --dd-disabled-border: #e2e8f0;
+  --dd-scrollbar-thumb: #cbd5e1;
+
+  /* Mengikuti palet app.css (--primary: #1e88e5).
+     Jika ingin fokus indigo persis gambar pada halaman non-pasien,
+     ganti --dd-accent menjadi #6c6ce5 dan --dd-ring menjadi rgba(108, 108, 229, 0.18). */
+  --dd-accent: var(--primary, #1e88e5);
+  --dd-ring: rgba(30, 136, 229, 0.16);
+
+  --dd-radius-trigger: 8px;
+  --dd-radius-panel: 12px;
+  --dd-radius-item: 8px;
+  --dd-shadow: 0 10px 28px -4px rgba(15, 23, 42, 0.10),
+               0 4px 10px -2px rgba(15, 23, 42, 0.05);
+  --dd-height: 40px;
+  --dd-font-size: 14px;
+  --dd-z-index: 9999;
+}
+
+/* Kunci palet bawaan app.css pada halaman pasien (Zero Color Override) */
+body.role-pasien {
+  --dd-accent: var(--primary, #1e88e5);
+  --dd-ring: rgba(30, 136, 229, 0.16);
+}
+
+/* Target sentuh >= 48px khusus Kios APM (NFR-06) */
+body.role-apm_kiosk,
+.apm-shell {
+  --dd-height: 48px;
+  --dd-font-size: 15px;
+}
+
+/* Wrapper pengganti <select> */
+.simrs-dd {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 100%;
+  min-width: 120px;
+  vertical-align: middle;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+/* Jika <select> berada dalam bar filter inline/flex, ikuti ukuran konten/lebar asli */
+.simrs-dd.is-compact,
+.filter-group > .simrs-dd,
+.toolbar > .simrs-dd,
+.pagination-controls > .simrs-dd {
+  width: auto;
+  min-width: 136px;
+  max-width: 280px;
+}
+
+/* Sembunyikan native <select> secara visual namun tetap aktif untuk form submit & validasi HTML5 */
+.simrs-dd-native {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  margin: 0 !important;
+  border: 0 !important;
+  padding: 0 !important;
+  z-index: -1 !important;
+}
+
+/* Tombol Trigger */
+.simrs-dd-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: var(--dd-height);
+  padding: 8px 12px 8px 14px;
+  background-color: var(--dd-bg);
+  color: var(--dd-text);
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-trigger);
+  font-family: inherit;
+  font-size: var(--dd-font-size);
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+  box-shadow: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+  user-select: none;
+}
+
+.simrs-dd-trigger:hover:not(:disabled) {
+  border-color: var(--dd-border-hover);
+}
+
+.simrs-dd-trigger:focus-visible,
+.simrs-dd.is-open .simrs-dd-trigger {
+  border-color: var(--dd-accent);
+  box-shadow: 0 0 0 1px var(--dd-accent), 0 0 0 3.5px var(--dd-ring);
+}
+
+.simrs-dd-trigger:disabled,
+.simrs-dd.is-disabled .simrs-dd-trigger {
+  background-color: var(--dd-disabled-bg);
+  color: var(--dd-muted-text);
+  border-color: var(--dd-disabled-border);
+  cursor: not-allowed;
+}
+
+.simrs-dd-label {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.simrs-dd-label.is-placeholder {
+  color: var(--dd-placeholder);
+  font-weight: 400;
+}
+
+/* Ikon Chevron Stroke Halus */
+.simrs-dd-chevron {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  color: var(--dd-chevron-color);
+  transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1), color 150ms ease;
+}
+
+.simrs-dd.is-open .simrs-dd-chevron {
+  transform: rotate(180deg);
+  color: var(--dd-text-strong);
+}
+
+.simrs-dd.is-disabled .simrs-dd-chevron {
+  color: var(--dd-scrollbar-thumb);
+}
+
+/* Floating Popover Panel (di-portal ke <body> agar tidak terpotong overflow tabel/modal) */
+.simrs-dd-menu {
+  position: fixed;
+  z-index: var(--dd-z-index);
+  background-color: var(--dd-bg);
+  border: 1px solid var(--dd-panel-border);
+  border-radius: var(--dd-radius-panel);
+  padding: 8px;
+  box-shadow: var(--dd-shadow);
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  max-height: 296px;
+  min-width: 170px;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  opacity: 0;
+  transform: translateY(-4px) scale(0.99);
+  pointer-events: none;
+  transition: opacity 130ms ease, transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.simrs-dd-menu.is-open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.simrs-dd-menu.is-above {
+  transform: translateY(4px) scale(0.99);
+}
+
+.simrs-dd-menu.is-above.is-open {
+  transform: translateY(0) scale(1);
+}
+
+/* Scrollbar halus pada popover */
+.simrs-dd-menu::-webkit-scrollbar {
+  width: 6px;
+}
+.simrs-dd-menu::-webkit-scrollbar-track {
+  background: transparent;
+}
+.simrs-dd-menu::-webkit-scrollbar-thumb {
+  background: var(--dd-scrollbar-thumb);
+  border-radius: 999px;
+}
+
+/* Item Opsi */
+.simrs-dd-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: var(--dd-radius-item);
+  background: transparent;
+  color: var(--dd-text);
+  font-family: inherit;
+  font-size: var(--dd-font-size);
+  font-weight: 450;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 110ms ease, color 110ms ease;
+}
+
+.simrs-dd-option:hover:not(.is-disabled),
+.simrs-dd-option.is-highlighted:not(.is-disabled) {
+  background-color: var(--dd-item-hover);
+  color: var(--dd-text-strong);
+}
+
+.simrs-dd-option.is-selected {
+  color: var(--dd-text-strong);
+  font-weight: 600;
+  background-color: var(--dd-item-selected-bg);
+}
+
+.simrs-dd-option.is-selected.is-highlighted,
+.simrs-dd-option.is-selected:hover {
+  background-color: var(--dd-item-hover);
+}
+
+.simrs-dd-option.is-disabled {
+  color: var(--dd-muted-text);
+  cursor: not-allowed;
+}
+
+/* Pemisah antar grup (persis garis horizontal tipis antara "Is not" dan "Contains") */
+.simrs-dd-divider {
+  height: 1px;
+  margin: 6px 8px;
+  background-color: var(--dd-divider);
+  border: 0;
+}
+
+/* Label grup opsional (muncul bila <optgroup label="..."> punya teks) */
+.simrs-dd-group-label {
+  padding: 6px 12px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--dd-muted-text);
+  user-select: none;
+}
+
+/* State kosong */
+.simrs-dd-empty {
+  padding: 12px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--dd-muted-text);
+}
+
+/* Adaptasi ukuran kompak di filter tabel / pagination per_page */
+.simrs-dd.is-sm .simrs-dd-trigger {
+  min-height: 36px;
+  padding: 6px 10px 6px 12px;
+  font-size: 13px;
+}
+
+@media (max-width: 640px) {
+  .simrs-dd-menu {
+    max-height: 55vh;
+  }
+
+  .patient-action-group > .simrs-dd,
+  body.role-pasien .filter-group > .simrs-dd {
+    width: 100%;
+    max-width: none;
+  }
+}

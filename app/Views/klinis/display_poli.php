@@ -5,7 +5,25 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= esc($title) ?> | <?= esc($rsNama) ?></title>
+    <link rel="stylesheet" href="<?= base_url('assets/css/simrs-dropdown.css?v=1') ?>">
     <style>
+        :root {
+            --dd-bg: #0f172a;
+            --dd-text: #f8fafc;
+            --dd-text-strong: #ffffff;
+            --dd-placeholder: #cbd5e1;
+            --dd-muted-text: #94a3b8;
+            --dd-chevron-color: #cbd5e1;
+            --dd-border: #334155;
+            --dd-border-hover: #475569;
+            --dd-panel-border: #1e293b;
+            --dd-divider: #1e293b;
+            --dd-item-hover: #1e293b;
+            --dd-item-selected-bg: #172554;
+            --dd-scrollbar-thumb: #475569;
+            --dd-accent: #38bdf8;
+            --dd-ring: rgba(56, 189, 248, 0.22);
+        }
         * { box-sizing: border-box; }
         body { margin: 0; font-family: 'Segoe UI', system-ui, sans-serif; background: radial-gradient(circle at top, #0c1f3d 0%, #040a14 100%); color: #f8fafc; min-height: 100vh; display: flex; flex-direction: column; }
         header { background: rgba(11, 24, 46, 0.94); border-bottom: 1px solid rgba(148,163,184,.16); padding: 14px 32px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
@@ -29,7 +47,7 @@
         <div class="sub"><?= esc($rsNama) ?> · Monitor Nurse Station &amp; Ruang Periksa Dokter</div>
     </div>
     <div style="display:flex;align-items:center;gap:12px;">
-        <select id="poliFilter" onchange="location.href='<?= base_url('display-poli') ?>' + (this.value ? '?poli_id=' + this.value : '')">
+        <select id="poliFilter" data-compact="true" onchange="location.href='<?= base_url('display-poli') ?>' + (this.value ? '?poli_id=' + this.value : '')">
             <option value="">Semua Poliklinik</option>
             <?php foreach ($poliOptions as $p): ?>
                 <option value="<?= esc((string) $p['id']) ?>" <?= ($poliId === (int) $p['id']) ? 'selected' : '' ?>><?= esc($p['nama_poli']) ?></option>
@@ -99,5 +117,6 @@ async function pollPoli() {
 pollPoli();
 setInterval(pollPoli, 4000);
 </script>
+<script src="<?= base_url('assets/js/simrs-dropdown.js?v=1') ?>"></script>
 </body>
 </html>

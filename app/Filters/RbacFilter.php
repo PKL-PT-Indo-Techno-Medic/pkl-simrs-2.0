@@ -12,15 +12,27 @@ class RbacFilter implements FilterInterface
 {
     public function before(RequestInterface $request, $arguments = null)
     {
-        $currentRole  = AuthContext::role();
-        $allowedRoles = is_array($arguments) ? array_map('strtoupper', $arguments) : [];
+        $currentRole = strtoupper(trim((string) AuthContext::role()));
+        if ($currentRole === '') {
+            return Services::response()
+                ->setStatusCode(401)
+                ->setJSON([
+                    'status'  => 'UNAUTHORIZED',
+                    'message' => 'Akses ditolak.',
+                ]);
+        }
 
-        if (! $currentRole || ! in_array(strtoupper($currentRole), $allowedRoles, true)) {
+        $allowedRoles = array_map(
+            static fn (string $r): string => strtoupper(trim($r)),
+            (array) $arguments
+        );
+
+        if (! empty($allowedRoles) && ! in_array($currentRole, $allowedRoles, true)) {
             return Services::response()
                 ->setStatusCode(403)
                 ->setJSON([
                     'status'        => 'FORBIDDEN',
-                    'message'       => 'Akses ditolak. Anda tidak memiliki izin untuk fitur ini.',
+                    'message'       => 'Akses ditolak.',
                     'your_role'     => $currentRole,
                     'allowed_roles' => $allowedRoles,
                 ]);

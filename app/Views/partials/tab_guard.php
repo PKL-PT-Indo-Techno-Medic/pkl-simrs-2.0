@@ -1,12 +1,15 @@
 <?php
 $initTabPayload = session()->getFlashdata('init_tab_payload');
 $expectedTabId  = (string) (session()->get('tab_id') ?? '');
+$currentRole    = strtoupper((string) (session()->get('kode_role') ?? ''));
+$exemptPrefixes = \Config\AccessPolicy::newTabExemptPrefixesFor($currentRole);
 ?>
 <style id="simrsTabHide">html { visibility: hidden !important; }</style>
 <script>
 (function () {
-    var currentPath = window.location.pathname.replace(/^\/index\.php(?=\/|$)/, '').replace(/\/+$/, '');
-    if (currentPath === '/display-tv' || currentPath.startsWith('/display-tv/')) {
+    var exemptPrefixes = <?= json_encode($exemptPrefixes) ?>;
+    var currentPath = (window.location.pathname || '/').replace(/^\/index\.php(?=\/|$)/, '').replace(/\/+$/, '') || '/';
+    if (exemptPrefixes.some(function (p) { return currentPath === p || currentPath.indexOf(p + '/') === 0; })) {
         var exemptHideStyle = document.getElementById('simrsTabHide');
         if (exemptHideStyle) exemptHideStyle.remove();
         return;

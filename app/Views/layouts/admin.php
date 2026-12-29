@@ -2,7 +2,6 @@
 $roleCode      = strtoupper((string) ($currentUser['kode_role'] ?? 'USER'));
 $roleLabel     = ucfirst(strtolower($roleCode));
 $activeMenuKey = $activeMenu ?? 'dashboard';
-$isMasterOpen  = in_array($activeMenuKey, ['poliklinik', 'dokter', 'penjamin', 'loket', 'jadwal', 'kuota'], true);
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -20,6 +19,7 @@ $isMasterOpen  = in_array($activeMenuKey, ['poliklinik', 'dokter', 'penjamin', '
     <link rel="shortcut icon" href="<?= base_url('favicon.ico?v=2') ?>">
     <link rel="apple-touch-icon" sizes="180x180" href="<?= base_url('assets/img/apple-touch-icon.png?v=2') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/app.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/simrs-dropdown.css?v=1') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/patient-responsive.css?v=3') ?>">
 </head>
 <body class="<?= $roleCode === 'PASIEN' ? 'role-pasien' : '' ?>">
@@ -41,257 +41,86 @@ $isMasterOpen  = in_array($activeMenuKey, ['poliklinik', 'dokter', 'penjamin', '
         </div>
 
         <nav class="sidebar-nav">
-            <?php if ($roleCode === 'ADMIN'): ?>
-                <a href="<?= base_url('admin/dashboard') ?>" class="nav-link <?= $activeMenuKey === 'dashboard' ? 'active' : '' ?>">
-                    <span class="nav-link-inner">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-                        Dashboard Admin
-                    </span>
-                </a>
-                <a href="<?= base_url('laporan') ?>" class="nav-link <?= $activeMenuKey === 'laporan' ? 'active' : '' ?>">
-                    <span class="nav-link-inner">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                        Riwayat &amp; Laporan
-                    </span>
-                </a>
+            <?php
+            $navIcons = [
+                'grid'         => '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>',
+                'file'         => '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>',
+                'file_simple'  => '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>',
+                'database'     => '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>',
+                'activity'     => '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
+                'settings'     => '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+                'user'         => '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+                'user_plus'    => '<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/>',
+                'users'        => '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/>',
+                'clock'        => '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+                'table'        => '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/>',
+                'dollar'       => '<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+                'edit'         => '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+                'tv'           => '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
+                'tablet'       => '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M12 18h.01"/>',
+                'ticket'       => '<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/>',
+                'calendar'     => '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+                'search'       => '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+                'pulse'        => '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+                'doc_plus'     => '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M12 18v-6"/><path d="M9 15h6"/>',
+                'pill'         => '<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/>',
+                'pill_single'  => '<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/>',
+                'minus_circle' => '<circle cx="12" cy="12" r="9"/><path d="M9 12h6"/>',
+                'book'         => '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+                'alert'        => '<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>',
+            ];
+            $navItems = \Config\AccessPolicy::navItemsFor($roleCode);
+            ?>
+            <?php foreach ($navItems as $item): ?>
+                <?php if (($item['type'] ?? '') === 'section'): ?>
+                    <div class="nav-section"><?= esc($item['label']) ?></div>
+                <?php elseif (($item['type'] ?? '') === 'group'): ?>
+                    <?php $isGroupOpen = in_array($activeMenuKey, $item['openKeys'] ?? [], true); ?>
+                    <button type="button" class="nav-group-btn" id="btnMasterGroup" onclick="toggleMasterMenu()">
+                        <span class="nav-link-inner">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><?= $navIcons[$item['icon'] ?? ''] ?? '' ?></svg>
+                            <?= esc($item['label']) ?>
+                        </span>
+                        <span id="masterChevron" style="display:inline-flex;align-items:center;" aria-hidden="true">
+                            <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="transition:transform 0.15s;<?= $isGroupOpen ? 'transform:rotate(90deg);' : '' ?>"><path d="m9 18 6-6-6-6"/></svg>
+                        </span>
+                    </button>
+                    <div class="nav-submenu <?= $isGroupOpen ? 'open' : '' ?>" id="masterSubmenu">
+                        <?php foreach ($item['children'] ?? [] as $child): ?>
+                            <a href="<?= esc(base_url(ltrim((string) $child['url'], '/'))) ?>" class="nav-sublink <?= $activeMenuKey === ($child['key'] ?? '') ? 'active' : '' ?>"><?= esc($child['label']) ?></a>
+                        <?php endforeach; ?>
+                    </div>
+                <?php else: ?>
+                    <a href="<?= esc(base_url(ltrim((string) $item['url'], '/'))) ?>"
+                       class="nav-link <?= $activeMenuKey === ($item['key'] ?? '') ? 'active' : '' ?>"
+                       <?= ! empty($item['new_tab']) ? 'target="_blank" rel="noopener"' : '' ?>>
+                        <span class="nav-link-inner">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><?= $navIcons[$item['icon'] ?? ''] ?? '' ?></svg>
+                            <?= esc($item['label']) ?>
+                            <?php if (! empty($item['new_tab'])): ?>
+                                <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+                            <?php endif; ?>
+                        </span>
+                    </a>
+                <?php endif; ?>
+            <?php endforeach; ?>
 
-                <!-- Collapsible Data Master Menu Matching Screenshot -->
-                <button type="button" class="nav-group-btn" id="btnMasterGroup" onclick="toggleMasterMenu()">
-                    <span class="nav-link-inner">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
-                        Data Master
-                    </span>
-                    <span id="masterChevron" style="display:inline-flex;align-items:center;" aria-hidden="true">
-                        <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="transition:transform 0.15s;<?= $isMasterOpen ? 'transform:rotate(90deg);' : '' ?>"><path d="m9 18 6-6-6-6"/></svg>
-                    </span>
-                </button>
-                <div class="nav-submenu <?= $isMasterOpen ? 'open' : '' ?>" id="masterSubmenu">
-                    <a href="<?= base_url('admin/master/poliklinik') ?>" class="nav-sublink <?= $activeMenuKey === 'poliklinik' ? 'active' : '' ?>">Master Poliklinik</a>
-                    <a href="<?= base_url('admin/master/dokter') ?>" class="nav-sublink <?= $activeMenuKey === 'dokter' ? 'active' : '' ?>">Master Dokter</a>
-                    <a href="<?= base_url('admin/master/penjamin') ?>" class="nav-sublink <?= $activeMenuKey === 'penjamin' ? 'active' : '' ?>">Master Penjamin</a>
-                    <a href="<?= base_url('admin/master/loket') ?>" class="nav-sublink <?= $activeMenuKey === 'loket' ? 'active' : '' ?>">Master Loket</a>
-                    <a href="<?= base_url('admin/jadwal-dokter') ?>" class="nav-sublink <?= $activeMenuKey === 'jadwal' ? 'active' : '' ?>">Jadwal Dokter</a>
-                    <a href="<?= base_url('admin/kuota-harian') ?>" class="nav-sublink <?= $activeMenuKey === 'kuota' ? 'active' : '' ?>">Kuota Harian</a>
-                </div>
+        </nav>
 
-                <div class="nav-section">Sistem &amp; Akses</div>
-                <a href="<?= base_url('admin/monitoring') ?>" class="nav-link <?= $activeMenuKey === 'monitoring' ? 'active' : '' ?>">
-                    <span class="nav-link-inner">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-                        Monitoring Log
-                    </span>
-                </a>
-                <a href="<?= base_url('admin/configs') ?>" class="nav-link <?= $activeMenuKey === 'configs' ? 'active' : '' ?>">
-                    <span class="nav-link-inner">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                        Konfigurasi Multi-RS
-                    </span>
-                </a>
-                <a href="<?= base_url('admin/users') ?>" class="nav-link <?= $activeMenuKey === 'users' ? 'active' : '' ?>">
-                    <span class="nav-link-inner">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                        Users &amp; Roles
-                    </span>
-                </a>
-                <a href="<?= base_url('admin/user-klinis-mapping') ?>" class="nav-link <?= $activeMenuKey === 'user_klinis_mapping' ? 'active' : '' ?>">
-                    <span class="nav-link-inner">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
-                        Mapping Akun Nakes
-                    </span>
-                </a>
-                <a href="<?= base_url('admin/klinis-sla') ?>" class="nav-link <?= $activeMenuKey === 'klinis_sla' ? 'active' : '' ?>">
-                    <span class="nav-link-inner">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                        Dashboard SLA Klinis
-                    </span>
-                </a>
-                <a href="<?= base_url('admin/kartu-stok') ?>" class="nav-link <?= $activeMenuKey === 'kartu_stok' ? 'active' : '' ?>">
-                    <span class="nav-link-inner">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/></svg>
-                        Kartu Stok FEFO
-                    </span>
-                </a>
-                <a href="<?= base_url('admin/billing-staging') ?>" class="nav-link <?= $activeMenuKey === 'billing_staging' ? 'active' : '' ?>">
-                    <span class="nav-link-inner">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-                        Billing Staging
-                    </span>
-                </a>
-                <a href="<?= base_url('admin/bridging-outbox') ?>" class="nav-link <?= $activeMenuKey === 'bridging_outbox' ? 'active' : '' ?>">
-                    <span class="nav-link-inner">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-                        Bridging Outbox FIFO
-                    </span>
-                </a>
-
-            <?php elseif ($roleCode === 'ADMISI'): ?>
-                <div class="nav-section">Operasional Admisi</div>
-                <a href="<?= base_url('admisi') ?>" class="nav-link <?= $activeMenuKey === 'admisi' ? 'active' : '' ?>">
-                    <span class="nav-link-inner">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-                        Meja Admisi &amp; Eskalasi
-                    </span>
-                </a>
-                <a href="<?= base_url('pasien') ?>" class="nav-link <?= $activeMenuKey === 'pasien' ? 'active' : '' ?>">
-                    <span class="nav-link-inner">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
-                        Manajemen Pasien
-                    </span>
-                </a>
-                <a href="<?= base_url('display-tv') ?>" target="_blank" rel="noopener" class="nav-link">
-                    <span class="nav-link-inner">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-                        Display TV Lobi
-                        <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
-                    </span>
-                </a>
-
-            <?php elseif ($roleCode === 'APM_KIOSK'): ?>
-                <div class="nav-section">Kios APM &amp; Tiket</div>
-                <a href="<?= base_url('apm') ?>" class="nav-link <?= $activeMenuKey === 'apm' ? 'active' : '' ?>">
-                    <span class="nav-link-inner">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M12 18h.01"/></svg>
-                        Kios APM 4-Langkah
-                    </span>
-                </a>
-                <a href="<?= base_url('antrean-tiket') ?>" class="nav-link <?= $activeMenuKey === 'tiket' ? 'active' : '' ?>">
-                    <span class="nav-link-inner">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg>
-                        Ambil Tiket Loket
-                    </span>
-                </a>
-                <a href="<?= base_url('display-tv') ?>" target="_blank" rel="noopener" class="nav-link">
-                    <span class="nav-link-inner">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-                        Display TV Lobi
-                        <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
-                    </span>
-                </a>
-
-            <?php elseif ($roleCode === 'PASIEN'): ?>
-                <a href="<?= base_url('e-pasien/dashboard') ?>" class="nav-link <?= $activeMenuKey === 'dashboard' ? 'active' : '' ?>">
-                    <span class="nav-link-inner">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-                        Dashboard Pasien
-                    </span>
-                </a>
-                <div class="nav-section">Portal E-Pasien</div>
-                <a href="<?= base_url('e-pasien') ?>" class="nav-link <?= $activeMenuKey === 'portal' ? 'active' : '' ?>">
-                    <span class="nav-link-inner">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-                        Daftar Poli Daring
-                    </span>
-                </a>
-                <a href="<?= base_url('e-pasien/status') ?>" class="nav-link <?= $activeMenuKey === 'portal_status' ? 'active' : '' ?>">
-                    <span class="nav-link-inner">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                        Cek Status &amp; Batal
-                    </span>
-                </a>
-
-            <?php elseif ($roleCode === 'PERAWAT'): ?>
-                <div class="nav-section">Nurse Station</div>
-                <a href="<?= base_url('perawat') ?>" class="nav-link <?= $activeMenuKey === 'nurse_station' ? 'active' : '' ?>">
-                    <span class="nav-link-inner">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-                        Antrean &amp; TTV Poli
-                    </span>
-                </a>
-                <a href="<?= base_url('display-poli') ?>" class="nav-link" target="_blank">
-                    <span class="nav-link-inner">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-                        Display TV Poli
-                        <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
-                    </span>
-                </a>
-
-            <?php elseif ($roleCode === 'DOKTER'): ?>
-                <div class="nav-section">Poliklinik Dokter</div>
-                <a href="<?= base_url('dokter') ?>" class="nav-link <?= $activeMenuKey === 'doctor_workspace' ? 'active' : '' ?>">
-                    <span class="nav-link-inner">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M12 18v-6"/><path d="M9 15h6"/></svg>
-                        Workspace SOAP &amp; Resep
-                    </span>
-                </a>
-
-            <?php elseif ($roleCode === 'APOTEKER'): ?>
-                <div class="nav-section">Instalasi Farmasi</div>
-                <a href="<?= base_url('farmasi') ?>" class="nav-link <?= $activeMenuKey === 'pharmacy_dispense' ? 'active' : '' ?>">
-                    <span class="nav-link-inner">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
-                        Telaah &amp; Dispensing FEFO
-                    </span>
-                </a>
-
-            <?php elseif ($roleCode === 'ADMIN_KFT'): ?>
-                <div class="nav-section">Master KFT &amp; CDSS</div>
-                <a href="<?= base_url('master-klinis/kft/obat') ?>" class="nav-link <?= $activeMenuKey === 'kft_obat' ? 'active' : '' ?>">
-                    <span class="nav-link-inner">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/></svg>
-                        Master Obat &amp; BHP
-                    </span>
-                </a>
-                <a href="<?= base_url('master-klinis/kft/zat-aktif') ?>" class="nav-link <?= $activeMenuKey === 'kft_zat_aktif' ? 'active' : '' ?>">
-                    <span class="nav-link-inner">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 12h6"/></svg>
-                        Zat Aktif &amp; Alergi Silang
-                    </span>
-                </a>
-                <a href="<?= base_url('master-klinis/kft/aturan-dosis') ?>" class="nav-link <?= $activeMenuKey === 'kft_aturan_dosis' ? 'active' : '' ?>">
-                    <span class="nav-link-inner">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-                        Aturan Dosis CDSS
-                    </span>
-                </a>
-                <a href="<?= base_url('master-klinis/kft/interaksi') ?>" class="nav-link <?= $activeMenuKey === 'kft_interaksi' ? 'active' : '' ?>">
-                    <span class="nav-link-inner">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
-                        Interaksi Obat KFT
-                    </span>
-                </a>
-                <a href="<?= base_url('master-klinis/kft/batch') ?>" class="nav-link <?= $activeMenuKey === 'kft_batch' ? 'active' : '' ?>">
-                    <span class="nav-link-inner">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/></svg>
-                        Batch Stok FEFO
-                    </span>
-                </a>
-
-            <?php elseif ($roleCode === 'ADMIN_TARIF'): ?>
-                <div class="nav-section">Master Tarif &amp; Koding</div>
-                <a href="<?= base_url('master-klinis/tarif/layanan') ?>" class="nav-link <?= $activeMenuKey === 'tarif_layanan' ? 'active' : '' ?>">
-                    <span class="nav-link-inner">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-                        Master Tarif Layanan
-                    </span>
-                </a>
-                <a href="<?= base_url('master-klinis/tarif/icd10') ?>" class="nav-link <?= $activeMenuKey === 'tarif_icd10' ? 'active' : '' ?>">
-                    <span class="nav-link-inner">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                        Master ICD-10 (IM)
-                    </span>
-                </a>
-                <a href="<?= base_url('master-klinis/tarif/icd9cm') ?>" class="nav-link <?= $activeMenuKey === 'tarif_icd9cm' ? 'active' : '' ?>">
-                    <span class="nav-link-inner">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
-                        Master ICD-9-CM (IM)
-                    </span>
-                </a>
-                <a href="<?= base_url('master-klinis/tarif/referensi-ttv') ?>" class="nav-link <?= $activeMenuKey === 'tarif_ttv' ? 'active' : '' ?>">
-                    <span class="nav-link-inner">
-                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-                        Referensi TTV Usia
-                    </span>
-                </a>
-            <?php endif; ?>
-
-            <form method="post" action="<?= base_url('logout') ?>" style="margin:6px 0 0;" onsubmit="sessionStorage.clear()">
+        <!-- Slot Logout Permanen (Semua Role & Semua Halaman) -->
+        <div class="sidebar-logout-slot">
+            <form method="post" action="<?= base_url('logout') ?>" class="sidebar-logout-form" onsubmit="sessionStorage.clear();">
                 <?= csrf_field() ?>
                 <button type="submit" class="sidebar-logout-btn">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-                    Logout
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                        <polyline points="16 17 21 12 16 7"></polyline>
+                        <line x1="21" y1="12" x2="9" y2="12"></line>
+                    </svg>
+                    <span>Logout</span>
                 </button>
             </form>
-        </nav>
+        </div>
 
         <!-- Bottom Medical Illustration & Info Button (Matches Mockup) -->
         <div class="sidebar-footer-card">
@@ -374,6 +203,7 @@ $isMasterOpen  = in_array($activeMenuKey, ['poliklinik', 'dokter', 'penjamin', '
 </div>
 
 <script src="<?= base_url('assets/js/simrs-ajax.js?v=1') ?>"></script>
+<script src="<?= base_url('assets/js/simrs-dropdown.js?v=1') ?>"></script>
 <script src="<?= base_url('assets/js/admin-table.js') ?>"></script>
 <script>
 function toggleMasterMenu() {

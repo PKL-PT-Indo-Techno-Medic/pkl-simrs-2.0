@@ -233,17 +233,6 @@ class AuthController extends BaseController
 
     private function exclusiveLandingByRole(string $role): string
     {
-        return match (strtoupper($role)) {
-            'ADMIN'       => '/admin/dashboard',
-            'ADMISI'      => '/admisi',
-            'APM_KIOSK'   => '/apm',
-            'PASIEN'      => '/e-pasien/dashboard',
-            'PERAWAT'     => '/perawat',
-            'DOKTER'      => '/dokter',
-            'APOTEKER'    => '/farmasi',
-            'ADMIN_KFT'   => '/master-klinis/kft/obat',
-            'ADMIN_TARIF' => '/master-klinis/tarif/layanan',
-            default       => '/login',
-        };
+        return \Config\AccessPolicy::landingPathFor(strtoupper(trim($role)));
     }
 }

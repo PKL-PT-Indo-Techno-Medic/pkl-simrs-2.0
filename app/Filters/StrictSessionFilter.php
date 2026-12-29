@@ -8,6 +8,7 @@ use CodeIgniter\Filters\FilterInterface;
 use CodeIgniter\HTTP\IncomingRequest;
 use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
+use Config\AccessPolicy;
 use Config\Services;
 
 class StrictSessionFilter implements FilterInterface
@@ -15,91 +16,11 @@ class StrictSessionFilter implements FilterInterface
     private const IDLE_TIMEOUT_SECONDS     = 1800;  // 30 menit idle -> wajib login ulang
     private const ABSOLUTE_TIMEOUT_SECONDS = 28800; // 8 jam maksimal 1 shift
 
-    /**
-     * Pengecualian validasi per-tab token KHUSUS GET Display TV oleh ADMISI & APM_KIOSK.
-     *
-     * @var list<string>
-     */
-    private const DISPLAY_TV_ALLOWED_ROLES = ['ADMISI', 'APM_KIOSK'];
-
-    /**
-     * @var list<string>
-     */
-    private const DISPLAY_TV_READ_PATHS = [
-        '/display-tv',
-        '/api/display/status',
-        '/api/display/stream',
-    ];
-
-    /**
-     * MATRIKS AKSES EKSKLUSIF PER ROLE (ZERO CROSS-ROLE)
-     * Urutkan dari prefix paling spesifik ke umum.
-     * Jika sebuah path cocok dengan aturan di bawah, HANYA role yang terdaftar yang diizinkan.
-     *
-     * @var array<string, list<string>>
-     */
-    private const ROLE_ROUTE_RULES = [
-        // === KHUSUS ADMIN ===
-        '/admin'                          => ['ADMIN'],
-        '/master'                         => ['ADMIN'],
-        '/riwayat'                        => ['ADMIN'],
-        '/laporan'                        => ['ADMIN'],
-        '/konfigurasi'                    => ['ADMIN'],
-        '/api/master'                     => ['ADMIN'],
-        '/api/monitoring'                 => ['ADMIN'],
-        '/api/admin'                      => ['ADMIN'],
-        '/api/laporan'                    => ['ADMIN'],
-
-        // === KHUSUS ADMISI ===
-        '/admisi'                         => ['ADMISI'],
-        '/pasien'                         => ['ADMISI'],
-        '/api/pasien'                     => ['ADMISI'],
-        '/api/loket/antrean'              => ['ADMISI'],
-        '/api/loket/panggil'              => ['ADMISI'],
-        '/api/loket/eskalasi-registrasi'  => ['ADMISI'],
-
-        // === KHUSUS APM_KIOSK ===
-        '/apm'                            => ['APM_KIOSK'],
-        '/antrean-tiket'                  => ['APM_KIOSK'],
-        '/api/apm'                        => ['APM_KIOSK'],
-        '/api/loket/tiket'                => ['APM_KIOSK'],
-
-        // === KHUSUS PASIEN ===
-        '/e-pasien'                       => ['PASIEN'],
-        '/api/portal'                     => ['PASIEN'],
-        '/api/e-pasien'                   => ['PASIEN'],
-
-        // === LAYAR MONITOR LOBI (Hanya operasional loket/kios) ===
-        '/display-tv'                     => ['ADMISI', 'APM_KIOSK'],
-        '/api/display'                    => ['ADMISI', 'APM_KIOSK'],
-        '/api/loket/display'              => ['ADMISI', 'APM_KIOSK'],
-
-        // === CETAK PERANGKAT EKSTERNAL (Thermal 58/80mm, SEP A5/A4, & Etiket/Salinan Farmasi) ===
-        '/cetak/farmasi'                  => ['APOTEKER', 'ADMIN'],
-        '/cetak'                          => ['ADMIN', 'ADMISI', 'APM_KIOSK'],
-        '/api/cetak'                      => ['ADMIN', 'ADMISI', 'APM_KIOSK'],
-
-        // === TITIK 2 FASE 1: 5 ROLE KLINIS & MASTER KFT/TARIF (EKSKLUSIF) ===
-        '/perawat'                        => ['PERAWAT'],
-        '/poli/perawat'                   => ['PERAWAT'],
-        '/api/v1/nurse'                   => ['PERAWAT'],
-        '/display-poli'                   => ['PERAWAT', 'DOKTER', 'ADMISI', 'ADMIN'],
-        '/api/display-poli'               => ['PERAWAT', 'DOKTER', 'ADMISI', 'ADMIN'],
-        '/dokter'                         => ['DOKTER'],
-        '/poli/dokter'                    => ['DOKTER'],
-        '/api/v1/doctor'                  => ['DOKTER'],
-        '/farmasi'                        => ['APOTEKER'],
-        '/api/v1/pharmacy'                => ['APOTEKER'],
-        '/master-klinis/kft'              => ['ADMIN_KFT'],
-        '/api/v1/kft'                     => ['ADMIN_KFT'],
-        '/master-klinis/tarif'            => ['ADMIN_TARIF'],
-        '/api/v1/tarif'                   => ['ADMIN_TARIF'],
-    ];
-
     public function before(RequestInterface $request, $arguments = null)
     {
         $session = session();
-        $path    = $this->normalizePath($request->getUri()->getPath());
+        $path    = AccessPolicy::normalizePath($request->getUri()->getPath());
+        $method  = strtoupper($request->getMethod());
 
         // 1. Verifikasi keberadaan sesi lengkap (termasuk tab_id & tab_token)
         $loggedIn = $session->get('logged_in') === true;
@@ -131,30 +52,45 @@ class StrictSessionFilter implements FilterInterface
             return $this->denyUnauthenticated($request, 'Akun Anda sudah dinonaktifkan.');
         }
 
-        $currentRole = strtoupper((string) $dbUser['kode_role']);
+        $currentRole = strtoupper(trim((string) $dbUser['kode_role']));
 
-        // 4. Penegakan STRICT ROLE ISOLATION (dijalankan SEBELUM pengecualian X-TAB-TOKEN!)
-        $allowedRoles = $this->resolveAllowedRoles($path, $arguments);
-
-        if ($allowedRoles === null) {
-            // Default-Deny: path tidak terdaftar di matriks role mana pun
-            return $this->handleRoleViolation($request, $userId, $currentRole, $path, ['TERBATAS']);
+        // 4. Penegakan Default-Deny + Zero Cross-Role + HTTP Method (CRUD) via AccessPolicy
+        if (is_array($arguments) && ! empty($arguments)) {
+            $allowedRoles   = array_map(static fn ($r) => strtoupper(trim((string) $r)), $arguments);
+            $allowedMethods = null;
+        } else {
+            $rule           = AccessPolicy::matchRule($path);
+            $allowedRoles   = $rule['roles'] ?? null;
+            $allowedMethods = $rule['methods'] ?? null;
         }
 
-        if (! in_array($currentRole, $allowedRoles, true)) {
-            return $this->handleRoleViolation($request, $userId, $currentRole, $path, $allowedRoles);
+        if (
+            $allowedRoles === null
+            || ! in_array($currentRole, $allowedRoles, true)
+            || ($allowedMethods !== null && ! in_array($method, $allowedMethods, true))
+        ) {
+            return $this->handleRoleViolation(
+                $request,
+                $userId,
+                $currentRole,
+                $method,
+                $path,
+                $allowedRoles ?? ['TERBATAS']
+            );
         }
 
-        // 5. Verifikasi Per-Tab Token khusus request AJAX browser (kecuali GET Display TV oleh ADMISI / APM_KIOSK)
+        // 5. Verifikasi Per-Tab Token khusus request AJAX browser
+        //    (dikecualikan HANYA GET/HEAD Display TV oleh ADMISI & APM_KIOSK)
+        //    Catatan: unduhan browser langsung (window.location/open CSV & PDF export) tidak mengirim header AJAX.
         if (
             $request instanceof IncomingRequest
             && $request->isAJAX()
-            && ! $this->canOpenDisplayTvNewTab($request->getMethod(), $path, $currentRole)
+            && ! AccessPolicy::isNewTabExempt($method, $path, $currentRole)
         ) {
             $clientTabToken = trim((string) $request->getHeaderLine('X-TAB-TOKEN'));
             if ($clientTabToken === '' || ! hash_equals($tabToken, $clientTabToken)) {
                 $session->destroy();
-                return $this->denyAccess($request, 401, 'TAB_SESSION_INVALID');
+                return $this->denyAccess($request, 401, 'TAB_SESSION_INVALID', true);
             }
         }
 
@@ -199,35 +135,6 @@ class StrictSessionFilter implements FilterInterface
     }
 
     /**
-     * @return list<string>|null
-     */
-    private function resolveAllowedRoles(string $path, $arguments): ?array
-    {
-        // Jika rute spesifik masih menyertakan argumen filter, gunakan argumen itu
-        if (is_array($arguments) && ! empty($arguments)) {
-            return array_map(static fn ($r) => strtoupper(trim((string) $r)), $arguments);
-        }
-
-        // Endpoint status sesi & logout boleh diakses semua role yang sedang login sah
-        if (in_array($path, ['/api/session/status', '/logout'], true)) {
-            return ['ADMIN', 'ADMISI', 'APM_KIOSK', 'PASIEN', 'PERAWAT', 'DOKTER', 'APOTEKER', 'ADMIN_KFT', 'ADMIN_TARIF'];
-        }
-
-        // Aksi antrean loket per ID tiket (khusus ADMISI)
-        if (preg_match('#^/api/loket/\d+/(panggil-ulang|lewat|selesai)$#', $path) === 1) {
-            return ['ADMISI'];
-        }
-
-        foreach (self::ROLE_ROUTE_RULES as $prefix => $roles) {
-            if ($path === $prefix || str_starts_with($path, $prefix . '/')) {
-                return $roles;
-            }
-        }
-
-        return null;
-    }
-
-    /**
      * Kebijakan Zero-Tolerance Cross-Role:
      * Rekam pelanggaran ke audit_logs -> HANCURKAN SESI -> Paksa Login Ulang!
      *
@@ -237,6 +144,7 @@ class StrictSessionFilter implements FilterInterface
         RequestInterface $request,
         int $userId,
         string $currentRole,
+        string $method,
         string $path,
         array $allowedRoles
     ): ResponseInterface {
@@ -247,7 +155,7 @@ class StrictSessionFilter implements FilterInterface
                 'users',
                 $userId,
                 ['role_aktif' => $currentRole],
-                ['target_path' => $path, 'allowed_roles' => $allowedRoles],
+                ['method' => $method, 'target_path' => $path, 'allowed_roles' => $allowedRoles],
                 $request->getIPAddress()
             );
         } catch (\Throwable) {
@@ -263,23 +171,6 @@ class StrictSessionFilter implements FilterInterface
         $this->invalidateSessionForRedirect();
 
         return $this->denyAccess($request, 403, 'CROSS_ROLE_FORBIDDEN', true);
-    }
-
-    private function canOpenDisplayTvNewTab(string $method, string $path, string $kodeRole): bool
-    {
-        if (strtoupper($method) !== 'GET') {
-            return false;
-        }
-        if (! in_array($kodeRole, self::DISPLAY_TV_ALLOWED_ROLES, true)) {
-            return false;
-        }
-        foreach (self::DISPLAY_TV_READ_PATHS as $prefix) {
-            if ($path === $prefix || str_starts_with($path, $prefix . '/')) {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     private function denyAccess(
@@ -309,7 +200,7 @@ class StrictSessionFilter implements FilterInterface
         if ($this->isJsonRequest($request)) {
             session()->destroy();
 
-            return $this->denyAccess($request, 401, 'UNAUTHORIZED');
+            return $this->denyAccess($request, 401, 'UNAUTHORIZED', true);
         }
 
         $this->invalidateSessionForRedirect();
@@ -337,25 +228,11 @@ class StrictSessionFilter implements FilterInterface
             return true;
         }
         $accept = strtolower($request->getHeaderLine('Accept'));
-        $path   = $this->normalizePath($request->getUri()->getPath());
+        $path   = AccessPolicy::normalizePath($request->getUri()->getPath());
 
         return str_contains($accept, 'application/json')
             || str_starts_with($path, '/api/')
             || str_contains($path, '/api/');
-    }
-
-    private function normalizePath(string $rawPath): string
-    {
-        $clean = '/' . ltrim($rawPath, '/');
-        // Tangani akses via /index.php/... seperti http://localhost:8080/index.php/admin/dashboard
-        if ($clean === '/index.php') {
-            return '/';
-        }
-        if (str_starts_with($clean, '/index.php/')) {
-            $clean = substr($clean, strlen('/index.php'));
-        }
-
-        return rtrim($clean, '/') ?: '/';
     }
 
     private function isPgBoolTrue(mixed $value): bool

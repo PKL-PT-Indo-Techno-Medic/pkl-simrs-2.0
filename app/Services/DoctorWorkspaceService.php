@@ -615,8 +615,36 @@ class DoctorWorkspaceService
             return ['ok' => false, 'http_status' => 422, 'message' => 'Resep minimal harus memiliki 1 item obat non-racikan.'];
         }
 
-        $cdssRes = $this->cdss->evaluate($episodeId, $items);
+        $cdssRes        = $this->cdss->evaluate($episodeId, $items);
         $overrideReason = trim((string) ($payload['alasan_override'] ?? ''));
+
+        // Validasi wajib Fornas untuk pasien BPJS
+        $tipePenjamin  = strtoupper(trim((string) ($ep['tipe_penjamin'] ?? 'UMUM')));
+        $missingFornas = [];
+        if ($tipePenjamin === 'BPJS') {
+            foreach ($items as $it) {
+                $obatId = (int) ($it['obat_id'] ?? 0);
+                if ($obatId <= 0) {
+                    continue;
+                }
+                $obat = $this->db->table('master_obat')->select('obat_id, nama_dagang, is_fornas')->where('obat_id', $obatId)->get()->getRowArray();
+                if ($obat && ! $this->toBool($obat['is_fornas'] ?? true)) {
+                    $fornasOk     = ! empty($it['is_fornas_override']);
+                    $fornasReason = trim((string) ($it['alasan_fornas_override'] ?? ''));
+                    if (! $fornasOk || strlen($fornasReason) < 5) {
+                        $missingFornas[] = $obat['nama_dagang'] ?? "Obat #{$obatId}";
+                    }
+                }
+            }
+            if ($missingFornas !== []) {
+                return [
+                    'ok'          => false,
+                    'http_status' => 422,
+                    'message'     => 'Item Non-Fornas untuk pasien BPJS wajib menyertakan is_fornas_override dan alasan_fornas_override (minimal 5 karakter): ' . implode(', ', $missingFornas) . '.',
+                    'data'        => ['non_fornas_items' => $missingFornas, 'cdss' => $cdssRes],
+                ];
+            }
+        }
 
         if ($cdssRes['has_hard_stop'] && strlen($overrideReason) < 5) {
             return [
