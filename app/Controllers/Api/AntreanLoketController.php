@@ -173,11 +173,12 @@ class AntreanLoketController extends BaseAdminApiController
 
         $validation = Services::validation();
         $validation->setRules([
-            'antrean_loket_id' => 'required|integer|greater_than[0]',
+            'antrean_loket_id' => 'permit_empty|integer|greater_than[0]',
             'pasien_id'        => 'required|integer|greater_than[0]',
             'jadwal_dokter_id' => 'required|integer|greater_than[0]',
             'penjamin_id'      => 'required|integer|greater_than[0]',
             'tgl_periksa'      => 'required|valid_date[Y-m-d]',
+            'jenis_kunjungan'  => 'permit_empty|integer|in_list[1,2,3,4]',
             'no_rujukan'       => 'permit_empty|max_length[40]',
             'status_biometrik' => 'permit_empty|max_length[40]',
             'catatan_eskalasi' => 'permit_empty|max_length[255]',
@@ -187,10 +188,14 @@ class AntreanLoketController extends BaseAdminApiController
             return $this->jsonError('Validasi form eskalasi loket gagal.', 422, $validation->getErrors());
         }
 
-        $ticket       = (new AntreanLoketModel())->find((int) $raw['antrean_loket_id']);
-        $ticketStatus = (string) ($ticket['status_panggil'] ?? $ticket['status_antrean'] ?? '');
-        if (! $ticket || $ticketStatus !== 'DIPANGGIL') {
-            return $this->jsonError('Tiket antrean loket harus berstatus DIPANGGIL sebelum ditautkan ke registrasi.', 422);
+        $ticketId = null;
+        if (! empty($raw['antrean_loket_id'])) {
+            $ticket       = (new AntreanLoketModel())->find((int) $raw['antrean_loket_id']);
+            $ticketStatus = (string) ($ticket['status_panggil'] ?? $ticket['status_antrean'] ?? '');
+            if (! $ticket || $ticketStatus !== 'DIPANGGIL') {
+                return $this->jsonError('Tiket antrean loket harus berstatus DIPANGGIL sebelum ditautkan ke registrasi.', 422);
+            }
+            $ticketId = (int) $ticket['id'];
         }
 
         $pasien = (new PasienModel())->find((int) $raw['pasien_id']);
@@ -210,16 +215,18 @@ class AntreanLoketController extends BaseAdminApiController
 
         $user    = session()->get('user');
         $payload = [
-            'antrean_loket_id' => (int) $ticket['id'],
+            'antrean_loket_id' => $ticketId,
             'pasien_id'        => (int) $pasien['id'],
             'jadwal_dokter_id' => (int) $jadwal['id'],
             'penjamin_id'      => (int) $penjamin['id'],
             'tgl_periksa'      => (string) $raw['tgl_periksa'],
+            'jenis_kunjungan'  => (int) ($raw['jenis_kunjungan'] ?? 1),
             'kanal'            => 'LOKET',
             'is_eskalasi'      => true,
             'no_rujukan'       => trim((string) ($raw['no_rujukan'] ?? '')) ?: null,
-            'status_biometrik' => trim((string) ($raw['status_biometrik'] ?? 'MANUAL_LOKET')),
+            'status_biometrik' => trim((string) ($raw['status_biometrik'] ?? 'VALID')),
             'catatan_eskalasi' => trim((string) ($raw['catatan_eskalasi'] ?? '')) ?: null,
+            'penjamin_meta'    => is_array($raw['penjamin_meta'] ?? null) ? $raw['penjamin_meta'] : [],
             'petugas_id'       => (int) ($user['id'] ?? 0),
         ];
 

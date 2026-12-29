@@ -75,18 +75,46 @@ class CoreBridgeClient
      */
     public function forwardLoketEscalationRegistration(array $payload): array
     {
+        $db          = Database::connect();
+        $penjaminId  = (int) ($payload['penjamin_id'] ?? 0);
+        $penjamin    = $db->table('penjamin')->where('id', $penjaminId)->get()->getRowArray();
+        if (! $penjamin) {
+            return [
+                'ok'          => false,
+                'http_status' => 422,
+                'message'     => 'Kategori penjamin tidak ditemukan.',
+                'data'        => [],
+            ];
+        }
+
+        $kodePenjamin   = strtoupper((string) ($penjamin['kode_penjamin'] ?? 'UMUM'));
+        $payerMeta      = is_array($payload['penjamin_meta'] ?? null) ? $payload['penjamin_meta'] : [];
+        $metaValidation = LoketQueueService::validatePayerIndicators($kodePenjamin, $payerMeta, $payload);
+        if (! $metaValidation['valid']) {
+            return [
+                'ok'          => false,
+                'http_status' => 422,
+                'message'     => (string) $metaValidation['message'],
+                'data'        => [],
+            ];
+        }
+
         $service    = new RegistrationService();
         $actorUser  = $this->resolveActorUser('ADMISI', (int) ($payload['petugas_id'] ?? 0));
         $ipAddress  = $this->getRequestIp();
 
+        $antreanLoketId = (! empty($payload['antrean_loket_id']) && (int) $payload['antrean_loket_id'] > 0)
+            ? (int) $payload['antrean_loket_id']
+            : null;
+
         $bookingInput = [
             'pasien_id'        => (int) ($payload['pasien_id'] ?? 0),
             'jadwal_dokter_id' => (int) ($payload['jadwal_dokter_id'] ?? 0),
-            'penjamin_id'      => (int) ($payload['penjamin_id'] ?? 0),
+            'penjamin_id'      => $penjaminId,
             'tgl_periksa'      => (string) ($payload['tgl_periksa'] ?? ''),
             'kanal_daftar'     => (string) ($payload['kanal_daftar'] ?? $payload['kanal'] ?? 'LOKET'),
             'jenis_kunjungan'  => (int) ($payload['jenis_kunjungan'] ?? 1),
-            'antrean_loket_id' => isset($payload['antrean_loket_id']) ? (int) $payload['antrean_loket_id'] : null,
+            'antrean_loket_id' => $antreanLoketId,
         ];
 
         $res = $service->createBooking($bookingInput, $actorUser, $ipAddress);
@@ -99,14 +127,13 @@ class CoreBridgeClient
             ];
         }
 
-        $data        = $res['data'] ?? [];
-        $kodeBooking = (string) ($data['kode_booking'] ?? '');
-        $db          = Database::connect();
-        $penjamin    = $db->table('penjamin')->where('id', $bookingInput['penjamin_id'])->get()->getRowArray();
-        $wajibVclaim = $this->toPgBool($penjamin['wajib_bridging_vclaim'] ?? false);
-        $tz          = new DateTimeZone('Asia/Jakarta');
-        $today       = (new DateTimeImmutable('now', $tz))->format('Y-m-d');
-        $isHariH     = ($bookingInput['tgl_periksa'] === $today);
+        $data         = $res['data'] ?? [];
+        $registrasiId = (int) ($data['id'] ?? 0);
+        $kodeBooking  = (string) ($data['kode_booking'] ?? '');
+        $wajibVclaim  = $this->toPgBool($penjamin['wajib_bridging_vclaim'] ?? false);
+        $tz           = new DateTimeZone('Asia/Jakarta');
+        $today        = (new DateTimeImmutable('now', $tz))->format('Y-m-d');
+        $isHariH      = ($bookingInput['tgl_periksa'] === $today);
 
         $sepData    = null;
         $httpStatus = (int) ($res['http_status'] ?? 201);
@@ -116,7 +143,7 @@ class CoreBridgeClient
             $noRujukan = trim((string) ($payload['no_rujukan'] ?? ''));
             if ($noRujukan === '') {
                 $lastRuj   = $db->table('rujukan_bpjs')->where('pasien_id', $bookingInput['pasien_id'])->orderBy('id', 'DESC')->get()->getRowArray();
-                $noRujukan = (string) ($lastRuj['no_rujukan'] ?? '01230001' . date('my') . 'L' . str_pad((string) ($data['id'] ?? 0), 6, '0', STR_PAD_LEFT));
+                $noRujukan = (string) ($lastRuj['no_rujukan'] ?? '01230001' . date('my') . 'L' . str_pad((string) $registrasiId, 6, '0', STR_PAD_LEFT));
             }
             $rawBio = strtoupper(trim((string) ($payload['status_biometrik'] ?? 'VALID')));
             $bio    = in_array($rawBio, ['VALID', 'DIKECUALIKAN', 'PENDING'], true) ? $rawBio : 'DIKECUALIKAN';
@@ -146,30 +173,33 @@ class CoreBridgeClient
             $ciRes = $service->checkIn($kodeBooking, $actorUser, $ipAddress, false);
             if ($ciRes['success'] ?? false) {
                 $data['status_antrean'] = $ciRes['data']['status_antrean'] ?? 'CHECKED_IN';
-                $message                = 'Pendaftaran loket & check-in pasien Umum berhasil (CHECKED_IN).';
+                $message                = 'Pendaftaran loket & check-in ' . $penjamin['nama_penjamin'] . ' berhasil (CHECKED_IN).';
             }
         }
 
         // Kirim Task ID 1 -> 2 -> 3 secara berurutan jika antrean_loket tertaut & kunjungan sudah CHECKED_IN
         $antrolTasks = [];
-        if (! empty($bookingInput['antrean_loket_id']) && ($data['status_antrean'] ?? '') === 'CHECKED_IN') {
+        $nowMs       = (int) round(microtime(true) * 1000);
+        if (! empty($bookingInput['antrean_loket_id']) && in_array($data['status_antrean'] ?? '', ['CHECKED_IN', 'PENDING_BRIDGING'], true)) {
             $tiket = $db->table('antrean_loket')->where('id', $bookingInput['antrean_loket_id'])->get()->getRowArray();
-            $nowMs = (int) round(microtime(true) * 1000);
-            $t1Ms  = ($tiket && ! empty($tiket['waktu_ambil']))
-                ? (new DateTimeImmutable((string) $tiket['waktu_ambil'], $tz))->getTimestamp() * 1000
-                : ($nowMs - 120000);
-            $rawPanggil = ($tiket && ! empty($tiket['waktu_panggil']))
-                ? (new DateTimeImmutable((string) $tiket['waktu_panggil'], $tz))->getTimestamp() * 1000
-                : ($nowMs - 60000);
-            $t2Ms = max($rawPanggil, $t1Ms + 1000);
-            $t3Ms = max($nowMs, $t2Ms + 1000);
 
-            $antrol = new AntrolTaskService();
-            foreach ([1 => $t1Ms, 2 => $t2Ms, 3 => $t3Ms] as $taskId => $ms) {
-                $tr = $antrol->pushTask($kodeBooking, $taskId, $ms, false);
-                $antrolTasks['task_' . $taskId] = $tr['data']['status_kirim'] ?? (($tr['success'] ?? false) ? 'SUCCESS' : 'FAILED');
+            if (($data['status_antrean'] ?? '') === 'CHECKED_IN') {
+                $t1Ms = ($tiket && ! empty($tiket['waktu_ambil']))
+                    ? (new DateTimeImmutable((string) $tiket['waktu_ambil'], $tz))->getTimestamp() * 1000
+                    : ($nowMs - 120000);
+                $rawPanggil = ($tiket && ! empty($tiket['waktu_panggil']))
+                    ? (new DateTimeImmutable((string) $tiket['waktu_panggil'], $tz))->getTimestamp() * 1000
+                    : ($nowMs - 60000);
+                $t2Ms = max($rawPanggil, $t1Ms + 1000);
+                $t3Ms = max($nowMs, $t2Ms + 1000);
+
+                $antrol = new AntrolTaskService();
+                foreach ([1 => $t1Ms, 2 => $t2Ms, 3 => $t3Ms] as $taskId => $ms) {
+                    $tr = $antrol->pushTask($kodeBooking, $taskId, $ms, false);
+                    $antrolTasks['task_' . $taskId] = $tr['data']['status_kirim'] ?? (($tr['success'] ?? false) ? 'SUCCESS' : 'FAILED');
+                }
+                $data['antrol_tasks'] = $antrolTasks;
             }
-            $data['antrol_tasks'] = $antrolTasks;
 
             // Tandai tiket loket SELESAI
             $db->query(
@@ -180,7 +210,37 @@ class CoreBridgeClient
                  WHERE id = ?",
                 [(new DateTimeImmutable('now', $tz))->format('Y-m-d H:i:s'), (int) $actorUser['id'], (int) $bookingInput['antrean_loket_id']]
             );
+        } elseif (empty($bookingInput['antrean_loket_id']) && ($data['status_antrean'] ?? '') === 'CHECKED_IN') {
+            $antrol = new AntrolTaskService();
+            $tr     = $antrol->pushTask($kodeBooking, 3, $nowMs, false);
+            $antrolTasks['task_3'] = $tr['data']['status_kirim'] ?? (($tr['success'] ?? false) ? 'SUCCESS' : 'FAILED');
+            $data['antrol_tasks']  = $antrolTasks;
         }
+
+        // Rekam detail indikator penjamin (General Consent / GL / No. LP / Surat Dinsos / COB) ke audit_logs JSONB
+        if (! empty($metaValidation['clean_meta'])) {
+            try {
+                (new AuditTrailService())->record(
+                    (int) ($actorUser['id'] ?? 1),
+                    'REGISTRASI_LOKET_' . $kodePenjamin,
+                    'registrasi_antrean',
+                    $registrasiId,
+                    null,
+                    [
+                        'kode_booking'  => $kodeBooking,
+                        'kode_penjamin' => $kodePenjamin,
+                        'penjamin_meta' => $metaValidation['clean_meta'],
+                    ],
+                    $ipAddress
+                );
+            } catch (\Throwable) {
+                // Audit non-blocking agar tidak membatalkan transaksi yang sudah commit
+            }
+        }
+
+        $data['kode_penjamin'] = $kodePenjamin;
+        $data['nama_penjamin'] = $penjamin['nama_penjamin'];
+        $data['penjamin_meta'] = $metaValidation['clean_meta'];
 
         return [
             'ok'          => true,

@@ -207,6 +207,28 @@ class LoketQueueService
      */
     public function eskalasiRegistrasiHariH(array $payload, array $actorUser, string $ipAddress): array
     {
+        // 0. Validasi indikator spesifik berdasarkan kategori penjamin (7 cara bayar SIMRS)
+        $penjaminId  = (int) ($payload['penjamin_id'] ?? 0);
+        $penjaminRow = $this->db->table('penjamin')->where('id', $penjaminId)->get()->getRowArray();
+        if (! $penjaminRow) {
+            return [
+                'success'     => false,
+                'http_status' => 422,
+                'message'     => 'Kategori penjamin tidak ditemukan.',
+            ];
+        }
+
+        $kodePenjamin   = strtoupper((string) ($penjaminRow['kode_penjamin'] ?? 'UMUM'));
+        $payerMeta      = is_array($payload['penjamin_meta'] ?? null) ? $payload['penjamin_meta'] : [];
+        $metaValidation = self::validatePayerIndicators($kodePenjamin, $payerMeta, $payload);
+        if (! $metaValidation['valid']) {
+            return [
+                'success'     => false,
+                'http_status' => 422,
+                'message'     => $metaValidation['message'],
+            ];
+        }
+
         $noRujukan       = trim((string) ($payload['no_rujukan'] ?? ''));
         $statusBiometrik = strtoupper(trim((string) ($payload['status_biometrik'] ?? 'VALID')));
         $simulateTimeout = filter_var($payload['simulate_timeout'] ?? false, FILTER_VALIDATE_BOOLEAN);
@@ -326,6 +348,30 @@ class LoketQueueService
             }
         }
 
+        // Rekam detail indikator penjamin (General Consent / GL / No. LP / Surat Dinsos / COB) ke audit_logs JSONB
+        if (! empty($metaValidation['clean_meta'])) {
+            try {
+                (new AuditTrailService())->record(
+                    (int) ($actorUser['id'] ?? 1),
+                    'REGISTRASI_LOKET_' . $kodePenjamin,
+                    'registrasi_antrean',
+                    $registrasiId,
+                    null,
+                    [
+                        'kode_booking'  => $kodeBooking,
+                        'kode_penjamin' => $kodePenjamin,
+                        'penjamin_meta' => $metaValidation['clean_meta'],
+                    ],
+                    $ipAddress
+                );
+            } catch (Throwable) {
+                // Audit non-blocking agar tidak membatalkan transaksi yang sudah commit
+            }
+        }
+
+        $bookingData['kode_penjamin']  = $kodePenjamin;
+        $bookingData['nama_penjamin']  = $penjaminRow['nama_penjamin'];
+        $bookingData['penjamin_meta']  = $metaValidation['clean_meta'];
         $bookingData['status_antrean'] = $finalStatus;
         $bookingData['no_sep']         = $sepData['no_sep'] ?? null;
         $bookingData['sep']            = $sepData;
@@ -338,5 +384,138 @@ class LoketQueueService
             'message'     => $statusMsg,
             'data'        => $bookingData,
         ];
+    }
+
+    /**
+     * Validasi indikator wajib per kategori penjamin standar SIMRS Indonesia
+     * tanpa mengubah struktur fisik 17 tabel SKPL.
+     *
+     * @param array<string, mixed> $meta
+     * @param array<string, mixed> $payload
+     *
+     * @return array{valid: bool, message?: string, clean_meta?: array<string, mixed>}
+     */
+    public static function validatePayerIndicators(string $kodePenjamin, array $meta, array $payload): array
+    {
+        $clean = static fn (string $key): string => trim((string) ($meta[$key] ?? ''));
+
+        switch (strtoupper($kodePenjamin)) {
+            case 'UMUM':
+                $consent = filter_var($meta['general_consent'] ?? true, FILTER_VALIDATE_BOOLEAN);
+                if (! $consent) {
+                    return ['valid' => false, 'message' => 'Pasien Umum wajib menyetujui General Consent tarif layanan mandiri.'];
+                }
+
+                return [
+                    'valid'      => true,
+                    'clean_meta' => [
+                        'general_consent' => true,
+                        'kelas_layanan'   => $clean('kelas_layanan') ?: 'REGULER',
+                        'catatan'         => trim((string) ($payload['catatan_eskalasi'] ?? '')),
+                    ],
+                ];
+
+            case 'ASURANSI':
+            case 'KORPORAT':
+                $namaEntitas = $clean('nama_entitas');
+                $noPolis     = $clean('no_polis');
+                $noGl        = $clean('no_gl');
+
+                if ($namaEntitas === '' || $noPolis === '') {
+                    return [
+                        'valid'   => false,
+                        'message' => strtoupper($kodePenjamin) === 'KORPORAT'
+                            ? 'Nama Perusahaan dan NIP / Nomor Kartu Karyawan wajib diisi.'
+                            : 'Nama Asuransi/TPA dan Nomor Polis / Kartu Peserta wajib diisi.',
+                    ];
+                }
+
+                return [
+                    'valid'      => true,
+                    'clean_meta' => [
+                        'nama_entitas' => $namaEntitas,
+                        'no_polis'     => $noPolis,
+                        'no_gl'        => $noGl ?: '-',
+                        'hak_kelas'    => $clean('hak_kelas') ?: 'RAWAT_JALAN',
+                        'plafon'       => $clean('plafon') ?: '-',
+                        'catatan'      => trim((string) ($payload['catatan_eskalasi'] ?? '')),
+                    ],
+                ];
+
+            case 'KECELAKAAN':
+                $jenisKasus = $clean('jenis_kasus') ?: 'LAKA_LANTAS';
+                $noLp       = $clean('no_lp');
+                $tkp        = $clean('lokasi_tkp');
+
+                if ($noLp === '' || $tkp === '') {
+                    return [
+                        'valid'   => false,
+                        'message' => 'Pasien Jasa Raharja / BPJS TK wajib mengisi Nomor Laporan Polisi (LP) / Surat Keterangan dan Lokasi Kejadian (TKP).',
+                    ];
+                }
+
+                return [
+                    'valid'      => true,
+                    'clean_meta' => [
+                        'jenis_kasus'  => $jenisKasus,
+                        'no_lp'        => $noLp,
+                        'tgl_kejadian' => $clean('tgl_kejadian') ?: date('Y-m-d'),
+                        'lokasi_tkp'   => $tkp,
+                        'catatan'      => trim((string) ($payload['catatan_eskalasi'] ?? '')),
+                    ],
+                ];
+
+            case 'SOSIAL':
+                $sumber  = $clean('sumber_sosial') ?: 'DINAS_SOSIAL';
+                $noSurat = $clean('no_surat_sosial');
+
+                if ($noSurat === '') {
+                    return [
+                        'valid'   => false,
+                        'message' => 'Jaminan Sosial/Jamkesda/Mr. X wajib mengisi Nomor Surat Pengantar Dinsos / SKTM / Berita Acara.',
+                    ];
+                }
+
+                return [
+                    'valid'      => true,
+                    'clean_meta' => [
+                        'sumber_sosial'   => $sumber,
+                        'no_surat_sosial' => $noSurat,
+                        'catatan'         => trim((string) ($payload['catatan_eskalasi'] ?? '')),
+                    ],
+                ];
+
+            case 'COB':
+                $asuransiSekunder = $clean('cob_asuransi');
+                $polisSekunder    = $clean('cob_no_polis');
+
+                if ($asuransiSekunder === '' || $polisSekunder === '') {
+                    return [
+                        'valid'   => false,
+                        'message' => 'Penjamin COB wajib mengisi Nama Asuransi Sekunder dan Nomor Polis COB selain data BPJS.',
+                    ];
+                }
+
+                return [
+                    'valid'      => true,
+                    'clean_meta' => [
+                        'diagnosa_icd10' => $clean('diagnosa_icd10') ?: '-',
+                        'cob_asuransi'   => $asuransiSekunder,
+                        'cob_no_polis'   => $polisSekunder,
+                        'catatan'        => trim((string) ($payload['catatan_eskalasi'] ?? '')),
+                    ],
+                ];
+
+            case 'BPJS':
+            default:
+                return [
+                    'valid'      => true,
+                    'clean_meta' => [
+                        'diagnosa_icd10'   => $clean('diagnosa_icd10') ?: '-',
+                        'status_biometrik' => strtoupper(trim((string) ($payload['status_biometrik'] ?? 'VALID'))),
+                        'catatan'          => trim((string) ($payload['catatan_eskalasi'] ?? '')),
+                    ],
+                ];
+        }
     }
 }

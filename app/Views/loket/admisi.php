@@ -41,72 +41,229 @@
         </div>
     </div>
 
-    <!-- Panel Kanan: Form Loket Eskalasi BPJS / Registrasi Loket -->
+    <!-- Panel Kanan: Form Registrasi Loket & Eskalasi Multi-Penjamin -->
     <div class="card">
-        <h3 style="margin-top:0;margin-bottom:4px;">Form Loket Eskalasi BPJS &amp; Registrasi Loket</h3>
+        <h3 style="margin-top:0;margin-bottom:4px;">Form Registrasi Loket &amp; Eskalasi Multi-Penjamin</h3>
         <p style="margin-top:0;color:#475569;font-size:12px;">
-            Menautkan <code>antrean_loket_id</code> aktif dan meneruskan registrasi/SEP manual ke API Subsistem A (Dev 1) sesuai aturan <em>Single Write Authority</em>.
+            Melayani pendaftaran langsung pasien Umum, BPJS Kesehatan, Asuransi/TPA, Perusahaan, Kecelakaan, Sosial, dan COB dalam 1 langkah terintegrasi.
         </p>
 
-        <form id="eskalasiForm">
+        <!-- Banner Hasil Registrasi (Otomatis muncul setelah submit berhasil/gagal) -->
+        <div id="admisiResultBanner" style="display:none;margin:10px 0 12px;padding:12px 14px;border-radius:10px;border:1px solid #bbf7d0;background:#f0fdf4;color:#166534;font-size:13px;line-height:1.5;"></div>
+
+        <form id="eskalasiForm" autocomplete="off">
             <div class="form-grid">
                 <div class="form-field">
-                    <label for="eskAntreanDisplay">ID Tiket Loket Tertaut *</label>
-                    <input type="text" id="eskAntreanDisplay" class="input" readonly placeholder="Panggil tiket dahulu">
-                    <input type="hidden" id="eskAntreanId">
+                    <label for="eskAntreanDisplay">ID Tiket Loket Tertaut <span style="font-weight:400;color:#64748b;">(Opsional / Otomatis)</span></label>
+                    <input type="text" id="eskAntreanDisplay" class="input" readonly placeholder="Otomatis terisi saat panggil tiket">
+                    <input type="hidden" id="eskAntreanId" name="antrean_loket_id">
                 </div>
                 <div class="form-field">
                     <label for="eskTglPeriksa">Tanggal Periksa *</label>
-                    <input type="date" id="eskTglPeriksa" class="input" value="<?= esc($today) ?>" min="<?= esc($today) ?>" required>
+                    <input type="date" id="eskTglPeriksa" name="tgl_periksa" class="input" value="<?= esc($today) ?>" min="<?= esc($today) ?>" required>
                 </div>
+
                 <div class="form-field full">
-                    <label for="eskPasienSearch">Cari Pasien (No. RM / NIK / BPJS / Nama) *</label>
-                    <input type="text" id="eskPasienSearch" class="input" placeholder="Ketik minimal 2 karakter...">
-                    <select id="eskPasienId" class="select" required style="margin-top:6px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                        <label for="eskPasienSearch" style="margin:0;">Cari Pasien (No. RM / NIK / BPJS / Nama) *</label>
+                        <a href="<?= base_url('pasien') ?>" style="font-size:12px;font-weight:600;color:var(--primary,#1e88e5);">+ Pasien Baru / Mr. X &rarr;</a>
+                    </div>
+                    <input type="text" id="eskPasienSearch" class="input" placeholder="Ketik minimal 2 karakter (No. RM, NIK 16 digit, No. BPJS, atau Nama)...">
+                    <select id="eskPasienId" name="pasien_id" class="select" required style="margin-top:6px;">
                         <option value="">-- Pilih Hasil Pencarian Pasien --</option>
                     </select>
                 </div>
+
                 <div class="form-field full">
                     <label for="eskJadwalId">Jadwal Dokter &amp; Poliklinik *</label>
-                    <select id="eskJadwalId" class="select" required>
+                    <select id="eskJadwalId" name="jadwal_dokter_id" class="select" required>
                         <option value="">-- Pilih Jadwal Praktik --</option>
                         <?php
                         $hariMap = [1 => 'Senin', 2 => 'Selasa', 3 => 'Rabu', 4 => 'Kamis', 5 => 'Jumat', 6 => 'Sabtu', 7 => 'Minggu'];
                         foreach ($jadwals as $j):
                         ?>
                             <option value="<?= esc((string) $j['id']) ?>">
-                                [Zona <?= esc((string) $j['zona_layanan']) ?>] <?= esc($j['nama_poli']) ?> — <?= esc($j['nama_dokter']) ?> (<?= esc($hariMap[(int) $j['hari_minggu']] ?? '') ?> <?= esc($j['sesi']) ?> <?= esc(substr((string) $j['jam_mulai'], 0, 5)) ?>)
+                                [Zona <?= esc((string) $j['zona_layanan']) ?>] <?= esc($j['nama_poli']) ?> — <?= esc($j['nama_dokter']) ?> (<?= esc($hariMap[(int) $j['hari_minggu']] ?? '') ?> <?= esc($j['sesi']) ?> <?= esc(substr((string) $j['jam_mulai'], 0, 5)) ?>–<?= esc(substr((string) $j['jam_selesai'], 0, 5)) ?>)
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label for="eskPenjaminId">Penjamin (Cara Bayar) *</label>
+                    <select id="eskPenjaminId" name="penjamin_id" class="select" required>
+                        <?php foreach ($penjamins as $pen): ?>
+                            <option value="<?= esc((string) $pen['id']) ?>"
+                                    data-kode="<?= esc(strtoupper((string) ($pen['kode_penjamin'] ?? 'UMUM')), 'attr') ?>"
+                                    data-vclaim="<?= filter_var($pen['wajib_bridging_vclaim'] ?? false, FILTER_VALIDATE_BOOLEAN) ? '1' : '0' ?>">
+                                <?= esc($pen['nama_penjamin']) ?> (<?= esc($pen['kode_penjamin']) ?>)
                             </option>
                         <?php endforeach; ?>
                     </select>
                 </div>
                 <div class="form-field">
-                    <label for="eskPenjaminId">Penjamin *</label>
-                    <select id="eskPenjaminId" class="select" required>
-                        <?php foreach ($penjamins as $pen): ?>
-                            <option value="<?= esc((string) $pen['id']) ?>"><?= esc($pen['nama_penjamin']) ?> (<?= esc($pen['kode_penjamin']) ?>)</option>
-                        <?php endforeach; ?>
+                    <label for="eskJenisKunjungan">Jenis Kunjungan *</label>
+                    <select id="eskJenisKunjungan" name="jenis_kunjungan" class="select" required>
+                        <option value="1">1 — Rujukan FKTP / Kunjungan Baru</option>
+                        <option value="2">2 — Rujukan Internal Poli</option>
+                        <option value="3">3 — Kontrol Rutin / Pasca Ranap</option>
+                        <option value="4">4 — Rujukan Antar RS</option>
                     </select>
-                </div>
-                <div class="form-field">
-                    <label for="eskBiometrik">Validasi Biometrik / Eskalasi</label>
-                    <select id="eskBiometrik" class="select">
-                        <option value="MANUAL_LOKET">Verifikasi KTP Manual Loket</option>
-                        <option value="BYPASS_FRISTA">Eskalasi Gagal FRISTA / Fingerprint</option>
-                        <option value="RUJUKAN_MANUAL">Eskalasi Koreksi Rujukan VClaim</option>
-                    </select>
-                </div>
-                <div class="form-field">
-                    <label for="eskNoRujukan">No. Rujukan / Kontrol BPJS</label>
-                    <input type="text" id="eskNoRujukan" class="input" maxlength="40" placeholder="Opsional untuk Umum">
-                </div>
-                <div class="form-field">
-                    <label for="eskCatatan">Catatan Eskalasi</label>
-                    <input type="text" id="eskCatatan" class="input" maxlength="255" placeholder="Misal: gagal scan APM">
                 </div>
             </div>
-            <button type="submit" class="btn btn-primary" style="width:100%;margin-top:6px;">
-                Teruskan Registrasi Loket &amp; Terbit SEP Manual (Dev 1)
+
+            <!-- Panel Indikator Dinamis sesuai Penjamin (identik kartu lembut kiri) -->
+            <div id="payerDynamicBox" style="margin:6px 0 12px;padding:12px 14px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;">
+
+                <!-- A. PANEL BPJS KESEHATAN & COB -->
+                <div class="payer-section" data-payers="BPJS,COB">
+                    <div style="font-size:12px;font-weight:700;color:#1e293b;margin-bottom:8px;">
+                        Indikator Bridging BPJS Kesehatan (VClaim V2)
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label for="eskBiometrik">Validasi Biometrik / Eskalasi *</label>
+                            <select id="eskBiometrik" name="status_biometrik" class="select">
+                                <option value="VALID">Verifikasi KTP Manual Loket / Valid</option>
+                                <option value="DIKECUALIKAN">Dikecualikan / Eskalasi Gagal FRISTA</option>
+                                <option value="PENDING">Biometrik Gagal / Pending FRISTA</option>
+                            </select>
+                        </div>
+                        <div class="form-field">
+                            <label for="eskNoRujukan">No. Rujukan FKTP / Surat Kontrol</label>
+                            <input type="text" id="eskNoRujukan" name="no_rujukan" class="input" maxlength="40" placeholder="Kosongkan untuk rujukan aktif otomatis">
+                        </div>
+                        <div class="form-field full" style="margin-bottom:0;">
+                            <label for="eskIcd10">Diagnosa Awal (Kode ICD-10 Rujukan)</label>
+                            <input type="text" id="eskIcd10" name="penjamin_meta[diagnosa_icd10]" class="input" maxlength="80" placeholder="Misal: I10 - Hipertensi / H25.9 - Katarak">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- A2. TAMBAHAN KHUSUS COB (BPJS + ASURANSI SWASTA) -->
+                <div class="payer-section" data-payers="COB" style="display:none;margin-top:10px;padding-top:10px;border-top:1px dashed #cbd5e1;">
+                    <div style="font-size:12px;font-weight:700;color:#1e293b;margin-bottom:8px;">
+                        Penjamin Sekunder (Coordination of Benefit / COB)
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-field" style="margin-bottom:0;">
+                            <label for="eskCobAsuransi">Nama Asuransi Sekunder *</label>
+                            <input type="text" id="eskCobAsuransi" name="penjamin_meta[cob_asuransi]" class="input" maxlength="100" placeholder="Misal: Prudential / Allianz / AdMedika" required>
+                        </div>
+                        <div class="form-field" style="margin-bottom:0;">
+                            <label for="eskCobPolis">No. Polis / Kartu COB *</label>
+                            <input type="text" id="eskCobPolis" name="penjamin_meta[cob_no_polis]" class="input" maxlength="60" placeholder="Nomor kartu asuransi sekunder" required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- B. PANEL UMUM / MANDIRI -->
+                <div class="payer-section" data-payers="UMUM" style="display:none;">
+                    <div style="font-size:12px;font-weight:700;color:#1e293b;margin-bottom:8px;">
+                        Indikator Pasien Umum / Mandiri
+                    </div>
+                    <div class="form-grid" style="align-items:center;">
+                        <div class="form-field" style="margin-bottom:0;">
+                            <label for="eskKelasUmum">Kategori Layanan</label>
+                            <select id="eskKelasUmum" name="penjamin_meta[kelas_layanan]" class="select">
+                                <option value="REGULER">Poliklinik Reguler</option>
+                                <option value="EKSEKUTIF">Poliklinik Eksekutif / Non-Fornas</option>
+                            </select>
+                        </div>
+                        <div class="form-field" style="margin-bottom:0;padding-top:16px;">
+                            <label class="checkbox-row" style="cursor:pointer;font-size:12.5px;font-weight:500;color:#1e293b;padding-top:0;">
+                                <input type="checkbox" id="eskGeneralConsent" name="penjamin_meta[general_consent]" value="1" checked>
+                                <span>Pasien menyetujui General Consent &amp; Tarif Mandiri *</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- C. PANEL ASURANSI SWASTA / TPA & CORPORATE -->
+                <div class="payer-section" data-payers="ASURANSI,KORPORAT" style="display:none;">
+                    <div id="asuransiSectionTitle" style="font-size:12px;font-weight:700;color:#1e293b;margin-bottom:8px;">
+                        Indikator Asuransi Swasta / TPA
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label id="lblNamaEntitas" for="eskNamaEntitas">Nama Asuransi / TPA *</label>
+                            <input type="text" id="eskNamaEntitas" name="penjamin_meta[nama_entitas]" class="input" maxlength="100" placeholder="Misal: AdMedika / Prudential / PT Mitra" required>
+                        </div>
+                        <div class="form-field">
+                            <label id="lblNoPolis" for="eskNoPolis">No. Polis / Kartu Peserta *</label>
+                            <input type="text" id="eskNoPolis" name="penjamin_meta[no_polis]" class="input" maxlength="60" placeholder="Nomor kartu peserta / NIP" required>
+                        </div>
+                        <div class="form-field" style="margin-bottom:0;">
+                            <label for="eskNoGl">No. Guarantee Letter (GL) / Approval TPA</label>
+                            <input type="text" id="eskNoGl" name="penjamin_meta[no_gl]" class="input" maxlength="60" placeholder="Opsional saat daftar, wajib sebelum kasir">
+                        </div>
+                        <div class="form-field" style="margin-bottom:0;">
+                            <label for="eskPlafon">Hak Kelas &amp; Plafon</label>
+                            <input type="text" id="eskPlafon" name="penjamin_meta[plafon]" class="input" maxlength="60" placeholder="Misal: Kelas 1 / Plafon Rp 2.000.000">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- D. PANEL KECELAKAAN & KERJA (JASA RAHARJA / BPJS TK) -->
+                <div class="payer-section" data-payers="KECELAKAAN" style="display:none;">
+                    <div style="font-size:12px;font-weight:700;color:#1e293b;margin-bottom:8px;">
+                        Indikator Penjaminan Kecelakaan (Jasa Raharja / BPJS Ketenagakerjaan)
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label for="eskJenisKasus">Jenis Kasus *</label>
+                            <select id="eskJenisKasus" name="penjamin_meta[jenis_kasus]" class="select">
+                                <option value="LAKA_LANTAS">Kecelakaan Lalu Lintas (Jasa Raharja)</option>
+                                <option value="KECELAKAAN_KERJA">Kecelakaan Kerja (BPJS TK / JKK)</option>
+                                <option value="ASABRI_TASPEN">ASABRI / Taspen</option>
+                            </select>
+                        </div>
+                        <div class="form-field">
+                            <label for="eskNoLp">No. Laporan Polisi (LP) / Surat JKK *</label>
+                            <input type="text" id="eskNoLp" name="penjamin_meta[no_lp]" class="input" maxlength="60" placeholder="Misal: LP/B/124/XII/2026/Lantas" required>
+                        </div>
+                        <div class="form-field" style="margin-bottom:0;">
+                            <label for="eskTglKejadian">Tanggal Kejadian *</label>
+                            <input type="date" id="eskTglKejadian" name="penjamin_meta[tgl_kejadian]" class="input" value="<?= esc($today) ?>" required>
+                        </div>
+                        <div class="form-field" style="margin-bottom:0;">
+                            <label for="eskLokasiTkp">Lokasi Kejadian (TKP) *</label>
+                            <input type="text" id="eskLokasiTkp" name="penjamin_meta[lokasi_tkp]" class="input" maxlength="120" placeholder="Misal: Jl. Parangtritis Km 7, Bantul" required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- E. PANEL JAMINAN PEMERINTAH / SOSIAL (JAMKESDA / DINSOS MR. X) -->
+                <div class="payer-section" data-payers="SOSIAL" style="display:none;">
+                    <div style="font-size:12px;font-weight:700;color:#1e293b;margin-bottom:8px;">
+                        Indikator Jaminan Pemerintah / Sosial (Jamkesda / Dinsos Mr. X)
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-field" style="margin-bottom:0;">
+                            <label for="eskSumberSosial">Lembaga Penjamin *</label>
+                            <select id="eskSumberSosial" name="penjamin_meta[sumber_sosial]" class="select">
+                                <option value="JAMKESDA">Jamkesda / APBD</option>
+                                <option value="DINAS_SOSIAL">Dinas Sosial (Pasien Mr. X / Terlantar)</option>
+                                <option value="JAMPERSAL">Jampersal</option>
+                                <option value="BAZNAS">Baznas / Lembaga Sosial</option>
+                            </select>
+                        </div>
+                        <div class="form-field" style="margin-bottom:0;">
+                            <label for="eskNoSuratSosial">No. Surat Pengantar / SKTM / Berita Acara *</label>
+                            <input type="text" id="eskNoSuratSosial" name="penjamin_meta[no_surat_sosial]" class="input" maxlength="80" placeholder="Nomor surat resmi Dinsos / Pemda" required>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="form-field">
+                <label for="eskCatatan">Catatan Petugas Loket</label>
+                <input type="text" id="eskCatatan" name="catatan_eskalasi" class="input" maxlength="255" placeholder="Misal: Gagal scan APM / Pasien prioritas lansia / Bawa pengantar perusahaan">
+            </div>
+
+            <button type="submit" id="btnSubmitAdmisi" class="btn btn-primary" style="width:100%;margin-top:6px;">
+                Daftarkan Pasien &amp; Terbitkan SEP BPJS
             </button>
         </form>
     </div>
@@ -350,7 +507,55 @@ document.getElementById('btnFinish').addEventListener('click', async () => {
     }
 });
 
-// Pencarian pasien cepat untuk form eskalasi (debounce + cancelKey)
+// Panel dinamis multi-penjamin (7 cara bayar SIMRS)
+const CTA_LABELS = {
+    BPJS:       'Daftarkan Pasien & Terbitkan SEP BPJS',
+    COB:        'Daftarkan Pasien COB & Terbitkan SEP BPJS',
+    UMUM:       'Daftarkan Pasien Umum (Langsung Check-In)',
+    ASURANSI:   'Daftarkan Pasien Asuransi / TPA (Check-In)',
+    KORPORAT:   'Daftarkan Pasien Jaminan Perusahaan (Check-In)',
+    KECELAKAAN: 'Daftarkan Pasien Kecelakaan / Jasa Raharja',
+    SOSIAL:     'Daftarkan Pasien Jaminan Sosial / Dinsos',
+};
+
+const penjaminSelectEl = document.getElementById('eskPenjaminId');
+const submitAdmisiBtn  = document.getElementById('btnSubmitAdmisi');
+const bannerAdmisiEl   = document.getElementById('admisiResultBanner');
+
+function getSelectedPayerCode() {
+    const opt = penjaminSelectEl.options[penjaminSelectEl.selectedIndex];
+    return (opt?.getAttribute('data-kode') || 'UMUM').toUpperCase();
+}
+
+function syncPayerUI() {
+    const kode = getSelectedPayerCode();
+
+    document.querySelectorAll('#payerDynamicBox .payer-section').forEach((sec) => {
+        const list   = (sec.getAttribute('data-payers') || '').split(',');
+        const active = list.includes(kode);
+        sec.style.display = active ? 'block' : 'none';
+        sec.querySelectorAll('input, select, textarea').forEach((inp) => {
+            inp.disabled = !active;
+        });
+    });
+
+    if (kode === 'KORPORAT') {
+        document.getElementById('asuransiSectionTitle').textContent = 'Indikator Jaminan Perusahaan (Corporate B2B)';
+        document.getElementById('lblNamaEntitas').textContent       = 'Nama Perusahaan / Instansi *';
+        document.getElementById('lblNoPolis').textContent           = 'NIP / Nomor Kartu Karyawan *';
+    } else if (kode === 'ASURANSI') {
+        document.getElementById('asuransiSectionTitle').textContent = 'Indikator Asuransi Swasta / TPA';
+        document.getElementById('lblNamaEntitas').textContent       = 'Nama Asuransi / TPA *';
+        document.getElementById('lblNoPolis').textContent           = 'No. Polis / Kartu Peserta *';
+    }
+
+    submitAdmisiBtn.textContent = CTA_LABELS[kode] || 'Simpan Registrasi Loket (Check-In)';
+}
+
+penjaminSelectEl.addEventListener('change', syncPayerUI);
+syncPayerUI();
+
+// Pencarian pasien cepat untuk form registrasi multi-penjamin (debounce + cancelKey)
 document.getElementById('eskPasienSearch').addEventListener('input', SimrsAjax.debounce(async (e) => {
     const q = e.target.value.trim();
     if (q.length < 2) return;
@@ -361,52 +566,74 @@ document.getElementById('eskPasienSearch').addEventListener('input', SimrsAjax.d
     if (res.aborted || !res.ok) return;
     const rows = res.json?.data || [];
     const sel = document.getElementById('eskPasienId');
-    sel.innerHTML = '<option value="">-- Pilih Pasien --</option>' + rows.map((p) =>
-        `<option value="${Number(p.id)}">${SimrsAjax.esc(p.no_rm)} — ${SimrsAjax.esc(p.nama_lengkap)} (BPJS: ${SimrsAjax.esc(p.no_bpjs || '-')})</option>`
-    ).join('');
+    if (!rows.length) {
+        sel.innerHTML = '<option value="">-- Pasien tidak ditemukan (klik + Pasien Baru di atas) --</option>';
+        return;
+    }
+    sel.innerHTML = rows.map((p) => {
+        const identitas = p.nik ? `NIK: ${SimrsAjax.esc(p.nik)}` : 'Darurat/Tanpa NIK';
+        const bpjsInfo  = p.no_bpjs ? ` | BPJS: ${SimrsAjax.esc(p.no_bpjs)}` : '';
+        return `<option value="${Number(p.id)}">${SimrsAjax.esc(p.no_rm)} — ${SimrsAjax.esc(p.nama_lengkap)} (${identitas}${bpjsInfo})</option>`;
+    }).join('');
 }, 250));
 
 document.getElementById('eskalasiForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const formEl = e.currentTarget;
-    const submitBtn = formEl.querySelector('button[type="submit"]');
-    if (submitBtn) submitBtn.disabled = true;
+    const formEl   = e.currentTarget;
+    const origText = submitAdmisiBtn.textContent;
+    const kode     = getSelectedPayerCode();
+
+    submitAdmisiBtn.disabled    = true;
+    submitAdmisiBtn.textContent = 'Memproses registrasi...';
+
+    const raw  = new FormData(formEl);
+    const body = { penjamin_meta: {} };
+    for (const [k, v] of raw.entries()) {
+        const m = k.match(/^penjamin_meta\[(.+)\]$/);
+        if (m) {
+            body.penjamin_meta[m[1]] = v;
+        } else if (v !== '') {
+            body[k] = v;
+        }
+    }
+
+    if (kode === 'UMUM') {
+        body.penjamin_meta.general_consent = Boolean(document.getElementById('eskGeneralConsent')?.checked);
+    }
+
     try {
         const res = await SimrsAdmin.apiRequest(admisiCfg.eskalasiUrl, {
             method: 'POST',
-            body: {
-                antrean_loket_id: document.getElementById('eskAntreanId').value,
-                pasien_id: document.getElementById('eskPasienId').value,
-                jadwal_dokter_id: document.getElementById('eskJadwalId').value,
-                penjamin_id: document.getElementById('eskPenjaminId').value,
-                tgl_periksa: document.getElementById('eskTglPeriksa').value,
-                status_biometrik: document.getElementById('eskBiometrik').value,
-                no_rujukan: document.getElementById('eskNoRujukan').value,
-                catatan_eskalasi: document.getElementById('eskCatatan').value,
-            }
+            body,
         });
-        const d = res.data || {};
-        const sepInfo = d.no_sep ? ` | SEP: <strong>${esc(d.no_sep)}</strong>` : '';
-        let banner = document.getElementById('admisiResultBanner');
-        if (!banner) {
-            banner = document.createElement('div');
-            banner.id = 'admisiResultBanner';
-            banner.className = 'card';
-            banner.style.cssText = 'margin:12px 0;padding:12px 16px;border-left:4px solid #16a34a;';
-            formEl.insertAdjacentElement('beforebegin', banner);
-        }
-        banner.innerHTML =
+        const d       = res.data || {};
+        const sepInfo = d.no_sep ? ` | <strong>No. SEP:</strong> ${esc(d.no_sep)}` : '';
+        bannerAdmisiEl.style.display     = 'block';
+        bannerAdmisiEl.style.background  = '#f0fdf4';
+        bannerAdmisiEl.style.borderColor = '#bbf7d0';
+        bannerAdmisiEl.style.color       = '#166534';
+        bannerAdmisiEl.innerHTML         =
             `<strong style="display:inline-flex;align-items:center;gap:5px;"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> ${esc(res.message)}</strong><br>` +
-            `Kode Booking: <strong>${esc(d.kode_booking || '-')}</strong> | No. Rawat: <strong>${esc(d.no_rawat || '-')}</strong> | No. Antrean: <strong>${esc(d.nomor_antrean_poli || '-')}</strong> | Status: <strong>${esc(d.status_antrean || '-')}</strong>${sepInfo}`;
+            `<strong>Penjamin:</strong> ${esc(d.nama_penjamin || kode)} | ` +
+            `<strong>Kode Booking:</strong> ${esc(d.kode_booking || '-')} | ` +
+            `<strong>No. Rawat:</strong> ${esc(d.no_rawat || '-')} | ` +
+            `<strong>No. Antrean:</strong> ${esc(d.nomor_antrean_poli || '-')} | ` +
+            `<strong>Status:</strong> ${esc(d.status_antrean || '-')}${sepInfo}`;
         SimrsAdmin.toast(res.message);
-        if (d.status_antrean === 'CHECKED_IN') {
+        if (d.status_antrean === 'CHECKED_IN' || d.status_antrean === 'PENDING_BRIDGING') {
             setActiveTicket(null);
         }
         admisiPoller.refreshNow();
     } catch (err) {
+        bannerAdmisiEl.style.display     = 'block';
+        bannerAdmisiEl.style.background  = '#fef2f2';
+        bannerAdmisiEl.style.borderColor = '#fecaca';
+        bannerAdmisiEl.style.color       = '#991b1b';
+        bannerAdmisiEl.innerHTML         = `<strong>Gagal:</strong> ${esc(err.message || 'Periksa kembali data input penjamin.')}`;
         SimrsAdmin.toast(err.message, 'error');
     } finally {
-        if (submitBtn) submitBtn.disabled = false;
+        submitAdmisiBtn.disabled    = false;
+        submitAdmisiBtn.textContent = origText;
     }
 });
 </script>
