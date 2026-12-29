@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SIMRS PATIENT RESPONSIVE LAYOUT (TARGET DOM ASLI — TANPA UBAH WARNA/TEMA)
+   SIMRS PATIENT RESPONSIVE LAYOUT (TARGET DOM ASLI - TANPA UBAH WARNA/TEMA)
    Aktif khusus pada halaman pasien (body.role-pasien)
    ========================================================================== */
 
@@ -239,7 +239,7 @@ body.role-pasien .content > * {
 }
 
 /* ==========================================================================
-   BREAKPOINT HP (<= 640px) — HIERARKI VISUAL 1 KOLOM & NYAMAN DISENTUH
+   BREAKPOINT HP (<= 640px) - HIERARKI VISUAL 1 KOLOM & NYAMAN DISENTUH
    ========================================================================== */
 @media (max-width: 640px) {
   body.role-pasien .app-shell > .main-area > main.content {

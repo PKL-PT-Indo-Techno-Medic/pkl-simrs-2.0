@@ -217,7 +217,7 @@ const bridgeTable = SimrsAdmin.createServerTable({
 window.showDiff = (id) => {
     const r = auditStore.get(id);
     if (!r) return;
-    document.getElementById('diffTitle').textContent = `Diff Audit #${id} (${r.aksi} · ${r.nama_tabel})`;
+    document.getElementById('diffTitle').textContent = `Diff Audit #${id} (${r.aksi} | ${r.nama_tabel})`;
     const items = r.diff_items || [];
     document.getElementById('diffTableBody').innerHTML = items.length === 0
         ? '<tr><td colspan="3" style="text-align:center;color:#64748b;">Tidak ada payload JSONB.</td></tr>'

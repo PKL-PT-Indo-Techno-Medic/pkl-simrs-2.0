@@ -205,11 +205,11 @@ const table = SimrsAdmin.createServerTable({
             <td>${esc(row.tgl_periksa)}</td>
             <td>
                 <strong>${esc(row.kode_booking)}</strong>
-                <div style="font-size:12px;color:#64748b;">${esc(row.no_rawat)} · No. ${esc(row.nomor_antrean)}</div>
+                <div style="font-size:12px;color:#64748b;">${esc(row.no_rawat)} | No. ${esc(row.nomor_antrean)}</div>
             </td>
             <td>
                 <div><strong>${esc(row.nama_lengkap)}</strong> (${esc(row.no_rm)})</div>
-                <div style="font-size:12px;color:#64748b;">NIK: ${esc(row.nik_masked)} · BPJS: ${esc(row.no_bpjs_masked)}</div>
+                <div style="font-size:12px;color:#64748b;">NIK: ${esc(row.nik_masked)} | BPJS: ${esc(row.no_bpjs_masked)}</div>
             </td>
             <td>
                 <div>${esc(row.nama_poli)} <span class="badge badge-info">Z${esc(String(row.zona_layanan || '').replace(/^ZONA_/i, ''))}</span></div>

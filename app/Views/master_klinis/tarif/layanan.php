@@ -111,7 +111,7 @@ const table = SimrsAdmin.createServerTable({
                 <td><strong><code>${esc(row.kode_layanan)}</code></strong></td>
                 <td>${esc(row.nama_layanan)}</td>
                 <td><span class="badge badge-info">${esc(row.kategori)}</span> <div style="font-size:12px;color:#64748b;">ICD-9: ${esc(row.kode_icd9_ref || '-')}</div></td>
-                <td>${esc(row.jenis_penjamin)} · ${esc(row.kelas_rawat)}</td>
+                <td>${esc(row.jenis_penjamin)} | ${esc(row.kelas_rawat)}</td>
                 <td><strong>Rp ${Number(row.tarif_total || 0).toLocaleString('id-ID')}</strong><div style="font-size:12px;color:#64748b;">RS ${Number(row.tarif_jasa_rs).toLocaleString('id-ID')} + Medis ${Number(row.tarif_jasa_medis).toLocaleString('id-ID')}</div></td>
                 <td><span class="badge ${row.is_active ? 'badge-success' : 'badge-danger'}">${row.is_active ? 'Aktif' : 'Nonaktif'}</span></td>
                 <td>

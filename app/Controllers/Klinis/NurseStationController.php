@@ -25,7 +25,7 @@ class NurseStationController extends BaseController
         }
 
         return view('klinis/perawat/index', [
-            'title'       => "Nurse Station — {$namaPoli}",
+            'title'       => "Nurse Station - {$namaPoli}",
             'currentUser' => $user,
             'activeMenu'  => 'nurse_station',
         ]);

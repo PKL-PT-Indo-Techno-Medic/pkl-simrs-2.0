@@ -277,8 +277,8 @@ if (instantSearchBox && instantSearchResults && searchLatencyBadge) {
         instantSearchResults.innerHTML = rows.map((p) => `
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 12px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:6px;background:#f8fafc;">
                 <div>
-                    <strong>${SimrsAjax.esc(p.no_rm)}</strong> — ${SimrsAjax.esc(p.nama_lengkap)}
-                    <span style="font-size:12px;color:#475569;margin-left:8px;">NIK: ${SimrsAjax.esc(p.nik || 'Darurat/Kosong')} · BPJS: ${SimrsAjax.esc(p.no_bpjs || '-')}</span>
+                    <strong>${SimrsAjax.esc(p.no_rm)}</strong> - ${SimrsAjax.esc(p.nama_lengkap)}
+                    <span style="font-size:12px;color:#475569;margin-left:8px;">NIK: ${SimrsAjax.esc(p.nik || 'Darurat/Kosong')} | BPJS: ${SimrsAjax.esc(p.no_bpjs || '-')}</span>
                 </div>
                 <span class="badge badge-info">${SimrsAjax.esc(p.status_pasien)}</span>
             </div>
@@ -389,7 +389,7 @@ async function populateMergeSelect(queryInputId, selectId, cancelKey) {
     const rows = res.json?.data || [];
     const sel = document.getElementById(selectId);
     sel.innerHTML = '<option value="">-- Pilih Pasien --</option>' + rows.map((p) =>
-        `<option value="${Number(p.id)}">${SimrsAjax.esc(p.no_rm)} — ${SimrsAjax.esc(p.nama_lengkap)} (NIK: ${SimrsAjax.esc(p.nik || 'Darurat/Kosong')})</option>`
+        `<option value="${Number(p.id)}">${SimrsAjax.esc(p.no_rm)} - ${SimrsAjax.esc(p.nama_lengkap)} (NIK: ${SimrsAjax.esc(p.nik || 'Darurat/Kosong')})</option>`
     ).join('');
 }
 

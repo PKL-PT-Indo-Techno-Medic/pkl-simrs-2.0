@@ -68,18 +68,18 @@ async function loadSla() {
     };
     document.getElementById('slaCards').innerHTML = Object.entries(segs).map(([k, v]) => {
         const cls = v.avg_mnt > v.target_mnt ? 'kpi-indigo' : (v.avg_mnt > v.target_mnt * 0.8 ? 'kpi-cyan' : 'kpi-green');
-        return `<div class="kpi-card ${cls}"><div class="kpi-top"><span>${esc(labels[k] || k)}</span></div><div class="kpi-number-row"><span class="kpi-number">${esc(v.avg_mnt)}</span><span class="kpi-unit">mnt (target ≤ ${esc(v.target_mnt)} mnt · n=${esc(v.count)})</span></div></div>`;
+        return `<div class="kpi-card ${cls}"><div class="kpi-top"><span>${esc(labels[k] || k)}</span></div><div class="kpi-number-row"><span class="kpi-number">${esc(v.avg_mnt)}</span><span class="kpi-unit">mnt (target ≤ ${esc(v.target_mnt)} mnt | n=${esc(v.count)})</span></div></div>`;
     }).join('');
 
     const klar = d.klarifikasi_tertunda || [];
     document.getElementById('klarBody').innerHTML = klar.length === 0
         ? '<tr><td colspan="3" style="text-align:center;color:#64748b;">Tidak ada klarifikasi tertunda.</td></tr>'
-        : klar.map(r => `<tr><td><strong>${esc(r.no_resep)}</strong> (v${esc(r.versi_ke)})</td><td>${esc(r.nama_poli)} · ${esc(r.nama_dokter)}</td><td><span class="badge badge-danger">${esc(r.kategori)}</span> ${esc(r.pesan)}</td></tr>`).join('');
+        : klar.map(r => `<tr><td><strong>${esc(r.no_resep)}</strong> (v${esc(r.versi_ke)})</td><td>${esc(r.nama_poli)} | ${esc(r.nama_dokter)}</td><td><span class="badge badge-danger">${esc(r.kategori)}</span> ${esc(r.pesan)}</td></tr>`).join('');
 
     const sign = d.pending_sign_rme || [];
     document.getElementById('signBody').innerHTML = sign.length === 0
         ? '<tr><td colspan="3" style="text-align:center;color:#64748b;">Semua RME telah di-Sign.</td></tr>'
-        : sign.map(r => `<tr><td><strong>${esc(r.kode_booking)}</strong></td><td>${esc(r.nama_lengkap)} · ${esc(r.nama_dokter)}</td><td><span class="badge ${r.mendekati_24j ? 'badge-danger' : 'badge-warning'}">${esc(r.jam_berlalu)} jam</span></td></tr>`).join('');
+        : sign.map(r => `<tr><td><strong>${esc(r.kode_booking)}</strong></td><td>${esc(r.nama_lengkap)} | ${esc(r.nama_dokter)}</td><td><span class="badge ${r.mendekati_24j ? 'badge-danger' : 'badge-warning'}">${esc(r.jam_berlalu)} jam</span></td></tr>`).join('');
 
     const igd = d.eskalasi_igd || [];
     const igdBadge = document.getElementById('igdCountBadge');

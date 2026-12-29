@@ -80,7 +80,7 @@ class AntreanLoketController extends BaseAdminApiController
             $res = (new AntreanLoketService())->panggilTiket($loketAdmisiId, $petugasId, $specificTicketId, $hanyaPrioritas);
 
             return $this->jsonSuccess([
-                'message'   => 'Memanggil nomor antrean ' . $res['ticket']['kode_tiket'] . ' (' . $res['ticket']['jenis_antrean'] . ' · Task ID 2 tercatat).',
+                'message'   => 'Memanggil nomor antrean ' . $res['ticket']['kode_tiket'] . ' (' . $res['ticket']['jenis_antrean'] . ' | Task ID 2 tercatat).',
                 'data'      => $res['ticket'],
                 'task_hook' => $res['task_hook'],
             ]);

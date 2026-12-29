@@ -18,7 +18,7 @@
     <?php foreach ($items as $it): ?>
         <?php $batch = null; foreach ($details as $d) { if ((int) $d['resep_item_id'] === (int) $it['item_id'] && ! empty($d['no_batch'])) { $batch = $d; break; } } ?>
         <div class="box">
-            <strong><?= esc($rsNama) ?> — INSTALASI FARMASI</strong><br>
+            <strong><?= esc($rsNama) ?> - INSTALASI FARMASI</strong><br>
             No: <?= esc($dispensing['no_resep']) ?> | <?= esc($dispensing['tgl_lahir'] ?? '') ?><br>
             Pasien: <strong><?= esc($dispensing['nama_lengkap']) ?></strong> (<?= esc($dispensing['no_rm']) ?>)<br>
             Obat: <strong><?= esc($it['nama_dagang']) ?></strong> (<?= esc($it['qty_diminta']) ?> <?= esc($it['satuan']) ?>)<br>

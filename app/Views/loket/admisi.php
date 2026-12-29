@@ -20,7 +20,7 @@
             <select id="activeLoketId" class="select">
                 <?php foreach ($lokets as $l): ?>
                     <option value="<?= esc((string) $l['id']) ?>">
-                        <?= esc($l['kode_loket']) ?> — <?= esc($l['nama_loket']) ?> (Zona <?= esc((string) $l['zona_layanan']) ?> · <?= esc($l['tipe_loket']) ?>)
+                        <?= esc($l['kode_loket']) ?> - <?= esc($l['nama_loket']) ?> (Zona <?= esc((string) $l['zona_layanan']) ?> | <?= esc($l['tipe_loket']) ?>)
                     </option>
                 <?php endforeach; ?>
             </select>
@@ -83,7 +83,7 @@
                         foreach ($jadwals as $j):
                         ?>
                             <option value="<?= esc((string) $j['id']) ?>">
-                                [Zona <?= esc((string) $j['zona_layanan']) ?>] <?= esc($j['nama_poli']) ?> — <?= esc($j['nama_dokter']) ?> (<?= esc($hariMap[(int) $j['hari_minggu']] ?? '') ?> <?= esc($j['sesi']) ?> <?= esc(substr((string) $j['jam_mulai'], 0, 5)) ?>–<?= esc(substr((string) $j['jam_selesai'], 0, 5)) ?>)
+                                [Zona <?= esc((string) $j['zona_layanan']) ?>] <?= esc($j['nama_poli']) ?> - <?= esc($j['nama_dokter']) ?> (<?= esc($hariMap[(int) $j['hari_minggu']] ?? '') ?> <?= esc($j['sesi']) ?> <?= esc(substr((string) $j['jam_mulai'], 0, 5)) ?>–<?= esc(substr((string) $j['jam_selesai'], 0, 5)) ?>)
                             </option>
                         <?php endforeach; ?>
                     </select>
@@ -104,10 +104,10 @@
                 <div class="form-field">
                     <label for="eskJenisKunjungan">Jenis Kunjungan *</label>
                     <select id="eskJenisKunjungan" name="jenis_kunjungan" class="select" required>
-                        <option value="1">1 — Rujukan FKTP / Kunjungan Baru</option>
-                        <option value="2">2 — Rujukan Internal Poli</option>
-                        <option value="3">3 — Kontrol Rutin / Pasca Ranap</option>
-                        <option value="4">4 — Rujukan Antar RS</option>
+                        <option value="1">1 - Rujukan FKTP / Kunjungan Baru</option>
+                        <option value="2">2 - Rujukan Internal Poli</option>
+                        <option value="3">3 - Kontrol Rutin / Pasca Ranap</option>
+                        <option value="4">4 - Rujukan Antar RS</option>
                     </select>
                 </div>
             </div>
@@ -356,7 +356,7 @@ function setActiveTicket(t) {
     document.getElementById('currentTicketCode').textContent = activeTicket.kode_tiket;
     const t2Display = activeTicket.t2_jam || (activeTicket.waktu_panggil ? String(activeTicket.waktu_panggil).slice(11, 19) : '-');
     document.getElementById('currentTicketMeta').textContent =
-        `Zona ${activeTicket.zona_layanan} · ${activeTicket.jenis_antrean} · Panggil ke-${activeTicket.jumlah_panggil} · Task 2: ${t2Display}`;
+        `Zona ${activeTicket.zona_layanan} | ${activeTicket.jenis_antrean} | Panggil ke-${activeTicket.jumlah_panggil} | Task 2: ${t2Display}`;
     document.getElementById('eskAntreanId').value = activeTicket.id;
     document.getElementById('eskAntreanDisplay').value = `#${activeTicket.id} (${activeTicket.kode_tiket})`;
     btnRecall.disabled = false;
@@ -573,7 +573,7 @@ document.getElementById('eskPasienSearch').addEventListener('input', SimrsAjax.d
     sel.innerHTML = rows.map((p) => {
         const identitas = p.nik ? `NIK: ${SimrsAjax.esc(p.nik)}` : 'Darurat/Tanpa NIK';
         const bpjsInfo  = p.no_bpjs ? ` | BPJS: ${SimrsAjax.esc(p.no_bpjs)}` : '';
-        return `<option value="${Number(p.id)}">${SimrsAjax.esc(p.no_rm)} — ${SimrsAjax.esc(p.nama_lengkap)} (${identitas}${bpjsInfo})</option>`;
+        return `<option value="${Number(p.id)}">${SimrsAjax.esc(p.no_rm)} - ${SimrsAjax.esc(p.nama_lengkap)} (${identitas}${bpjsInfo})</option>`;
     }).join('');
 }, 250));
 

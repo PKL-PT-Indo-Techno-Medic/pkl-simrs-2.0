@@ -70,7 +70,7 @@
                         <select id="user_id" class="select" required>
                             <option value="">-- Pilih Akun --</option>
                             <?php foreach ($nakesOptions as $u): ?>
-                                <option value="<?= esc((string) $u['id']) ?>"><?= esc($u['kode_role']) ?> — <?= esc($u['nama_lengkap']) ?> (<?= esc($u['username']) ?>)</option>
+                                <option value="<?= esc((string) $u['id']) ?>"><?= esc($u['kode_role']) ?> - <?= esc($u['nama_lengkap']) ?> (<?= esc($u['username']) ?>)</option>
                             <?php endforeach; ?>
                         </select>
                     </div>

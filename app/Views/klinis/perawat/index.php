@@ -275,8 +275,8 @@ async function loadQueue() {
     tbody.innerHTML = items.map((r) => `
         <tr>
             <td>
-                <strong>${esc(r.nomor_antrean_poli)}</strong> · ${esc(r.nama_lengkap)}
-                <div style="font-size:11.5px;color:#64748b;margin-top:2px;">${esc(r.no_rm)} · ${esc(r.usia_tahun)} th · ${esc(r.nama_poli)}</div>
+                <strong>${esc(r.nomor_antrean_poli)}</strong> | ${esc(r.nama_lengkap)}
+                <div style="font-size:11.5px;color:#64748b;margin-top:2px;">${esc(r.no_rm)} | ${esc(r.usia_tahun)} th | ${esc(r.nama_poli)}</div>
                 ${(r.is_lansia || r.is_hamil_prioritas || r.flag_koreksi_admisi) ? `<div class="nq-badges">
                     ${r.is_lansia ? '<span class="badge badge-warning">Lansia</span>' : ''}
                     ${r.is_hamil_prioritas ? '<span class="badge badge-danger">Hamil</span>' : ''}
@@ -336,9 +336,9 @@ window.openEpisode = async (id) => {
     document.getElementById('workspaceBody').style.display = 'block';
     document.getElementById('wsEpisodeBadge').textContent = ep.status_episode;
     document.getElementById('patientBanner').innerHTML = `
-        <strong>${esc(ep.nomor_antrean_poli)} — ${esc(ep.nama_lengkap)}</strong> (${esc(ep.no_rm)})
+        <strong>${esc(ep.nomor_antrean_poli)} - ${esc(ep.nama_lengkap)}</strong> (${esc(ep.no_rm)})
         <div style="font-size:12.5px;color:#475569;margin-top:4px;">
-            Usia: <strong>${esc(ep.usia_tahun)} th (${esc(ep.usia_hari)} hari)</strong> · Kelamin: <strong>${esc(ep.jenis_kelamin)}</strong> · Penjamin: ${esc(ep.nama_penjamin)}
+            Usia: <strong>${esc(ep.usia_tahun)} th (${esc(ep.usia_hari)} hari)</strong> | Kelamin: <strong>${esc(ep.jenis_kelamin)}</strong> | Penjamin: ${esc(ep.nama_penjamin)}
         </div>
     `;
 
@@ -376,7 +376,7 @@ window.openEpisode = async (id) => {
     ).join('') || '<span style="color:#64748b;">Belum ada addendum.</span>';
 
     document.getElementById('historyList').innerHTML = (d.history || []).map(h =>
-        `<div>• [${esc(h.created_at)}] ${esc(h.from_state || '-')} → <strong>${esc(h.to_state)}</strong> — ${esc(h.reason || '')}</div>`
+        `<div>• [${esc(h.created_at)}] ${esc(h.from_state || '-')} → <strong>${esc(h.to_state)}</strong> - ${esc(h.reason || '')}</div>`
     ).join('') || 'Belum ada riwayat transisi.';
 
     toggleAllergyBox();

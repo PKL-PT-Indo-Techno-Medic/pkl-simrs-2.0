@@ -62,10 +62,10 @@ SimrsAdmin.createServerTable({
     renderRow: (r) => `
         <tr>
             <td>${esc(r.created_at)}</td>
-            <td><strong>${esc(r.nama_dagang)}</strong><div style="font-size:12px;color:#64748b;">Batch ${esc(r.no_batch)} · ED ${esc(r.tgl_kadaluarsa)}</div></td>
+            <td><strong>${esc(r.nama_dagang)}</strong><div style="font-size:12px;color:#64748b;">Batch ${esc(r.no_batch)} | ED ${esc(r.tgl_kadaluarsa)}</div></td>
             <td><span class="badge badge-info">${esc(r.jenis_mutasi)}</span></td>
             <td><strong>${Number(r.qty_delta) > 0 ? '+' : ''}${esc(r.qty_delta)}</strong></td>
-            <td>Fisik: ${esc(r.stok_fisik_sesudah)} · Lock: ${esc(r.stok_terkunci_sesudah)}</td>
+            <td>Fisik: ${esc(r.stok_fisik_sesudah)} | Lock: ${esc(r.stok_terkunci_sesudah)}</td>
             <td>${esc(r.ref_type)}#${esc(r.ref_id)}<div style="font-size:12px;color:#64748b;">${esc(r.actor_nama || '-')}</div></td>
         </tr>
     `

@@ -61,7 +61,7 @@ const table = SimrsAdmin.createServerTable({
                 <td><strong>${esc(r.kodebooking)}</strong><div>Seq #${esc(r.sequence_no)}</div></td>
                 <td><span class="badge badge-info">${esc(r.target_sistem)}</span><div><code>${esc(r.endpoint_action)}</code></div></td>
                 <td><pre style="margin:0;font-size:11px;max-width:260px;overflow:auto;">${esc(r.payload_masked_preview || '-')}</pre></td>
-                <td><span class="badge ${cls}">${esc(r.status)}</span><div style="font-size:11.5px;">Retry: ${esc(r.retry_count)} · HTTP ${esc(r.last_http_code || '-')}</div></td>
+                <td><span class="badge ${cls}">${esc(r.status)}</span><div style="font-size:11.5px;">Retry: ${esc(r.retry_count)} | HTTP ${esc(r.last_http_code || '-')}</div></td>
                 <td style="font-size:12px;color:#b91c1c;">${esc(r.last_error_masked || '-')}</td>
                 <td>${r.status !== 'SENT' ? `<button class="btn btn-primary btn-sm" style="display:inline-flex;align-items:center;gap:5px;" onclick="retrigger(${Number(r.outbox_id)})"><svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg> Re-Trigger</button>` : '<span style="color:#059669;">Terkirim</span>'}</td>
             </tr>

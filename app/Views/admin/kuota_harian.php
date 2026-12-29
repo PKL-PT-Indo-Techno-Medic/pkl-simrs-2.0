@@ -194,7 +194,7 @@ window.openSlotModal = (id) => {
     const r = rowStore.get(id);
     if (!r) return;
     document.getElementById('slotId').value = r.id;
-    document.getElementById('slotInfoBanner').textContent = `${r.tgl_periksa} · ${r.nama_poli} · ${r.nama_dokter} (${r.sesi})`;
+    document.getElementById('slotInfoBanner').textContent = `${r.tgl_periksa} | ${r.nama_poli} | ${r.nama_dokter} (${r.sesi})`;
     document.getElementById('status_slot').value = r.status_slot;
     document.getElementById('kuota_jkn_maks').value = r.kuota_jkn_maks;
     document.getElementById('kuota_jkn_maks').min = r.kuota_jkn_terpakai;

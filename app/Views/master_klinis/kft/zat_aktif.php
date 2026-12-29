@@ -123,7 +123,7 @@ const table = SimrsAdmin.createServerTable({
                 <td><strong>${esc(row.nama_zat)}</strong></td>
                 <td><code>${esc(row.kode_atc || '-')}</code></td>
                 <td>${row.kelompok_alergi_silang ? `<span class="badge badge-warning">${esc(row.kelompok_alergi_silang)}</span>` : '-'}</td>
-                <td>Hamil: ${esc(row.kategori_hamil || '-')} · Menyusui: ${esc(row.kategori_menyusui || '-')}</td>
+                <td>Hamil: ${esc(row.kategori_hamil || '-')} | Menyusui: ${esc(row.kategori_menyusui || '-')}</td>
                 <td><span class="badge ${row.verified_by_kft ? 'badge-success' : 'badge-warning'}">${row.verified_by_kft ? 'Terverifikasi' : 'Belum'}</span></td>
                 <td>
                     <button class="btn btn-outline btn-sm" onclick="editRow(${Number(row.zat_aktif_id)})">Ubah</button>

@@ -42,7 +42,7 @@ class QaE2eVerifyCommand extends BaseCommand
         $restoreAfter  = CLI::getOption('restore') !== null;
 
         CLI::write('========================================================================', 'cyan');
-        CLI::write('  SIMRS TITIK 1 — AUTOMATED E2E FEATURE & BUSINESS FLOW VERIFIER', 'cyan');
+        CLI::write('  SIMRS TITIK 1 - AUTOMATED E2E FEATURE & BUSINESS FLOW VERIFIER', 'cyan');
         CLI::write("  Target: {$this->baseUrl} | PHP " . PHP_VERSION, 'cyan');
         CLI::write('========================================================================', 'cyan');
 

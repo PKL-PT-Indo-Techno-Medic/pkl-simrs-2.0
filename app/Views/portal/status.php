@@ -62,7 +62,7 @@ document.getElementById('cekStatusForm').addEventListener('submit', async (e) =>
         document.getElementById('stDetail').innerHTML = `
             <div><strong>No. Rawat:</strong> ${esc(d.no_rawat || '-')}</div>
             <div><strong>Tanggal Periksa:</strong> ${esc(d.tgl_periksa || '-')}</div>
-            <div><strong>Poli / Dokter:</strong> ${esc(d.nama_poli || '-')} — ${esc(d.nama_dokter || '-')}</div>
+            <div><strong>Poli / Dokter:</strong> ${esc(d.nama_poli || '-')} - ${esc(d.nama_dokter || '-')}</div>
             <div><strong>Nomor Antrean:</strong> ${esc(d.nomor_antrean || '-')}</div>
         `;
     } catch (err) {

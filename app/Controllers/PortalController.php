@@ -13,7 +13,7 @@ class PortalController extends BaseController
         $cfg = new SystemConfigModel();
 
         return view('portal/index', [
-            'title'       => 'Portal E-Pasien — Pendaftaran Daring',
+            'title'       => 'Portal E-Pasien - Pendaftaran Daring',
             'currentUser' => session()->get('user'),
             'activeMenu'  => 'portal',
             'rsNama'      => $cfg->getValue('rs_nama', 'RSUD Rujukan Daerah'),

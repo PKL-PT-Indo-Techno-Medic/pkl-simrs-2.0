@@ -10,7 +10,7 @@
 
     <div class="form-grid" style="margin-top:14px;">
         <div class="card" style="border:2px solid #0284c7;background:#f0f9ff;">
-            <h3 style="margin-top:0;color:#0369a1;">Zona 1 — Mata, THT, Saraf, Gigi, Obgyn, Onkologi</h3>
+            <h3 style="margin-top:0;color:#0369a1;">Zona 1 - Mata, THT, Saraf, Gigi, Obgyn, Onkologi</h3>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
                 <button type="button" class="btn btn-primary" style="min-height:60px;font-size:15px;" onclick="takeTicket(1, 'BARU')">
                     Pasien Baru (KTP)
@@ -28,7 +28,7 @@
         </div>
 
         <div class="card" style="border:2px solid #0f766e;background:#f0fdfa;">
-            <h3 style="margin-top:0;color:#0f766e;">Zona 2 — Penyakit Dalam, Paru, Jantung</h3>
+            <h3 style="margin-top:0;color:#0f766e;">Zona 2 - Penyakit Dalam, Paru, Jantung</h3>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
                 <button type="button" class="btn btn-primary" style="min-height:60px;font-size:15px;" onclick="takeTicket(2, 'BARU')">
                     Pasien Baru (KTP)
@@ -74,8 +74,8 @@ async function takeTicket(zona, jenis) {
         const taskMs = hook.waktu_ms ?? t.task_id_1_ms ?? '-';
         document.getElementById('ticketResultCard').style.display = 'block';
         document.getElementById('resKode').textContent = nomorTiket;
-        document.getElementById('resMeta').textContent = `Zona ${zonaText} · Kategori ${t.jenis_antrean} · ${t.waktu_ambil}`;
-        document.getElementById('resTask').textContent = `Task ID ${hook.task_id || 1} (${hook.status || 'QUEUED_FOR_CORE'}) · ${taskMs} ms`;
+        document.getElementById('resMeta').textContent = `Zona ${zonaText} | Kategori ${t.jenis_antrean} | ${t.waktu_ambil}`;
+        document.getElementById('resTask').textContent = `Task ID ${hook.task_id || 1} (${hook.status || 'QUEUED_FOR_CORE'}) | ${taskMs} ms`;
         SimrsAdmin.toast(res.message);
     } catch (err) {
         SimrsAdmin.toast(err.message, 'error');

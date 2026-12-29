@@ -9,7 +9,7 @@ use DateTimeZone;
 
 /**
  * Mesin CDSS Server-Side 5 Lapis (FR-RX-02) dengan Aturan Fail-Transparent Mutlak:
- * Bila data master KFT kosong/belum terverifikasi -> "TIDAK DIPERIKSA — Data Master KFT Belum Tersedia".
+ * Bila data master KFT kosong/belum terverifikasi -> "TIDAK DIPERIKSA - Data Master KFT Belum Tersedia".
  */
 class CdssEvaluationService
 {
@@ -100,7 +100,7 @@ class CdssEvaluationService
                     'obat_nama'  => $obatNama,
                     'jenis'      => 'KOMPOSISI_ZAT_AKTIF',
                     'status'     => 'UNCHECKED_NO_MASTER_DATA',
-                    'pesan'      => 'TIDAK DIPERIKSA — Data Master KFT Belum Tersedia (komposisi zat aktif kosong).',
+                    'pesan'      => 'TIDAK DIPERIKSA - Data Master KFT Belum Tersedia (komposisi zat aktif kosong).',
                 ];
                 continue;
             }
@@ -209,7 +209,7 @@ class CdssEvaluationService
                         'obat_nama'  => $obatNama,
                         'jenis'      => 'ATURAN_DOSIS',
                         'status'     => 'UNCHECKED_NO_MASTER_DATA',
-                        'pesan'      => "TIDAK DIPERIKSA — Data Master KFT Belum Tersedia (aturan dosis {$z['nama_zat']} untuk usia {$usiaHari} hari).",
+                        'pesan'      => "TIDAK DIPERIKSA - Data Master KFT Belum Tersedia (aturan dosis {$z['nama_zat']} untuk usia {$usiaHari} hari).",
                     ];
                 } else {
                     $kadarZatMg = $this->toMg((float) ($z['kadar_per_satuan'] ?? 0), (string) ($z['satuan_kadar'] ?? 'mg'));
@@ -259,7 +259,7 @@ class CdssEvaluationService
                             'obat_nama'  => $obatNama,
                             'jenis'      => 'HAMIL_MENYUSUI',
                             'status'     => 'UNCHECKED_NO_MASTER_DATA',
-                            'pesan'      => "TIDAK DIPERIKSA — Data Master KFT Belum Tersedia (kategori hamil/menyusui {$z['nama_zat']}).",
+                            'pesan'      => "TIDAK DIPERIKSA - Data Master KFT Belum Tersedia (kategori hamil/menyusui {$z['nama_zat']}).",
                         ];
                     } else {
                         if ($isHamil && ! in_array($katHamil, ['AMAN', 'AMAN_B', 'BOLEH'], true)) {

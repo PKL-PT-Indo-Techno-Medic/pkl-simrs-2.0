@@ -109,7 +109,7 @@
     } else if (status === 'PENDING_BRIDGING') {
       langkahBerikut = 'Pendaftaran lokal aman. Penerbitan SEP BPJS sedang diproses otomatis oleh sistem.';
     } else if (status === 'DIPANGGIL') {
-      infoGiliran    = 'Giliran Anda SEKARANG — silakan masuk ke ruang poli';
+      infoGiliran    = 'Giliran Anda SEKARANG - silakan masuk ke ruang poli';
       langkahBerikut = 'Harap segera menuju ruang pemeriksaan poliklinik.';
     } else if (status === 'SELESAI') {
       infoGiliran    = 'Pemeriksaan telah selesai';
@@ -124,7 +124,7 @@
            ${activeList.map(item => `
              <button type="button" class="ep-chip-btn ${item.kode_booking === ticket.kode_booking ? 'is-active' : ''}"
                data-switch-kode="${esc(item.kode_booking)}">
-               ${esc(item.nama_poli || item.kode_poli_rs || '')} (${esc(item.nomor_antrean_poli)}) · ${esc(item.tgl_periksa)} (${esc(item.status_antrean)})
+               ${esc(item.nama_poli || item.kode_poli_rs || '')} (${esc(item.nomor_antrean_poli)}) | ${esc(item.tgl_periksa)} (${esc(item.status_antrean)})
              </button>
            `).join('')}
          </div>`
@@ -143,7 +143,7 @@
           </div>
           <div class="ep-ticket-status-col">
             <span class="badge ep-status-pill">${esc(status)}</span>
-            <small class="ep-live-dot">Live · ${esc(updated)} WIB</small>
+            <small class="ep-live-dot">Live | ${esc(updated)} WIB</small>
           </div>
         </div>
 
@@ -175,7 +175,7 @@
           </div>
           <div class="ep-detail-item">
             <span>Dokter &amp; Sesi</span>
-            <strong>${esc(ticket.nama_dokter)} · Sesi ${esc(ticket.sesi)}</strong>
+            <strong>${esc(ticket.nama_dokter)} | Sesi ${esc(ticket.sesi)}</strong>
           </div>
           <div class="ep-detail-item">
             <span>Tanggal &amp; Jam Praktik</span>
@@ -187,7 +187,7 @@
           </div>
           <div class="ep-detail-item">
             <span>Penjamin &amp; Kanal</span>
-            <strong>${esc(ticket.nama_penjamin)} · ${esc(ticket.kanal_daftar)}</strong>
+            <strong>${esc(ticket.nama_penjamin)} | ${esc(ticket.kanal_daftar)}</strong>
           </div>
           <div class="ep-detail-item">
             <span>Waktu Pendaftaran</span>

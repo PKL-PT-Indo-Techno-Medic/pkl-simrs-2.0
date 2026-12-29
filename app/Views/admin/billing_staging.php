@@ -56,7 +56,7 @@ SimrsAdmin.createServerTable({
     colCount: 6,
     renderRow: (r) => `
         <tr>
-            <td><strong>${esc(r.kode_booking)}</strong><div style="font-size:12px;color:#64748b;">${esc(r.nama_lengkap)} (${esc(r.no_rm)}) · ${esc(r.jenis_penjamin)}</div></td>
+            <td><strong>${esc(r.kode_booking)}</strong><div style="font-size:12px;color:#64748b;">${esc(r.nama_lengkap)} (${esc(r.no_rm)}) | ${esc(r.jenis_penjamin)}</div></td>
             <td><span class="badge badge-info">${esc(r.sumber_modul)}</span></td>
             <td>${esc(r.deskripsi)}</td>
             <td>${esc(r.qty)} × Rp ${Number(r.harga_satuan).toLocaleString('id-ID')}</td>

@@ -15,7 +15,7 @@
             <select id="filterRole" class="select">
                 <option value="">Semua Role</option>
                 <?php foreach ($roleOptions as $role): ?>
-                    <option value="<?= esc((string) $role['id']) ?>"><?= esc($role['kode_role']) ?> — <?= esc($role['nama_role']) ?></option>
+                    <option value="<?= esc((string) $role['id']) ?>"><?= esc($role['kode_role']) ?> - <?= esc($role['nama_role']) ?></option>
                 <?php endforeach; ?>
             </select>
             <select id="filterStatus" class="select">
@@ -78,7 +78,7 @@
                         <label for="role_id">Role RBAC *</label>
                         <select id="role_id" class="select" required>
                             <?php foreach ($roleOptions as $role): ?>
-                                <option value="<?= esc((string) $role['id']) ?>"><?= esc($role['kode_role']) ?> — <?= esc($role['nama_role']) ?></option>
+                                <option value="<?= esc((string) $role['id']) ?>"><?= esc($role['kode_role']) ?> - <?= esc($role['nama_role']) ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>

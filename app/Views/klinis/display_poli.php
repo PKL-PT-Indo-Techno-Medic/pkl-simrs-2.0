@@ -44,7 +44,7 @@
 <header>
     <div>
         <h1>Display Informasi Antrean Poliklinik</h1>
-        <div class="sub"><?= esc($rsNama) ?> · Monitor Nurse Station &amp; Ruang Periksa Dokter</div>
+        <div class="sub"><?= esc($rsNama) ?> | Monitor Nurse Station &amp; Ruang Periksa Dokter</div>
     </div>
     <div style="display:flex;align-items:center;gap:12px;">
         <select id="poliFilter" data-compact="true" onchange="location.href='<?= base_url('display-poli') ?>' + (this.value ? '?poli_id=' + this.value : '')">
@@ -102,7 +102,7 @@ async function pollPoli() {
             const top = calls[0];
             document.getElementById('heroNum').textContent = top.nomor_antrean_poli;
             document.getElementById('heroPoli').textContent = top.nama_poli;
-            document.getElementById('heroMeta').textContent = `${top.nama_dokter} · ${top.status_episode} (Panggilan ke-${top.jumlah_panggil})`;
+            document.getElementById('heroMeta').textContent = `${top.nama_dokter} | ${top.status_episode} (Panggilan ke-${top.jumlah_panggil})`;
         } else {
             document.getElementById('heroNum').textContent = '---';
             document.getElementById('heroPoli').textContent = 'Belum ada panggilan poli aktif';
@@ -111,7 +111,7 @@ async function pollPoli() {
         document.getElementById('activeCalls').innerHTML = calls.length === 0 ? '<span style="color:#94a3b8;">Belum ada</span>' :
             calls.map(c => `<span class="pill">${esc(c.nomor_antrean_poli)} (${esc(c.status_episode)})</span>`).join('');
         document.getElementById('waitingList').innerHTML = waits.length === 0 ? '<span style="color:#94a3b8;">Tidak ada antrean menunggu</span>' :
-            waits.map(w => `<span class="pill" style="background:#1e293b;border:1px solid #334155;">${esc(w.nomor_antrean_poli)} · ${esc(w.nama_poli)}</span>`).join('');
+            waits.map(w => `<span class="pill" style="background:#1e293b;border:1px solid #334155;">${esc(w.nomor_antrean_poli)} | ${esc(w.nama_poli)}</span>`).join('');
     } catch {}
 }
 pollPoli();

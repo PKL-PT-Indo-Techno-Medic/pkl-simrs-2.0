@@ -19,7 +19,7 @@
     <h3 style="margin:0;"><?= esc($rsNama) ?></h3>
     <div>SALINAN RESEP (APOTEK / BELI LUAR)</div>
     <hr>
-    <div>No. Resep: <strong><?= esc($dispensing['no_resep']) ?></strong> (v<?= esc((string) $dispensing['versi_ke']) ?>) · Dokter: <?= esc($dispensing['nama_dokter']) ?></div>
+    <div>No. Resep: <strong><?= esc($dispensing['no_resep']) ?></strong> (v<?= esc((string) $dispensing['versi_ke']) ?>) | Dokter: <?= esc($dispensing['nama_dokter']) ?></div>
     <div>Pasien: <strong><?= esc($dispensing['nama_lengkap']) ?></strong> (No. RM: <?= esc($dispensing['no_rm']) ?>)</div>
     <table>
         <thead><tr><th>Nama Obat</th><th>Signa</th><th>Diminta</th><th>Diserahkan RS</th><th>Sisa (Beli Luar / det)</th></tr></thead>

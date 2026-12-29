@@ -456,7 +456,7 @@ class DoctorWorkspaceService
     }
 
     /**
-     * FR-DOC-03: Selesai Layanan Poli (Task 5) — TERPISAH dari Sign & Lock RME.
+     * FR-DOC-03: Selesai Layanan Poli (Task 5) - TERPISAH dari Sign & Lock RME.
      *
      * @return array<string, mixed>
      */

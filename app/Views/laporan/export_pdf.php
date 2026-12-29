@@ -26,11 +26,11 @@
     <div class="kop">
         <div>
             <h1><?= esc($rsNama) ?></h1>
-            <p><?= esc($rsAlamat) ?> · Telp: <?= esc($rsTelepon) ?></p>
+            <p><?= esc($rsAlamat) ?> | Telp: <?= esc($rsTelepon) ?></p>
         </div>
         <div style="text-align:right;">
             <strong><?= esc($title) ?></strong>
-            <p>Periode: <?= esc((string) ($filters['tgl_mulai'] ?? '-')) ?> s.d. <?= esc((string) ($filters['tgl_selesai'] ?? '-')) ?> · Dicetak: <?= esc($printedAt) ?></p>
+            <p>Periode: <?= esc((string) ($filters['tgl_mulai'] ?? '-')) ?> s.d. <?= esc((string) ($filters['tgl_selesai'] ?? '-')) ?> | Dicetak: <?= esc($printedAt) ?></p>
         </div>
     </div>
 

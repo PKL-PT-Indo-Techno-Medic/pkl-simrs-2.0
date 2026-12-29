@@ -50,7 +50,7 @@
                 </div>
                 <div class="kpi-number-row">
                     <span class="kpi-number"><?= esc((string) ($stats['poliklinik'] ?? 0)) ?></span>
-                    <span class="kpi-unit">Poli · <?= esc((string) ($stats['dokter'] ?? 0)) ?> Dokter</span>
+                    <span class="kpi-unit">Poli | <?= esc((string) ($stats['dokter'] ?? 0)) ?> Dokter</span>
                 </div>
                 <a href="<?= base_url('admin/jadwal-dokter') ?>" class="kpi-link">Jadwal &amp; Master →</a>
             </div>

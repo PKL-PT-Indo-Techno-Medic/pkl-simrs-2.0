@@ -102,7 +102,7 @@ const table = SimrsAdmin.createServerTable({
         rowStore.set(Number(row.batch_id), row);
         return `
             <tr>
-                <td><strong>${esc(row.nama_dagang)}</strong><div style="font-size:12px;color:#64748b;">${esc(row.kategori_item)} · ${esc(row.satuan)}</div></td>
+                <td><strong>${esc(row.nama_dagang)}</strong><div style="font-size:12px;color:#64748b;">${esc(row.kategori_item)} | ${esc(row.satuan)}</div></td>
                 <td><code>${esc(row.no_batch)}</code><div style="font-size:12px;color:#64748b;">Depo ${esc(row.depo_id)}</div></td>
                 <td>${esc(row.tgl_kadaluarsa)}</td>
                 <td>${esc(row.stok_fisik)}</td>

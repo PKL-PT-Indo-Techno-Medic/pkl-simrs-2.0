@@ -50,13 +50,13 @@
             <!-- TAB 1: SOAP & DIAGNOSA ICD-10 -->
             <div id="tab_soap" class="doc-tab">
                 <div class="form-grid">
-                    <div class="form-field full"><label for="soapS">S — Subjektif (Keluhan)</label><textarea id="soapS" class="input soap-watch" rows="2"></textarea></div>
-                    <div class="form-field full"><label for="soapO">O — Objektif (Pemeriksaan Fisik)</label><textarea id="soapO" class="input soap-watch" rows="2"></textarea></div>
-                    <div class="form-field full"><label for="soapA">A — Asesmen Klinis</label><textarea id="soapA" class="input soap-watch" rows="2"></textarea></div>
-                    <div class="form-field full"><label for="soapP">P — Plan / Rencana Terapi</label><textarea id="soapP" class="input soap-watch" rows="2"></textarea></div>
+                    <div class="form-field full"><label for="soapS">S - Subjektif (Keluhan)</label><textarea id="soapS" class="input soap-watch" rows="2"></textarea></div>
+                    <div class="form-field full"><label for="soapO">O - Objektif (Pemeriksaan Fisik)</label><textarea id="soapO" class="input soap-watch" rows="2"></textarea></div>
+                    <div class="form-field full"><label for="soapA">A - Asesmen Klinis</label><textarea id="soapA" class="input soap-watch" rows="2"></textarea></div>
+                    <div class="form-field full"><label for="soapP">P - Plan / Rencana Terapi</label><textarea id="soapP" class="input soap-watch" rows="2"></textarea></div>
                 </div>
                 <div style="margin-top:10px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;">
-                    <label>Autocomplete ICD-10 (INA-CBG &amp; iDRG IM) — 1 Primer Wajib + Sekunder</label>
+                    <label>Autocomplete ICD-10 (INA-CBG &amp; iDRG IM) - 1 Primer Wajib + Sekunder</label>
                     <div style="display:flex;gap:8px;margin:6px 0;">
                         <input type="text" id="icdSearchInput" class="input" placeholder="Ketik kode atau diagnosa (mis. I10, ISPA)..." oninput="debouncedSearchIcd()">
                         <select id="icdSelect" class="select"><option value="">-- Hasil ICD-10 --</option></select>
@@ -188,7 +188,7 @@ async function loadQueue() {
         ? '<tr><td colspan="3" style="text-align:center;color:#64748b;">Belum ada pasien SIAP_DOKTER hari ini.</td></tr>'
         : items.map(r => `
             <tr data-episode-id="${Number(r.episode_id)}">
-                <td><strong>${esc(r.nomor_antrean_poli)}</strong> · ${esc(r.nama_lengkap)}<div style="font-size:11.5px;color:#64748b;">${esc(r.no_rm)} · ${esc(r.nama_penjamin)}</div></td>
+                <td><strong>${esc(r.nomor_antrean_poli)}</strong> | ${esc(r.nama_lengkap)}<div style="font-size:11.5px;color:#64748b;">${esc(r.no_rm)} | ${esc(r.nama_penjamin)}</div></td>
                 <td>
                     <span class="badge badge-info js-ep-status">${esc(r.status_episode)}</span>
                     ${r.pending_sign ? '<div class="badge badge-warning" style="margin-top:2px;">Pending Sign</div>' : ''}
@@ -213,7 +213,7 @@ window.openEpisode = async (id) => {
     document.getElementById('stickyRiskBanner').style.display = risks.length ? 'block' : 'none';
     document.getElementById('stickyRiskText').textContent = risks.join(' | ');
 
-    document.getElementById('docPatientInfo').innerHTML = `<strong>${esc(ep.nomor_antrean_poli)} — ${esc(ep.nama_lengkap)}</strong> (${esc(ep.no_rm)}) · ${esc(ep.nama_poli)} · Status: <strong>${esc(ep.status_episode)}</strong>`;
+    document.getElementById('docPatientInfo').innerHTML = `<strong>${esc(ep.nomor_antrean_poli)} - ${esc(ep.nama_lengkap)}</strong> (${esc(ep.no_rm)}) | ${esc(ep.nama_poli)} | Status: <strong>${esc(ep.status_episode)}</strong>`;
     const qRowStatus = document.querySelector(`#docQueueBody tr[data-episode-id="${curEpId}"] .js-ep-status`);
     if (qRowStatus) qRowStatus.textContent = ep.status_episode;
 
@@ -242,16 +242,16 @@ window.openEpisode = async (id) => {
     const alergiList = d.alergi || [];
     document.getElementById('nurseTtvBox').innerHTML = as.asesmen_id
         ? `<div class="alert alert-success">
-            <div>TTV Perawat: TD ${esc(as.sistol)}/${esc(as.diastol)} · Nadi ${esc(as.nadi)} · Suhu ${esc(as.suhu)}°C · RR ${esc(as.rr)} · SpO2 ${esc(as.spo2)}% · IMT ${esc(as.imt || '-')} (${esc(as.status_ttv_keseluruhan)})</div>
-            <div style="margin-top:4px;font-size:12.5px;"><strong>Keluhan Utama:</strong> ${esc(as.keluhan_utama || '-')} · <strong>Konfirmasi Alergi:</strong> ${esc(as.status_konfirmasi_alergi || '-')} ${alergiList.length ? '(' + alergiList.map(a => esc(a.deskripsi_alergen)).join(', ') + ')' : ''}</div>
+            <div>TTV Perawat: TD ${esc(as.sistol)}/${esc(as.diastol)} | Nadi ${esc(as.nadi)} | Suhu ${esc(as.suhu)}°C | RR ${esc(as.rr)} | SpO2 ${esc(as.spo2)}% | IMT ${esc(as.imt || '-')} (${esc(as.status_ttv_keseluruhan)})</div>
+            <div style="margin-top:4px;font-size:12.5px;"><strong>Keluhan Utama:</strong> ${esc(as.keluhan_utama || '-')} | <strong>Konfirmasi Alergi:</strong> ${esc(as.status_konfirmasi_alergi || '-')} ${alergiList.length ? '(' + alergiList.map(a => esc(a.deskripsi_alergen)).join(', ') + ')' : ''}</div>
             ${nurseAdds.length ? `<div style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(21,128,61,.25);font-size:12px;"><strong>Addendum Perawat:</strong>${nurseAdds.map(na => `<div>• ${esc(na.alasan_perubahan)}: ${esc(na.isi_addendum)} <span style="color:#475569;">(${esc(na.created_at || '')})</span></div>`).join('')}</div>` : ''}
            </div>`
         : '<div class="alert alert-warning">Belum ada asesmen perawat.</div>';
-    document.getElementById('visitHistoryBox').innerHTML = (d.riwayat || []).map(rv => `<div style="padding:6px 0;border-bottom:1px solid #e2e8f0;"><strong>${esc(rv.created_at)}</strong> · ${esc(rv.nama_poli)} (${esc(rv.nama_dokter)})<div>A: ${esc(rv.asesmen || '-')}</div></div>`).join('') || 'Belum ada riwayat.';
+    document.getElementById('visitHistoryBox').innerHTML = (d.riwayat || []).map(rv => `<div style="padding:6px 0;border-bottom:1px solid #e2e8f0;"><strong>${esc(rv.created_at)}</strong> | ${esc(rv.nama_poli)} (${esc(rv.nama_dokter)})<div>A: ${esc(rv.asesmen || '-')}</div></div>`).join('') || 'Belum ada riwayat.';
 
     document.getElementById('klarifikasiContainer').innerHTML = (d.reseps || []).map(ro => `
         <div style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:8px;">
-            <div><strong>${esc(ro.no_resep)}</strong> (v${esc(ro.versi_ke)}) · <span class="badge badge-info">${esc(ro.status_order)}</span></div>
+            <div><strong>${esc(ro.no_resep)}</strong> (v${esc(ro.versi_ke)}) | <span class="badge badge-info">${esc(ro.status_order)}</span></div>
             ${(ro.klarifikasi || []).map(k => `<div style="margin-top:4px;color:#b91c1c;">[${esc(k.kategori)}] ${esc(k.pesan)} (${esc(k.status_tindak_lanjut)})</div>`).join('')}
             ${ro.status_order === 'KLARIFIKASI' ? `<div style="margin-top:8px;display:flex;gap:8px;"><button class="btn btn-primary btn-sm" onclick="startRevision(${Number(ro.resep_id)})">Buat Revisi v${Number(ro.versi_ke) + 1}</button><button class="btn btn-danger btn-sm" onclick="cancelResep(${Number(ro.resep_id)})">Batalkan Resep</button></div>` : ''}
         </div>
@@ -262,10 +262,10 @@ window.openEpisode = async (id) => {
 };
 
 function renderLists() {
-    document.getElementById('diagList').innerHTML = diagArr.map((d, i) => `<span class="badge ${d.jenis === 'PRIMER' ? 'badge-info' : 'badge-muted'}" style="margin:3px;">${esc(d.jenis)}: ${esc(d.kode_icd10)} ${d.is_im ? '[IM]' : ''} — ${esc(d.nama_id)} <a href="#" onclick="diagArr.splice(${i},1);renderLists();return false;">×</a></span>`).join('');
+    document.getElementById('diagList').innerHTML = diagArr.map((d, i) => `<span class="badge ${d.jenis === 'PRIMER' ? 'badge-info' : 'badge-muted'}" style="margin:3px;">${esc(d.jenis)}: ${esc(d.kode_icd10)} ${d.is_im ? '[IM]' : ''} - ${esc(d.nama_id)} <a href="#" onclick="diagArr.splice(${i},1);renderLists();return false;">×</a></span>`).join('');
     document.getElementById('tindakanList').innerHTML = tindArr.map((t, i) => `<div>• ${esc(t.nama_layanan)} x${t.qty} <a href="#" onclick="tindArr.splice(${i},1);renderLists();return false;">Hapus</a></div>`).join('');
     document.getElementById('bhpList').innerHTML = bhpArr.map((b, i) => `<div>• ${esc(b.nama_dagang)} x${b.qty} <a href="#" onclick="bhpArr.splice(${i},1);renderLists();return false;">Hapus</a></div>`).join('');
-    document.getElementById('rxItemsList').innerHTML = rxArr.map((x, i) => `<div>• <strong>${esc(x.nama_dagang)}</strong> — ${esc(x.signa_terstruktur)} (${x.durasi_hari} hr, Qty ${x.qty_diminta}) ${x.is_fornas ? '<span class="badge badge-success">Fornas</span>' : '<span class="badge badge-warning">Non-Fornas</span>'} <a href="#" onclick="rxArr.splice(${i},1);renderLists();return false;">Hapus</a></div>`).join('');
+    document.getElementById('rxItemsList').innerHTML = rxArr.map((x, i) => `<div>• <strong>${esc(x.nama_dagang)}</strong> - ${esc(x.signa_terstruktur)} (${x.durasi_hari} hr, Qty ${x.qty_diminta}) ${x.is_fornas ? '<span class="badge badge-success">Fornas</span>' : '<span class="badge badge-warning">Non-Fornas</span>'} <a href="#" onclick="rxArr.splice(${i},1);renderLists();return false;">Hapus</a></div>`).join('');
 }
 
 const debouncedSearchIcd = SimrsAjax.debounce(async () => {
@@ -274,7 +274,7 @@ const debouncedSearchIcd = SimrsAjax.debounce(async () => {
         const res = await SimrsAdmin.apiRequest(`${BASE_API}/icd10/search?q=${encodeURIComponent(q)}`, { cancelKey: 'icd10' });
         document.getElementById('icdSelect').innerHTML = (res.data || []).map(x => {
             const isIm = SimrsAjax.toBool(x.is_im);
-            return `<option value="${x.icd10_id}" data-kode="${esc(x.kode_icd10)}" data-nama="${esc(x.nama_id)}" data-im="${isIm ? 1 : 0}">${esc(x.kode_icd10)} ${isIm ? '[IM]' : ''} — ${esc(x.nama_id)}</option>`;
+            return `<option value="${x.icd10_id}" data-kode="${esc(x.kode_icd10)}" data-nama="${esc(x.nama_id)}" data-im="${isIm ? 1 : 0}">${esc(x.kode_icd10)} ${isIm ? '[IM]' : ''} - ${esc(x.nama_id)}</option>`;
         }).join('');
     } catch (e) { if (!SimrsAjax.isAbortError(e)) console.error(e); }
 }, 150);
@@ -398,8 +398,8 @@ function renderCdssModal(cdss) {
         html += `<div class="alert ${isHard ? 'alert-danger' : 'alert-warning'}" style="${style}"><strong>[${esc(a.tingkat)}] ${esc(a.jenis)}:</strong> ${esc(a.pesan)}</div>`;
     });
     (cdss.unchecked || []).forEach(u => {
-        const cleanMsg = String(u.pesan || '').replace(/^TIDAK DIPERIKSA\s*[—-]\s*Data Master KFT Belum Tersedia\s*:?\s*/i, '').trim();
-        html += `<div class="alert alert-warning" style="background:#fef08a;color:#854d0e;border:1px solid #eab308;margin-bottom:8px;display:flex;align-items:flex-start;gap:8px;"><svg class="ui-icon" style="margin-top:2px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span><strong>TIDAK DIPERIKSA — Data Master KFT Belum Tersedia:</strong> ${esc(cleanMsg || u.pesan)}</span></div>`;
+        const cleanMsg = String(u.pesan || '').replace(/^TIDAK DIPERIKSA\s*-\s*Data Master KFT Belum Tersedia\s*:?\s*/i, '').trim();
+        html += `<div class="alert alert-warning" style="background:#fef08a;color:#854d0e;border:1px solid #eab308;margin-bottom:8px;display:flex;align-items:flex-start;gap:8px;"><svg class="ui-icon" style="margin-top:2px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span><strong>TIDAK DIPERIKSA - Data Master KFT Belum Tersedia:</strong> ${esc(cleanMsg || u.pesan)}</span></div>`;
     });
     if (cdss.is_clean_safe) {
         html = '<div class="alert alert-success" style="display:flex;align-items:center;gap:8px;"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span>Seluruh 5 lapis CDSS terpenuhi tanpa peringatan dan data master KFT lengkap.</span></div>';

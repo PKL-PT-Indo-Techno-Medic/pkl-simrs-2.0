@@ -203,7 +203,7 @@ const table = SimrsAdmin.createServerTable({
                 </td>
                 <td>${esc(row.nama_dokter)}</td>
                 <td>${esc(row.nama_poli)} <span class="badge badge-muted">${esc(formatZona(row.zona_layanan))}</span></td>
-                <td>JKN: <strong>${esc(kuotaJkn)}</strong> · Non-JKN: <strong>${esc(kuotaNonJkn)}</strong></td>
+                <td>JKN: <strong>${esc(kuotaJkn)}</strong> | Non-JKN: <strong>${esc(kuotaNonJkn)}</strong></td>
                 <td>${esc(row.batas_tutup_menit)} menit</td>
                 <td><span class="badge ${row.status_aktif ? 'badge-success' : 'badge-danger'}">${row.status_aktif ? 'Aktif' : 'Nonaktif'}</span></td>
                 <td>

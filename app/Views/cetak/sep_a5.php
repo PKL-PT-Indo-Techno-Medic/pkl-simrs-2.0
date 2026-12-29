@@ -33,13 +33,13 @@
     <div class="sheet">
         <?php if ($isPreview): ?>
             <div style="background:#fef3c7;padding:4px 8px;font-size:11px;margin-bottom:8px;text-align:center;">
-                [SAMPLE PREVIEW — Diambil dari template payload_response_raw BPJS VClaim]
+                [SAMPLE PREVIEW - Diambil dari template payload_response_raw BPJS VClaim]
             </div>
         <?php endif; ?>
 
         <div class="header">
             <div>
-                <h2>SURAT ELEGIBILITAS PESERTA (SEP) — BPJS KESEHATAN</h2>
+                <h2>SURAT ELEGIBILITAS PESERTA (SEP) - BPJS KESEHATAN</h2>
                 <div><?= esc($rsNama) ?> (Kode Faskes: <?= esc($rsFaskes) ?>)</div>
             </div>
             <div id="sepQr" data-no-sep="<?= esc((string) ($sep['noSep'] ?? 'SEP'), 'attr') ?>"></div>

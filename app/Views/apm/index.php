@@ -142,7 +142,7 @@
 <header>
     <div style="display:flex;align-items:center;gap:12px;">
         <img src="<?= base_url('assets/img/logo-anu-medicine.svg?v=2') ?>" alt="Logo Anu Medicine Internasional" width="38" height="38" style="display:block;border-radius:9px;flex-shrink:0;">
-        <h1><?= esc($rsNama) ?> — Anjungan Pendaftaran Mandiri (APM)</h1>
+        <h1><?= esc($rsNama) ?> - Anjungan Pendaftaran Mandiri (APM)</h1>
     </div>
     <div class="step-badge" id="stepIndicator">Langkah 1 dari 4</div>
 </header>
@@ -350,7 +350,7 @@ async function submitCheckin() {
             banner.className = 'status-banner banner-202';
             banner.innerHTML = `<strong>Antrean Anda SUDAH TERCATAT!</strong><br>${esc(res.message)}<br>Silakan langsung menuju ruang tunggu poliklinik.`;
         } else {
-            document.getElementById('resultTitle').textContent = 'Check-In Berhasil — Silakan Cetak';
+            document.getElementById('resultTitle').textContent = 'Check-In Berhasil - Silakan Cetak';
             banner.className = 'status-banner banner-201';
             banner.innerHTML = `<strong>Check-In Selesai!</strong><br>${esc(res.message)}`;
         }

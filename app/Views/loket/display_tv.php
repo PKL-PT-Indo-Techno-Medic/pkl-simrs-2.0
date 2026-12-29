@@ -392,7 +392,7 @@
         </div>
         <div>
             <h1>Display Informasi Antrean Loket Admisi - <?= $zona ? "Zona {$zona}" : 'Semua Zona' ?></h1>
-            <div class="sub">SIMRS Pendaftaran &amp; Antrean Pasien · <?= esc($rsNama) ?></div>
+            <div class="sub">SIMRS Pendaftaran &amp; Antrean Pasien | <?= esc($rsNama) ?></div>
         </div>
     </div>
 
@@ -467,7 +467,7 @@
 
 <footer>
     <span id="connStatus">Menghubungkan ke stream real-time...</span>
-    <span>Pasien Baru harap siapkan KTP · Pasien Lama BPJS silakan gunakan Anjungan Pendaftaran Mandiri (APM)</span>
+    <span>Pasien Baru harap siapkan KTP | Pasien Lama BPJS silakan gunakan Anjungan Pendaftaran Mandiri (APM)</span>
 </footer>
 
 <div id="displayConfig" hidden
@@ -682,7 +682,7 @@ function handleDisplayPayload(payload, sourceLabel) {
     const snap = payload?.data || payload;
     const connStatus = document.getElementById('connStatus');
     if (connStatus) {
-        connStatus.textContent = `${sourceLabel} · Sinkron ${new Date().toLocaleTimeString('id-ID')}`;
+        connStatus.textContent = `${sourceLabel} | Sinkron ${new Date().toLocaleTimeString('id-ID')}`;
     }
     renderSnapshot(snap);
 }

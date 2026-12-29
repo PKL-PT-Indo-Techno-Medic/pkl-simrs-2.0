@@ -145,7 +145,7 @@ $activeMenuKey = $activeMenu ?? 'dashboard';
             <div class="topbar-user">
                 <div style="text-align:right;">
                     <span class="user-name-label"><?= esc($currentUser['nama_lengkap'] ?? 'Pengguna') ?></span>
-                    <span class="user-role-sub"><?= esc($currentUser['kode_role'] ?? '-') ?> · <?= esc($currentUser['username'] ?? '-') ?></span>
+                    <span class="user-role-sub"><?= esc($currentUser['kode_role'] ?? '-') ?> | <?= esc($currentUser['username'] ?? '-') ?></span>
                 </div>
                 <div class="avatar-circle" aria-hidden="true">
                     <?= esc(strtoupper(substr((string) ($currentUser['nama_lengkap'] ?? 'U'), 0, 1))) ?>
@@ -178,7 +178,7 @@ $activeMenuKey = $activeMenu ?? 'dashboard';
         </main>
 
         <footer class="app-footer">
-            SIMRS-REG — Modul Pendaftaran Pasien Multi-Channel &amp; Manajemen Antrean (Titik 1)
+            SIMRS-REG - Modul Pendaftaran Pasien Multi-Channel &amp; Manajemen Antrean (Titik 1)
         </footer>
     </div>
 </div>
@@ -193,7 +193,7 @@ $activeMenuKey = $activeMenu ?? 'dashboard';
         <div class="modal-body" style="font-size:13.5px;line-height:1.6;">
             <p style="margin-top:0;"><strong>SIMRS-REG (Titik 1)</strong> mengelola pendaftaran rawat jalan multi-kanal (E-Pasien, Mobile JKN, Kios APM, dan Loket Admisi) di atas PostgreSQL.</p>
             <ul style="padding-left:18px;margin-bottom:0;">
-                <li><strong>Batas Daftar:</strong> BPJS maks H-30 · Umum/Asuransi maks H-5</li>
+                <li><strong>Batas Daftar:</strong> BPJS maks H-30 | Umum/Asuransi maks H-5</li>
                 <li><strong>Zona 1:</strong> Mata, THT, Saraf, Gigi, Kebidanan, Onkologi</li>
                 <li><strong>Zona 2:</strong> Penyakit Dalam, Paru, Jantung</li>
                 <li><strong>Cut-off Hari-H:</strong> 60 menit sebelum praktik selesai</li>

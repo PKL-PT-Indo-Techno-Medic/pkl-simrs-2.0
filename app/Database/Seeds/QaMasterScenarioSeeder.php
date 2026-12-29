@@ -177,7 +177,7 @@ class QaMasterScenarioSeeder extends Seeder
             }
 
             // =================================================================
-            // 5. PASIEN (7 baris — seluruh edge case; RM-0001 bersih untuk uji E-Pasien)
+            // 5. PASIEN (7 baris - seluruh edge case; RM-0001 bersih untuk uji E-Pasien)
             // =================================================================
             $pasienIds = [];
             $pasiens   = [
@@ -200,7 +200,7 @@ class QaMasterScenarioSeeder extends Seeder
             }
 
             // =================================================================
-            // 6. JADWAL_DOKTER (4 baris) & KUOTA_HARIAN (4 baris) — Dinamis
+            // 6. JADWAL_DOKTER (4 baris) & KUOTA_HARIAN (4 baris) - Dinamis
             //    Catatan: angka terpakai di-sinkronkan tepat dengan 6 booking di bawah.
             // =================================================================
             $jadwalIds = [];
@@ -297,7 +297,7 @@ class QaMasterScenarioSeeder extends Seeder
             );
 
             // =================================================================
-            // 8. ANTREAN_LOKET (3 baris — Hari Ini)
+            // 8. ANTREAN_LOKET (3 baris - Hari Ini)
             // =================================================================
             $tiketIds = [];
             $tiketIds['L1-001'] = $this->insertReturningId(
@@ -336,7 +336,7 @@ class QaMasterScenarioSeeder extends Seeder
             );
 
             // =================================================================
-            // 9. REGISTRASI_ANTREAN (6 baris — sinkron 100% dengan kuota_harian)
+            // 9. REGISTRASI_ANTREAN (6 baris - sinkron 100% dengan kuota_harian)
             // =================================================================
             $rawatDate    = $now->format('Y/m/d');
             $rawatDateH10 = $hPlus10->format('Y/m/d');

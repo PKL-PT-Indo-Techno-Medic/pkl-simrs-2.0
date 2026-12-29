@@ -185,7 +185,7 @@ async function loadQueue() {
                         <span class="badge badge-info" style="padding:2px 7px;font-size:10.5px;">v${esc(r.versi_ke)}</span>
                     </div>
                     <div class="rx-patient-name">${esc(r.nama_lengkap)}</div>
-                    <div class="rx-patient-meta">${esc(r.no_rm)} · ${esc(r.nama_poli)}</div>
+                    <div class="rx-patient-meta">${esc(r.no_rm)} | ${esc(r.nama_poli)}</div>
                 </td>
                 <td class="rx-col-status"><span class="badge badge-warning">${esc(r.status_dispensing)}</span></td>
                 <td><button class="btn btn-primary btn-sm" onclick="openResep(${Number(r.resep_id)})">Proses</button></td>
@@ -223,7 +223,7 @@ window.openResep = async (resepId) => {
     document.getElementById('btnCetakEtiket').href = `<?= base_url('cetak/farmasi/etiket') ?>/${resepId}`;
     document.getElementById('btnCetakSalinan').href = `<?= base_url('cetak/farmasi/salinan-resep') ?>/${resepId}`;
 
-    document.getElementById('rxInfo').innerHTML = `<strong>${esc(dp.no_resep)} (v${esc(dp.versi_ke)})</strong> · <span class="badge badge-info">${esc(dp.status_dispensing)}</span> · ${esc(dp.nama_lengkap)} (${esc(dp.no_rm)}) · Dokter: ${esc(dp.nama_dokter)}<div style="font-size:12px;color:#475569;margin-top:4px;">Order: ${esc(dp.status_order)} · Obat Siap: ${esc(dp.obat_siap_at || '-')} · Diserahkan: ${esc(dp.diserahkan_at || '-')}</div>`;
+    document.getElementById('rxInfo').innerHTML = `<strong>${esc(dp.no_resep)} (v${esc(dp.versi_ke)})</strong> | <span class="badge badge-info">${esc(dp.status_dispensing)}</span> | ${esc(dp.nama_lengkap)} (${esc(dp.no_rm)}) | Dokter: ${esc(dp.nama_dokter)}<div style="font-size:12px;color:#475569;margin-top:4px;">Order: ${esc(dp.status_order)} | Obat Siap: ${esc(dp.obat_siap_at || '-')} | Diserahkan: ${esc(dp.diserahkan_at || '-')}</div>`;
     applyPharmacyStepButtons(dp.status_dispensing);
 
     document.getElementById('rxItemsTable').innerHTML = `<table><thead><tr><th>Obat</th><th>Signa</th><th>Qty Diminta</th><th>Stok Depo</th></tr></thead><tbody>${

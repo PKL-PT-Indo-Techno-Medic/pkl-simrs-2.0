@@ -14,8 +14,8 @@ $isPasienRole = strtoupper((string) ($currentUser['kode_role'] ?? '')) === 'PASI
     <div class="card patient-card-pad" style="margin-bottom:18px;">
         <div class="patient-header-row" style="margin-bottom:0;">
             <div>
-                <h3 style="margin:0;">Portal E-Pasien — <?= esc($rsNama) ?></h3>
-                <span style="font-size:13px;color:#475569;">Pendaftaran Rawat Jalan Daring (BPJS maks H-30 · Umum/Asuransi maks H-5)</span>
+                <h3 style="margin:0;">Portal E-Pasien - <?= esc($rsNama) ?></h3>
+                <span style="font-size:13px;color:#475569;">Pendaftaran Rawat Jalan Daring (BPJS maks H-30 | Umum/Asuransi maks H-5)</span>
             </div>
             <div class="patient-action-group">
                 <a href="<?= base_url('e-pasien/status') ?>" class="btn btn-outline patient-btn-mobile-full">Cek Status &amp; Pembatalan →</a>
@@ -49,7 +49,7 @@ $isPasienRole = strtoupper((string) ($currentUser['kode_role'] ?? '')) === 'PASI
             <div class="form-grid patient-form-grid">
                 <?php if (! $isPasienRole): ?>
                     <div class="form-field full patient-form-full">
-                        <label for="portalPasienSearch">Pasien (Preview Mode <?= esc($currentUser['kode_role'] ?? '') ?> — Cari No. RM / Nama)</label>
+                        <label for="portalPasienSearch">Pasien (Preview Mode <?= esc($currentUser['kode_role'] ?? '') ?> - Cari No. RM / Nama)</label>
                         <input type="text" id="portalPasienSearch" class="input" placeholder="Ketik minimal 2 huruf, misal: Siti">
                         <select id="portalPasienId" class="select" style="margin-top:6px;">
                             <option value="">-- Pilih Pasien --</option>
@@ -154,7 +154,7 @@ if (!isPasienRole) {
         const rows = res.json?.data || [];
         const sel = document.getElementById('portalPasienId');
         sel.innerHTML = '<option value="">-- Pilih Pasien --</option>' + rows.map((p) =>
-            `<option value="${Number(p.id)}">${SimrsAjax.esc(p.no_rm)} — ${SimrsAjax.esc(p.nama_lengkap)}</option>`
+            `<option value="${Number(p.id)}">${SimrsAjax.esc(p.no_rm)} - ${SimrsAjax.esc(p.nama_lengkap)}</option>`
         ).join('');
     }, 250));
 }
@@ -218,13 +218,13 @@ async function loadSlots() {
         <div class="stat-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
             <div>
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-                    <span class="badge badge-info">Zona ${esc(s.zona_layanan)} · ${esc(s.sesi)}</span>
+                    <span class="badge badge-info">Zona ${esc(s.zona_layanan)} | ${esc(s.sesi)}</span>
                     <span class="badge ${s.bisa_daftar ? 'badge-success' : 'badge-danger'}">${s.bisa_daftar ? `Sisa ${esc(s.sisa_kuota)}/${esc(s.kuota_maks)}` : esc(s.alasan_tutup)}</span>
                 </div>
                 <h4 style="margin:8px 0 2px;">${esc(s.nama_poli)}</h4>
                 <div style="font-size:13px;font-weight:600;color:#0f172a;">${esc(s.nama_dokter)}</div>
                 <div style="font-size:12px;color:#475569;margin-top:4px;">
-                    Jam Praktik: ${esc(s.jam_mulai)} – ${esc(s.jam_selesai)} · Estimasi dilayani: <strong>${esc(s.estimasi_jam)} WIB</strong>
+                    Jam Praktik: ${esc(s.jam_mulai)} – ${esc(s.jam_selesai)} | Estimasi dilayani: <strong>${esc(s.estimasi_jam)} WIB</strong>
                 </div>
             </div>
             <button type="button" class="btn btn-primary" ${s.bisa_daftar ? '' : 'disabled'}
