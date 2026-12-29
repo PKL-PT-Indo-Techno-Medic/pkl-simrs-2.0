@@ -13,6 +13,10 @@ class DisplayController extends BaseController
 {
     public function status(): ResponseInterface
     {
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_write_close();
+        }
+
         $zonaRaw = $this->request->getGet('zona');
         $zona    = is_numeric($zonaRaw) ? (int) $zonaRaw : null;
 

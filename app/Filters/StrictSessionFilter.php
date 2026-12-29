@@ -16,11 +16,16 @@ class StrictSessionFilter implements FilterInterface
     private const ABSOLUTE_TIMEOUT_SECONDS = 28800; // 8 jam maksimal 1 shift
 
     /**
-     * Pengecualian validasi per-tab token KHUSUS Display TV (wajib tetap login, timeout, DB aktif, & role).
+     * Pengecualian validasi per-tab token KHUSUS GET Display TV oleh ADMISI & APM_KIOSK.
      *
      * @var list<string>
      */
-    private const TAB_EXEMPT_PREFIXES = [
+    private const DISPLAY_TV_ALLOWED_ROLES = ['ADMISI', 'APM_KIOSK'];
+
+    /**
+     * @var list<string>
+     */
+    private const DISPLAY_TV_READ_PATHS = [
         '/display-tv',
         '/api/display/status',
         '/api/display/stream',
@@ -128,16 +133,7 @@ class StrictSessionFilter implements FilterInterface
 
         $currentRole = strtoupper((string) $dbUser['kode_role']);
 
-        // 4. Verifikasi Per-Tab Token khusus request AJAX browser (cegah tab baru menembak API)
-        if ($request instanceof IncomingRequest && $request->isAJAX() && ! $this->isTabExemptPath($path)) {
-            $clientTabToken = trim((string) $request->getHeaderLine('X-TAB-TOKEN'));
-            if ($clientTabToken === '' || ! hash_equals($tabToken, $clientTabToken)) {
-                $session->destroy();
-                return $this->denyShort($request, 401, 'TAB_SESSION_INVALID');
-            }
-        }
-
-        // 5. Penegakan STRICT ROLE ISOLATION (Dilarang Saling Berpindah Halaman Role!)
+        // 4. Penegakan STRICT ROLE ISOLATION (dijalankan SEBELUM pengecualian X-TAB-TOKEN!)
         $allowedRoles = $this->resolveAllowedRoles($path, $arguments);
 
         if ($allowedRoles === null) {
@@ -147,6 +143,19 @@ class StrictSessionFilter implements FilterInterface
 
         if (! in_array($currentRole, $allowedRoles, true)) {
             return $this->handleRoleViolation($request, $userId, $currentRole, $path, $allowedRoles);
+        }
+
+        // 5. Verifikasi Per-Tab Token khusus request AJAX browser (kecuali GET Display TV oleh ADMISI / APM_KIOSK)
+        if (
+            $request instanceof IncomingRequest
+            && $request->isAJAX()
+            && ! $this->canOpenDisplayTvNewTab($request->getMethod(), $path, $currentRole)
+        ) {
+            $clientTabToken = trim((string) $request->getHeaderLine('X-TAB-TOKEN'));
+            if ($clientTabToken === '' || ! hash_equals($tabToken, $clientTabToken)) {
+                $session->destroy();
+                return $this->denyAccess($request, 401, 'TAB_SESSION_INVALID');
+            }
         }
 
         // 6. Perbarui stempel aktivitas & sinkronkan profil/role (pertahankan pasien_id deterministik untuk PASIEN)
@@ -248,17 +257,23 @@ class StrictSessionFilter implements FilterInterface
         if ($this->isJsonRequest($request)) {
             session()->destroy();
 
-            return $this->denyShort($request, 403, 'CROSS_ROLE_FORBIDDEN', true);
+            return $this->denyAccess($request, 403, 'CROSS_ROLE_FORBIDDEN', true);
         }
 
         $this->invalidateSessionForRedirect();
 
-        return $this->denyShort($request, 403, 'CROSS_ROLE_FORBIDDEN', true);
+        return $this->denyAccess($request, 403, 'CROSS_ROLE_FORBIDDEN', true);
     }
 
-    private function isTabExemptPath(string $path): bool
+    private function canOpenDisplayTvNewTab(string $method, string $path, string $kodeRole): bool
     {
-        foreach (self::TAB_EXEMPT_PREFIXES as $prefix) {
+        if (strtoupper($method) !== 'GET') {
+            return false;
+        }
+        if (! in_array($kodeRole, self::DISPLAY_TV_ALLOWED_ROLES, true)) {
+            return false;
+        }
+        foreach (self::DISPLAY_TV_READ_PATHS as $prefix) {
             if ($path === $prefix || str_starts_with($path, $prefix . '/')) {
                 return true;
             }
@@ -267,23 +282,23 @@ class StrictSessionFilter implements FilterInterface
         return false;
     }
 
-    private function denyShort(
+    private function denyAccess(
         RequestInterface $request,
         int $code = 403,
         string $status = 'CROSS_ROLE_FORBIDDEN',
         bool $forceRelogin = false
     ): ResponseInterface {
         if ($this->isJsonRequest($request)) {
-            $body = [
+            $payload = [
                 'success' => false,
                 'status'  => $status,
                 'message' => 'Akses ditolak.',
             ];
             if ($forceRelogin) {
-                $body['force_relogin'] = true;
+                $payload['force_relogin'] = true;
             }
 
-            return Services::response()->setStatusCode($code)->setJSON($body);
+            return Services::response()->setStatusCode($code)->setJSON($payload);
         }
 
         return Services::response()->setStatusCode($code)->setBody('Akses ditolak.');
@@ -294,11 +309,7 @@ class StrictSessionFilter implements FilterInterface
         if ($this->isJsonRequest($request)) {
             session()->destroy();
 
-            return Services::response()->setStatusCode(401)->setJSON([
-                'success' => false,
-                'status'  => 'UNAUTHORIZED',
-                'message' => $message,
-            ]);
+            return $this->denyAccess($request, 401, 'UNAUTHORIZED');
         }
 
         $this->invalidateSessionForRedirect();
