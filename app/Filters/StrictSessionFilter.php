@@ -16,6 +16,17 @@ class StrictSessionFilter implements FilterInterface
     private const ABSOLUTE_TIMEOUT_SECONDS = 28800; // 8 jam maksimal 1 shift
 
     /**
+     * Pengecualian validasi per-tab token KHUSUS Display TV (wajib tetap login, timeout, DB aktif, & role).
+     *
+     * @var list<string>
+     */
+    private const TAB_EXEMPT_PREFIXES = [
+        '/display-tv',
+        '/api/display/status',
+        '/api/display/stream',
+    ];
+
+    /**
      * MATRIKS AKSES EKSKLUSIF PER ROLE (ZERO CROSS-ROLE)
      * Urutkan dari prefix paling spesifik ke umum.
      * Jika sebuah path cocok dengan aturan di bawah, HANYA role yang terdaftar yang diizinkan.
@@ -118,15 +129,11 @@ class StrictSessionFilter implements FilterInterface
         $currentRole = strtoupper((string) $dbUser['kode_role']);
 
         // 4. Verifikasi Per-Tab Token khusus request AJAX browser (cegah tab baru menembak API)
-        if ($request instanceof IncomingRequest && $request->isAJAX()) {
+        if ($request instanceof IncomingRequest && $request->isAJAX() && ! $this->isTabExemptPath($path)) {
             $clientTabToken = trim((string) $request->getHeaderLine('X-TAB-TOKEN'));
             if ($clientTabToken === '' || ! hash_equals($tabToken, $clientTabToken)) {
                 $session->destroy();
-                return Services::response()->setStatusCode(401)->setJSON([
-                    'success' => false,
-                    'status'  => 'TAB_SESSION_INVALID',
-                    'message' => 'Tab baru atau token tab tidak valid. Wajib login ulang.',
-                ]);
+                return $this->denyShort($request, 401, 'TAB_SESSION_INVALID');
             }
         }
 
@@ -238,23 +245,48 @@ class StrictSessionFilter implements FilterInterface
             // Jangan sampai error logging menggagalkan pemblokiran akses
         }
 
-        $targetLabel = implode('/', $allowedRoles);
-        $message     = "Akses ditolak! Role {$currentRole} dilarang berpindah ke halaman khusus {$targetLabel} ({$path}). Silakan login menggunakan akun yang sesuai.";
-
         if ($this->isJsonRequest($request)) {
             session()->destroy();
 
-            return Services::response()->setStatusCode(403)->setJSON([
-                'success'       => false,
-                'status'        => 'CROSS_ROLE_FORBIDDEN',
-                'message'       => $message,
-                'force_relogin' => true,
-            ]);
+            return $this->denyShort($request, 403, 'CROSS_ROLE_FORBIDDEN', true);
         }
 
         $this->invalidateSessionForRedirect();
 
-        return redirect()->to('/login')->with('error', $message);
+        return $this->denyShort($request, 403, 'CROSS_ROLE_FORBIDDEN', true);
+    }
+
+    private function isTabExemptPath(string $path): bool
+    {
+        foreach (self::TAB_EXEMPT_PREFIXES as $prefix) {
+            if ($path === $prefix || str_starts_with($path, $prefix . '/')) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function denyShort(
+        RequestInterface $request,
+        int $code = 403,
+        string $status = 'CROSS_ROLE_FORBIDDEN',
+        bool $forceRelogin = false
+    ): ResponseInterface {
+        if ($this->isJsonRequest($request)) {
+            $body = [
+                'success' => false,
+                'status'  => $status,
+                'message' => 'Akses ditolak.',
+            ];
+            if ($forceRelogin) {
+                $body['force_relogin'] = true;
+            }
+
+            return Services::response()->setStatusCode($code)->setJSON($body);
+        }
+
+        return Services::response()->setStatusCode($code)->setBody('Akses ditolak.');
     }
 
     private function denyUnauthenticated(RequestInterface $request, string $message): ResponseInterface

@@ -5,6 +5,13 @@ $expectedTabId  = (string) (session()->get('tab_id') ?? '');
 <style id="simrsTabHide">html { visibility: hidden !important; }</style>
 <script>
 (function () {
+    var currentPath = window.location.pathname.replace(/^\/index\.php(?=\/|$)/, '').replace(/\/+$/, '');
+    if (currentPath === '/display-tv' || currentPath.startsWith('/display-tv/')) {
+        var exemptHideStyle = document.getElementById('simrsTabHide');
+        if (exemptHideStyle) exemptHideStyle.remove();
+        return;
+    }
+
     var TAB_ID_KEY    = 'simrs_tab_id';
     var TAB_TOKEN_KEY = 'simrs_tab_token';
     var initPayload   = <?= json_encode($initTabPayload ?: null) ?>;

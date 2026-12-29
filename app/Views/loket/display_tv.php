@@ -410,6 +410,7 @@
             Zona 2
         </a>
         <button type="button" id="btnAudio" class="pill-btn"><svg id="btnAudioIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg><span id="btnAudioLabel">Aktifkan Suara TTS</span></button>
+        <button type="button" id="btnTvMode" class="pill-btn" onclick="aktifkanTvMode()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span>Mode TV</span></button>
 
         <div class="clock-box">
             <div class="clock-top">
@@ -473,12 +474,16 @@
      data-zona="<?= $zona !== null ? esc((string) $zona, 'attr') : '' ?>"
      data-stream-url="<?= esc(base_url('api/display/stream'), 'attr') ?>"
      data-status-url="<?= esc(base_url('api/display/status'), 'attr') ?>"></div>
-<script src="<?= base_url('assets/js/simrs-ajax.js?v=1') ?>"></script>
 <script>
 const displayCfg = document.getElementById('displayConfig').dataset;
 const zonaFilter = displayCfg.zona ? Number(displayCfg.zona) : null;
+const query = zonaFilter ? `?zona=${zonaFilter}` : '';
 let audioEnabled = false;
+let ttsReady = false;
 let lastEventToken = null;
+let lastSpoken = null;
+let pollTimer = null;
+let activeEventSource = null;
 
 function esc(str) {
     if (str === null || str === undefined) return '';
@@ -493,14 +498,28 @@ function updateClock() {
     const yyyy = now.getFullYear();
     const mo = String(now.getMonth() + 1).padStart(2, '0');
     const dd = String(now.getDate()).padStart(2, '0');
-    document.getElementById('clockEl').textContent = `${hh}.${mm}.${ss}`;
-    document.getElementById('dateEl').textContent = `${yyyy}-${mo}-${dd}`;
+    const clockEl = document.getElementById('clockEl');
+    const dateEl = document.getElementById('dateEl');
+    if (clockEl) clockEl.textContent = `${hh}.${mm}.${ss}`;
+    if (dateEl) dateEl.textContent = `${yyyy}-${mo}-${dd}`;
 }
-setInterval(updateClock, 1000);
+const clockTimer = setInterval(updateClock, 1000);
 updateClock();
 
-document.getElementById('btnAudio').addEventListener('click', () => {
-    audioEnabled = !audioEnabled;
+function stopDenied() {
+    if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+    }
+    clearInterval(clockTimer);
+    if (activeEventSource) {
+        activeEventSource.close();
+        activeEventSource = null;
+    }
+    document.body.innerHTML = '<div style="display:grid;place-items:center;height:100vh;font-family:sans-serif;font-size:28px;font-weight:700;">Akses ditolak.</div>';
+}
+
+function syncAudioButtonUi() {
     const audioBtn = document.getElementById('btnAudio');
     const audioIcon = document.getElementById('btnAudioIcon');
     const audioLabel = document.getElementById('btnAudioLabel');
@@ -510,16 +529,39 @@ document.getElementById('btnAudio').addEventListener('click', () => {
             : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/>';
     }
     if (audioLabel) audioLabel.textContent = audioEnabled ? 'Suara TTS Aktif' : 'Aktifkan Suara TTS';
-    audioBtn.classList.toggle('active', audioEnabled);
+    if (audioBtn) audioBtn.classList.toggle('active', audioEnabled);
+}
+
+function aktifkanTvMode() {
+    ttsReady = true;
+    audioEnabled = true;
+    syncAudioButtonUi();
+    document.documentElement.requestFullscreen?.().catch(() => {});
+    if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const testUtter = new SpeechSynthesisUtterance('Mode TV dan audio panggilan antrean aktif.');
+        testUtter.lang = 'id-ID';
+        window.speechSynthesis.speak(testUtter);
+    }
+}
+
+document.getElementById('btnAudio').addEventListener('click', () => {
+    audioEnabled = !audioEnabled;
+    if (audioEnabled) ttsReady = true;
+    syncAudioButtonUi();
     if (audioEnabled && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
         const testUtter = new SpeechSynthesisUtterance('Audio panggilan antrean aktif.');
         testUtter.lang = 'id-ID';
         window.speechSynthesis.speak(testUtter);
     }
 });
 
-function playDingAndSpeak(ticketCode, loketName) {
-    if (!audioEnabled) return;
+function playDingAndSpeak(ticketCode, loketName, speakKey) {
+    if (!ttsReady || !audioEnabled || !ticketCode) return;
+    if (speakKey && speakKey === lastSpoken) return;
+    if (speakKey) lastSpoken = speakKey;
+
     try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
         const osc = ctx.createOscillator();
@@ -553,109 +595,142 @@ function formatDateTimeSplit(ts) {
 }
 
 function renderSnapshot(snap) {
+    if (!snap || typeof snap !== 'object') return;
     const calls = snap.active_calls || [];
     const waiting = snap.waiting_summary || [];
 
     if (calls.length > 0) {
         const top = calls[0];
-        document.getElementById('heroTicket').textContent = top.kode_tiket;
-        document.getElementById('heroLoket').textContent = top.nama_loket || top.kode_loket || 'Loket Admisi';
-        document.getElementById('heroMeta').textContent = `Zona ${top.zona_layanan} - Kategori ${top.jenis_antrean} - Panggilan ke-${top.jumlah_panggil}`;
+        const loketName = top.nama_loket || top.kode_loket || 'Loket Admisi';
+        const heroTicket = document.getElementById('heroTicket');
+        const heroLoket = document.getElementById('heroLoket');
+        const heroMeta = document.getElementById('heroMeta');
+        if (heroTicket) heroTicket.textContent = top.kode_tiket;
+        if (heroLoket) heroLoket.textContent = loketName;
+        if (heroMeta) heroMeta.textContent = `Zona ${top.zona_layanan} - Kategori ${top.jenis_antrean} - Panggilan ke-${top.jumlah_panggil}`;
 
-        if (lastEventToken !== null && snap.event_token && snap.event_token !== lastEventToken) {
-            playDingAndSpeak(top.kode_tiket, top.nama_loket || 'Loket Admisi');
+        const currentToken = snap.event_token || `${top.kode_tiket}|${loketName}|${top.jumlah_panggil || ''}`;
+        if (lastEventToken !== null && currentToken !== lastEventToken) {
+            playDingAndSpeak(top.kode_tiket, loketName, currentToken);
         }
-        lastEventToken = snap.event_token || '';
+        lastEventToken = currentToken;
     } else {
-        document.getElementById('heroTicket').textContent = '---';
-        document.getElementById('heroLoket').textContent = 'Belum ada panggilan aktif';
-        document.getElementById('heroMeta').textContent = 'Menunggu panggilan petugas admisi';
+        const heroTicket = document.getElementById('heroTicket');
+        const heroLoket = document.getElementById('heroLoket');
+        const heroMeta = document.getElementById('heroMeta');
+        if (heroTicket) heroTicket.textContent = '---';
+        if (heroLoket) heroLoket.textContent = 'Belum ada panggilan aktif';
+        if (heroMeta) heroMeta.textContent = 'Menunggu panggilan petugas admisi';
     }
 
-    document.getElementById('activeList').innerHTML = calls.length === 0
-        ? '<div style="color:#94a3b8;font-size:13px;">Belum ada antrean berstatus DIPANGGIL.</div>'
-        : calls.slice(0, 3).map((c) => {
-            const dt = formatDateTimeSplit(c.waktu_panggil);
-            return `
-                <div class="active-row" style="margin-bottom:8px;">
-                    <div class="active-ticket-pill">
-                        <strong>${esc(c.kode_tiket)}</strong>
-                        <span>Zona ${esc(c.zona_layanan)} - ${esc(c.jenis_antrean)}</span>
+    const activeList = document.getElementById('activeList');
+    if (activeList) {
+        activeList.innerHTML = calls.length === 0
+            ? '<div style="color:#94a3b8;font-size:13px;">Belum ada antrean berstatus DIPANGGIL.</div>'
+            : calls.slice(0, 3).map((c) => {
+                const dt = formatDateTimeSplit(c.waktu_panggil);
+                return `
+                    <div class="active-row" style="margin-bottom:8px;">
+                        <div class="active-ticket-pill">
+                            <strong>${esc(c.kode_tiket)}</strong>
+                            <span>Zona ${esc(c.zona_layanan)} - ${esc(c.jenis_antrean)}</span>
+                        </div>
+                        <div class="active-loket-name">${esc(c.nama_loket || c.kode_loket || '-')}</div>
+                        <div class="active-time">
+                            <div>${esc(dt.d)}</div>
+                            <div>${esc(dt.t)}</div>
+                        </div>
                     </div>
-                    <div class="active-loket-name">${esc(c.nama_loket || c.kode_loket || '-')}</div>
-                    <div class="active-time">
-                        <div>${esc(dt.d)}</div>
-                        <div>${esc(dt.t)}</div>
-                    </div>
-                </div>
-            `;
-        }).join('');
+                `;
+            }).join('');
+    }
 
-    const waitingCardsHtml = waiting.length === 0
-        ? `
-            <div class="tv-card" style="grid-column: span 2;">
-                <div class="tv-card-title">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
-                    SISA ANTREAN MENUNGGU
-                </div>
-                <div style="color:#94a3b8;font-size:14px;">Tidak ada antrean menunggu saat ini.</div>
-            </div>
-        `
-        : waiting.slice(0, 4).map((w) => `
-            <div class="tv-card">
-                <div class="tv-card-title">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
-                    SISA ANTREAN MENUNGGU
-                </div>
-                <div class="wait-card-body">
-                    <div>
-                        <div class="wait-label-top">SISA ANTREAN MENUNGGU:</div>
-                        <div class="wait-label-main">Zona ${esc(w.zona_layanan)} - ${esc(w.jenis_antrean)}</div>
+    const waitingCardsSlot = document.getElementById('waitingCardsSlot');
+    if (waitingCardsSlot) {
+        waitingCardsSlot.innerHTML = waiting.length === 0
+            ? `
+                <div class="tv-card" style="grid-column: span 2;">
+                    <div class="tv-card-title">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                        SISA ANTREAN MENUNGGU
                     </div>
-                    <div class="wait-count-wrap">
-                        <div class="wait-count-box">${esc(w.total_menunggu)}</div>
-                        <div class="wait-sub">Menunggu<br>Giliran</div>
+                    <div style="color:#94a3b8;font-size:14px;">Tidak ada antrean menunggu saat ini.</div>
+                </div>
+            `
+            : waiting.slice(0, 4).map((w) => `
+                <div class="tv-card">
+                    <div class="tv-card-title">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+                        SISA ANTREAN MENUNGGU
+                    </div>
+                    <div class="wait-card-body">
+                        <div>
+                            <div class="wait-label-top">SISA ANTREAN MENUNGGU:</div>
+                            <div class="wait-label-main">Zona ${esc(w.zona_layanan)} - ${esc(w.jenis_antrean)}</div>
+                        </div>
+                        <div class="wait-count-wrap">
+                            <div class="wait-count-box">${esc(w.total_menunggu)}</div>
+                            <div class="wait-sub">Menunggu<br>Giliran</div>
+                        </div>
                     </div>
                 </div>
-            </div>
-        `).join('');
-
-    document.getElementById('waitingCardsSlot').innerHTML = waitingCardsHtml;
+            `).join('');
+    }
 }
 
-const query = zonaFilter ? `?zona=${zonaFilter}` : '';
+function handleDisplayPayload(payload, sourceLabel) {
+    const snap = payload?.data || payload;
+    const connStatus = document.getElementById('connStatus');
+    if (connStatus) {
+        connStatus.textContent = `${sourceLabel} · Sinkron ${new Date().toLocaleTimeString('id-ID')}`;
+    }
+    renderSnapshot(snap);
+}
 
-if ('EventSource' in window) {
-    const es = new EventSource(`${displayCfg.streamUrl}${query}`);
-    es.addEventListener('display_update', (ev) => {
+function startPolling() {
+    if (pollTimer) return;
+    const tick = async () => {
         try {
-            const snap = JSON.parse(ev.data);
-            document.getElementById('connStatus').textContent = `SSE Terhubung · Sinkron ${new Date().toLocaleTimeString('id-ID')}`;
-            renderSnapshot(snap);
-        } catch {
+            const res = await fetch(`${displayCfg.statusUrl}${query}`, {
+                credentials: 'same-origin',
+                headers: { 'Accept': 'application/json' },
+            });
+            if (res.status === 401 || res.status === 403) return stopDenied();
+            if (!res.ok) return;
+            const json = await res.json();
+            handleDisplayPayload(json, 'Polling aktif (2,5s)');
+        } catch (_) {
+            // ignore transient network errors
+        }
+    };
+    tick();
+    pollTimer = setInterval(tick, 2500);
+}
+
+function startRealtime() {
+    if (!('EventSource' in window)) return startPolling();
+    const es = new EventSource(`${displayCfg.streamUrl}${query}`, { withCredentials: true });
+    activeEventSource = es;
+
+    const onEvent = (ev) => {
+        try {
+            const json = JSON.parse(ev.data);
+            handleDisplayPayload(json, 'SSE Terhubung');
+        } catch (_) {
             // ignore malformed SSE event payload
         }
-    });
+    };
+
+    es.addEventListener('display_update', onEvent);
+    es.onmessage = onEvent;
     es.onerror = () => {
-        document.getElementById('connStatus').textContent = 'Mode fallback polling aktif (4s)';
+        es.close();
+        if (activeEventSource === es) activeEventSource = null;
+        startPolling();
     };
 }
 
-const displayPoller = SimrsAjax.createSmartPoller({
-    intervalMs: 4000,
-    fetcher: async () => {
-        const res = await SimrsAjax.request(`${displayCfg.statusUrl}${query}`, {
-            method: 'GET',
-            cancelKey: 'display_status',
-        });
-        if (res.aborted || !res.ok || !res.json?.data) return null;
-        return res.json.data;
-    },
-    onChange: (snap) => {
-        renderSnapshot(snap);
-    },
-});
-displayPoller.start();
+document.addEventListener('DOMContentLoaded', startRealtime);
 </script>
 </body>
 </html>

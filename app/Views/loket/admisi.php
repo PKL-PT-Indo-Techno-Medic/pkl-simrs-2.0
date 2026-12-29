@@ -12,7 +12,7 @@
     <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
             <h3 style="margin:0;">Meja Panggil Petugas Admisi</h3>
-            <a href="<?= base_url('display-tv') ?>" target="_blank" class="btn btn-outline btn-sm">Buka Display TV <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></a>
+            <a href="<?= base_url('display-tv') ?>" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Buka Display TV <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></a>
         </div>
 
         <div class="form-field">

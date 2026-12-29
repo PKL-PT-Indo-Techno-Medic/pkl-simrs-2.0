@@ -138,7 +138,7 @@ $isMasterOpen  = in_array($activeMenuKey, ['poliklinik', 'dokter', 'penjamin', '
                         Manajemen Pasien
                     </span>
                 </a>
-                <a href="<?= base_url('display-tv') ?>" class="nav-link" target="_blank">
+                <a href="<?= base_url('display-tv') ?>" target="_blank" rel="noopener" class="nav-link">
                     <span class="nav-link-inner">
                         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
                         Display TV Lobi
@@ -160,7 +160,7 @@ $isMasterOpen  = in_array($activeMenuKey, ['poliklinik', 'dokter', 'penjamin', '
                         Ambil Tiket Loket
                     </span>
                 </a>
-                <a href="<?= base_url('display-tv') ?>" class="nav-link" target="_blank">
+                <a href="<?= base_url('display-tv') ?>" target="_blank" rel="noopener" class="nav-link">
                     <span class="nav-link-inner">
                         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
                         Display TV Lobi
