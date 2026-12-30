@@ -26,13 +26,13 @@
   --dd-accent: #1E88E5;
   --dd-ring: rgba(30, 136, 229, 0.22);
 
-  --dd-radius-trigger: 10px;
-  --dd-radius-panel: 14px;
-  --dd-radius-item: 8px;
+  --dd-radius-trigger: 9px;
+  --dd-radius-panel: 12px;
+  --dd-radius-item: 7px;
   --dd-shadow: 0 14px 32px -4px rgba(15, 41, 66, 0.16),
                0 4px 10px -2px rgba(15, 41, 66, 0.06);
-  --dd-height: 40px;
-  --dd-font-size: 13.5px;
+  --dd-height: 35px;
+  --dd-font-size: 12.5px;
   --dd-z-index: 9999;
 }
 
@@ -46,7 +46,7 @@ body.role-pasien {
 body.role-apm_kiosk,
 .apm-shell {
   --dd-height: 48px;
-  --dd-font-size: 15px;
+  --dd-font-size: 14.5px;
 }
 
 /* Wrapper pengganti <select> */
@@ -92,7 +92,7 @@ body.role-apm_kiosk,
   gap: 10px;
   width: 100%;
   min-height: var(--dd-height);
-  padding: 8px 12px 8px 14px;
+  padding: 6px 10px 6px 12px;
   background-color: var(--dd-trigger-bg);
   color: var(--dd-text);
   border: 0 !important;
@@ -211,7 +211,7 @@ body.role-apm_kiosk,
   justify-content: space-between;
   gap: 8px;
   width: 100%;
-  padding: 10px 12px;
+  padding: 8px 11px;
   border: 0;
   border-radius: var(--dd-radius-item);
   background: transparent;
@@ -276,9 +276,9 @@ body.role-apm_kiosk,
 
 /* Adaptasi ukuran kompak di filter tabel / pagination per_page */
 .simrs-dd.is-sm .simrs-dd-trigger {
-  min-height: 36px;
-  padding: 6px 10px 6px 12px;
-  font-size: 13px;
+  min-height: 30px;
+  padding: 5px 9px 5px 11px;
+  font-size: 12px;
 }
 
 @media (max-width: 640px) {

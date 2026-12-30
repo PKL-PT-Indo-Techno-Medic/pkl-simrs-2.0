@@ -14,7 +14,8 @@
     <link rel="shortcut icon" href="<?= base_url('favicon.ico?v=2') ?>">
     <link rel="apple-touch-icon" sizes="180x180" href="<?= base_url('assets/img/apple-touch-icon.png?v=2') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/simrs-theme.css?v=1') ?>">
-    <link rel="stylesheet" href="<?= base_url('assets/css/simrs-dropdown.css?v=2') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/simrs-dropdown.css?v=4') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/simrs-scale-airy.css?v=1') ?>">
     <style>
         * { box-sizing: border-box; }
         body {
@@ -162,7 +163,7 @@
         .banner-422 { background: var(--simrs-danger-bg, #FEF2F2); border-color: var(--simrs-danger-bd, #FCA5A5); color: var(--simrs-danger-tx, #991B1B); }
         @media (max-width: 680px) { .grid-2 { grid-template-columns: 1fr; } }
     </style>
-    <link rel="stylesheet" href="<?= base_url('assets/css/simrs-onboarding.css?v=2') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/simrs-onboarding.css?v=4') ?>">
 </head>
 <body class="role-apm_kiosk" data-simrs-role="APM_KIOSK">
 <header>

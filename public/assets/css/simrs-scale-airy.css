@@ -1,0 +1,564 @@
+/* ==========================================================================
+   SIMRS Airy Compact Typography & Whitespace System (All 9 Roles)
+   - Menyeimbangkan x-height Plus Jakarta Sans (~12-18% lebih ramping)
+   - Memperluas whitespace luar, gap antar blok, dan padding kartu
+   - Menjaga Putih-Biru Borderless, Zero-Scroll Aside, & Hover-Underline
+   - Aman 100%: mengecualikan .login-page dan .display-tv-page
+   ========================================================================== */
+
+:root {
+  /* --- Skala Tipografi Ramping & Tenang --- */
+  --fs-page-title: 19px;
+  --fs-card-title: 14px;
+  --fs-kpi-num: 23px;
+  --fs-body: 12.5px;
+  --fs-control: 12.5px;
+  --fs-table-head: 11px;
+  --fs-meta: 11.5px;
+  --fs-badge: 11px;
+
+  /* --- Skala Ruang Napas (Airy Rhythm) --- */
+  --space-page-x: 28px;
+  --space-page-y: 22px;
+  --space-section: 22px;
+  --space-grid: 18px;
+  --space-card-x: 22px;
+  --space-card-y: 18px;
+
+  /* --- Tinggi Kontrol Ramping --- */
+  --h-topbar: 54px;
+  --h-control: 35px;
+  --h-btn: 34px;
+}
+
+/* ==========================================================================
+   1. GLOBAL CANVAS, TOPBAR & TYPOGRAPHY (SEMUA 9 ROLE)
+   ========================================================================== */
+body:not(.login-page):not(.display-tv-page) {
+  font-size: var(--fs-body) !important;
+  line-height: 1.55 !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body:not(.login-page):not(.display-tv-page) [hidden] {
+  display: none !important;
+}
+
+/* Topbar lebih ramping & lapang (sejajar brand sidebar 54px) */
+body:not(.login-page):not(.display-tv-page) .topbar,
+body:not(.login-page):not(.display-tv-page) header.topbar {
+  height: var(--h-topbar) !important;
+  min-height: var(--h-topbar) !important;
+  padding: 0 var(--space-page-x) !important;
+}
+
+body:not(.login-page):not(.display-tv-page) .topbar-search-input {
+  height: 34px !important;
+  min-height: 34px !important;
+  font-size: 12px !important;
+  padding: 0 14px 0 34px !important;
+}
+
+body:not(.login-page):not(.display-tv-page) .topbar-icon-btn {
+  width: 34px !important;
+  height: 34px !important;
+}
+
+body:not(.login-page):not(.display-tv-page) .avatar-circle,
+body:not(.login-page):not(.display-tv-page) .topbar .user-avatar,
+body:not(.login-page):not(.display-tv-page) .profile-avatar {
+  width: 32px !important;
+  height: 32px !important;
+  font-size: 12px !important;
+}
+
+body:not(.login-page):not(.display-tv-page) .user-name-label,
+body:not(.login-page):not(.display-tv-page) .topbar .user-name,
+body:not(.login-page):not(.display-tv-page) .profile-name {
+  font-size: 12.5px !important;
+  line-height: 1.25 !important;
+}
+
+body:not(.login-page):not(.display-tv-page) .user-role-sub,
+body:not(.login-page):not(.display-tv-page) .topbar .user-role,
+body:not(.login-page):not(.display-tv-page) .profile-meta {
+  font-size: 11px !important;
+  line-height: 1.2 !important;
+}
+
+/* Area Konten Utama: Ruang Napas Luar Lega & Terpusat di Layar Lebar */
+body:not(.login-page):not(.display-tv-page):not(.role-apm_kiosk) .content,
+body:not(.login-page):not(.display-tv-page):not(.role-apm_kiosk) .content-wrap,
+body:not(.login-page):not(.display-tv-page):not(.role-apm_kiosk) .page-content {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: var(--space-page-y) var(--space-page-x) 36px !important;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-section);
+  box-sizing: border-box;
+}
+
+/* Normalisasi margin langsung agar ritme gap antar blok seragam 22px */
+body:not(.login-page):not(.display-tv-page):not(.role-apm_kiosk) .content > .card,
+body:not(.login-page):not(.display-tv-page):not(.role-apm_kiosk) .content > .stats-grid,
+body:not(.login-page):not(.display-tv-page):not(.role-apm_kiosk) .content > .stats-grid-4,
+body:not(.login-page):not(.display-tv-page):not(.role-apm_kiosk) .content > .sla-split-grid,
+body:not(.login-page):not(.display-tv-page):not(.role-apm_kiosk) .content > .admisi-split-grid,
+body:not(.login-page):not(.display-tv-page):not(.role-apm_kiosk) .content > .rx-strip-stats,
+body:not(.login-page):not(.display-tv-page):not(.role-apm_kiosk) .content > .alert {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+/* Hierarki Judul Halaman & Breadcrumb */
+body:not(.login-page):not(.display-tv-page) .page-header-bar,
+body:not(.login-page):not(.display-tv-page) .page-header {
+  margin: 0 !important;
+  padding: 0 !important;
+  gap: 12px;
+}
+
+body:not(.login-page):not(.display-tv-page) .page-header-title,
+body:not(.login-page):not(.display-tv-page) .page-header h1,
+body:not(.login-page):not(.display-tv-page) .page-title {
+  font-size: var(--fs-page-title) !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em !important;
+  line-height: 1.25 !important;
+  margin: 0 !important;
+}
+
+body:not(.login-page):not(.display-tv-page) .page-breadcrumb,
+body:not(.login-page):not(.display-tv-page) .page-subtitle,
+body:not(.login-page):not(.display-tv-page) .breadcrumb {
+  font-size: var(--fs-meta) !important;
+  color: var(--simrs-muted, #627D98) !important;
+}
+
+/* Kartu & Panel: Padding Lega, Judul Ramping */
+body:not(.login-page):not(.display-tv-page) .card,
+body:not(.login-page):not(.display-tv-page) .panel {
+  border-radius: 16px !important;
+}
+
+body:not(.login-page):not(.display-tv-page) .card:not(.card-panel):not(.kpi-card):not(.stat-card):not(.patient-card-pad) {
+  padding: var(--space-card-y) var(--space-card-x);
+}
+
+body:not(.login-page):not(.display-tv-page) .card-header,
+body:not(.login-page):not(.display-tv-page) .card-header-clean,
+body:not(.login-page):not(.display-tv-page) .card-header-blue {
+  padding: 16px var(--space-card-x) 12px !important;
+  font-size: var(--fs-card-title) !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em !important;
+}
+
+body:not(.login-page):not(.display-tv-page) .card-header h2,
+body:not(.login-page):not(.display-tv-page) .card-header h3,
+body:not(.login-page):not(.display-tv-page) .card-header-clean h2,
+body:not(.login-page):not(.display-tv-page) .card-header-clean h3,
+body:not(.login-page):not(.display-tv-page) .card-header-blue h2,
+body:not(.login-page):not(.display-tv-page) .card-header-blue h3,
+body:not(.login-page):not(.display-tv-page) .card-title,
+body:not(.login-page):not(.display-tv-page) .card > h3 {
+  font-size: var(--fs-card-title) !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em !important;
+}
+
+body:not(.login-page):not(.display-tv-page) .card-panel-body,
+body:not(.login-page):not(.display-tv-page) .card-body,
+body:not(.login-page):not(.display-tv-page) .panel-body {
+  padding: 14px var(--space-card-x) 20px;
+}
+
+/* ==========================================================================
+   2. KONTROL FORM, TOMBOL, TABEL, BADGE & MODAL (RAMPING + RUANG LEGA)
+   ========================================================================== */
+body:not(.login-page):not(.display-tv-page):not(.role-apm_kiosk) label,
+body:not(.login-page):not(.display-tv-page):not(.role-apm_kiosk) .form-label {
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  color: var(--simrs-body, #334E68);
+  margin-bottom: 5px;
+}
+
+body:not(.login-page):not(.display-tv-page) .form-field,
+body:not(.login-page):not(.display-tv-page) .form-group {
+  margin-bottom: 12px;
+}
+
+body:not(.login-page):not(.display-tv-page):not(.role-apm_kiosk) input[type="text"],
+body:not(.login-page):not(.display-tv-page):not(.role-apm_kiosk) input[type="search"],
+body:not(.login-page):not(.display-tv-page):not(.role-apm_kiosk) input[type="email"],
+body:not(.login-page):not(.display-tv-page):not(.role-apm_kiosk) input[type="number"],
+body:not(.login-page):not(.display-tv-page):not(.role-apm_kiosk) input[type="date"],
+body:not(.login-page):not(.display-tv-page):not(.role-apm_kiosk) input[type="time"],
+body:not(.login-page):not(.display-tv-page):not(.role-apm_kiosk) input[type="password"],
+body:not(.login-page):not(.display-tv-page):not(.role-apm_kiosk) .input,
+body:not(.login-page):not(.display-tv-page):not(.role-apm_kiosk) .form-control,
+body:not(.login-page):not(.display-tv-page):not(.role-apm_kiosk) .simrs-input-pill {
+  height: var(--h-control) !important;
+  min-height: var(--h-control) !important;
+  padding: 6px 12px !important;
+  font-size: var(--fs-control) !important;
+  border-radius: 9px !important;
+}
+
+body:not(.login-page):not(.display-tv-page) textarea,
+body:not(.login-page):not(.display-tv-page) textarea.input {
+  height: auto !important;
+  min-height: 76px !important;
+  padding: 10px 12px !important;
+  font-size: var(--fs-control) !important;
+  line-height: 1.6 !important;
+  border-radius: 10px !important;
+}
+
+body:not(.login-page):not(.display-tv-page):not(.role-apm_kiosk) .btn,
+body:not(.login-page):not(.display-tv-page):not(.role-apm_kiosk) button.btn-primary,
+body:not(.login-page):not(.display-tv-page):not(.role-apm_kiosk) button.btn-secondary,
+body:not(.login-page):not(.display-tv-page):not(.role-apm_kiosk) button.btn-danger,
+body:not(.login-page):not(.display-tv-page):not(.role-apm_kiosk) button.btn-success,
+body:not(.login-page):not(.display-tv-page):not(.role-apm_kiosk) button.btn-outline,
+body:not(.login-page):not(.display-tv-page):not(.role-apm_kiosk) a.btn {
+  height: var(--h-btn);
+  min-height: var(--h-btn);
+  padding: 0 14px;
+  font-size: 12px;
+  border-radius: 9px;
+  gap: 6px;
+}
+
+body:not(.login-page):not(.display-tv-page):not(.role-apm_kiosk) .btn-sm {
+  height: 29px !important;
+  min-height: 29px !important;
+  padding: 0 10px !important;
+  font-size: 11.5px !important;
+}
+
+/* Tabel Lega & Mudah Dipindai */
+body:not(.login-page):not(.display-tv-page) table {
+  font-size: var(--fs-body) !important;
+}
+
+body:not(.login-page):not(.display-tv-page) table thead th {
+  font-size: var(--fs-table-head) !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.045em !important;
+  padding: 10px 15px !important;
+  line-height: 1.3 !important;
+}
+
+body:not(.login-page):not(.display-tv-page) table tbody td {
+  font-size: var(--fs-body) !important;
+  padding: 11px 15px !important;
+  line-height: 1.48 !important;
+}
+
+body:not(.login-page):not(.display-tv-page) .badge {
+  font-size: var(--fs-badge) !important;
+  padding: 3px 9px !important;
+  line-height: 1.3 !important;
+  border-radius: 7px !important;
+}
+
+body:not(.login-page):not(.display-tv-page) .simrs-text-link,
+body:not(.login-page):not(.display-tv-page) .card-header a:not(.btn):not(.badge),
+body:not(.login-page):not(.display-tv-page) .card-header-clean a:not(.btn):not(.badge),
+body:not(.login-page):not(.display-tv-page) .card-header-blue a:not(.btn):not(.badge),
+body:not(.login-page):not(.display-tv-page) .kpi-card a,
+body:not(.login-page):not(.display-tv-page) .stat-card a {
+  font-size: 12px !important;
+}
+
+/* Modal Rapi & Lega */
+body:not(.login-page):not(.display-tv-page) .modal,
+body:not(.login-page):not(.display-tv-page) .modal-content,
+body:not(.login-page):not(.display-tv-page) .modal-box {
+  border-radius: 16px !important;
+}
+body:not(.login-page):not(.display-tv-page) .modal-header h3,
+body:not(.login-page):not(.display-tv-page) .modal-title {
+  font-size: 15px !important;
+  font-weight: 700 !important;
+}
+body:not(.login-page):not(.display-tv-page) .modal-body {
+  padding: 16px 22px 20px !important;
+  font-size: var(--fs-body) !important;
+}
+
+/* Alert lebih halus & tidak padat */
+body:not(.login-page):not(.display-tv-page) .alert {
+  padding: 11px 16px !important;
+  font-size: var(--fs-body) !important;
+  border-radius: 11px !important;
+}
+
+/* ==========================================================================
+   3. ROLE ADMIN — Dashboard, Laporan, 10 Master & 4 Monitoring Klinis
+   ========================================================================== */
+body:not(.login-page):not(.display-tv-page) .stats-grid,
+body:not(.login-page):not(.display-tv-page) .stats-grid-4 {
+  gap: var(--space-grid) !important;
+}
+
+body:not(.login-page):not(.display-tv-page) .kpi-card,
+body:not(.login-page):not(.display-tv-page) .stat-card {
+  padding: 16px 18px !important;
+  border-radius: 15px !important;
+  gap: 8px !important;
+}
+
+body:not(.login-page):not(.display-tv-page) .kpi-card .kpi-top {
+  font-size: 12px !important;
+  font-weight: 600 !important;
+}
+
+body:not(.login-page):not(.display-tv-page) .kpi-card .kpi-top svg {
+  width: 17px !important;
+  height: 17px !important;
+}
+
+body:not(.login-page):not(.display-tv-page) .kpi-card .kpi-number,
+body:not(.login-page):not(.display-tv-page) .stat-card .stat-num,
+body:not(.login-page):not(.display-tv-page) .simrs-num {
+  font-variant-numeric: tabular-nums;
+}
+
+body:not(.login-page):not(.display-tv-page) .kpi-card .kpi-number,
+body:not(.login-page):not(.display-tv-page) .stat-card .stat-num {
+  font-size: var(--fs-kpi-num) !important;
+  line-height: 1.1 !important;
+  letter-spacing: -0.025em !important;
+}
+
+body:not(.login-page):not(.display-tv-page) .kpi-card .kpi-unit {
+  font-size: 11.5px !important;
+}
+
+body:not(.login-page):not(.display-tv-page) .sla-split-grid {
+  gap: var(--space-section) !important;
+}
+
+body:not(.login-page):not(.display-tv-page) .simrs-toolbar-inline {
+  gap: 10px !important;
+}
+
+/* ==========================================================================
+   4. ROLE ADMISI — Loket Admisi, Skrining Visual & Data Pasien
+   ========================================================================== */
+body:not(.login-page):not(.display-tv-page) .admisi-split-grid {
+  gap: var(--space-section) !important;
+}
+
+body:not(.login-page):not(.display-tv-page) #currentTicketCode {
+  font-size: 32px !important;
+  line-height: 1.1 !important;
+  letter-spacing: -0.025em !important;
+}
+
+body:not(.login-page):not(.display-tv-page) .sv-card-title {
+  font-size: var(--fs-card-title) !important;
+}
+
+body:not(.login-page):not(.display-tv-page) .sv-check-row {
+  padding: 11px 13px !important;
+  font-size: 12px !important;
+  line-height: 1.45 !important;
+}
+
+/* ==========================================================================
+   5. ROLE PERAWAT, DOKTER & APOTEKER — Clinical Workspaces
+   ========================================================================== */
+body:not(.login-page):not(.display-tv-page) .perawat-split-grid,
+body:not(.login-page):not(.display-tv-page) .doc-split-grid,
+body:not(.login-page):not(.display-tv-page) .farmasi-split-grid {
+  gap: var(--space-section) !important;
+}
+
+body:not(.login-page):not(.display-tv-page) .nurse-queue-body,
+body:not(.login-page):not(.display-tv-page) .rx-queue-body {
+  padding: 14px 18px 18px !important;
+}
+
+body:not(.login-page):not(.display-tv-page) .nurse-queue-table th,
+body:not(.login-page):not(.display-tv-page) .nurse-queue-table td,
+body:not(.login-page):not(.display-tv-page) .rx-queue-table th,
+body:not(.login-page):not(.display-tv-page) .rx-queue-table td {
+  padding: 9px 9px !important;
+  font-size: 12px !important;
+}
+
+body:not(.login-page):not(.display-tv-page) .rx-strip-stats {
+  gap: var(--space-grid) !important;
+}
+
+body:not(.login-page):not(.display-tv-page) .rx-stat-tile {
+  padding: 14px 18px !important;
+  border-radius: 15px !important;
+}
+
+body:not(.login-page):not(.display-tv-page) .rx-stat-tile .num {
+  font-size: 22px !important;
+}
+
+body:not(.login-page):not(.display-tv-page) .rx-stat-tile .lbl {
+  font-size: 11.5px !important;
+}
+
+body:not(.login-page):not(.display-tv-page) #stickyRiskBanner {
+  padding: 10px 16px !important;
+  font-size: 12px !important;
+  line-height: 1.45 !important;
+  margin-bottom: 0 !important;
+}
+
+body:not(.login-page):not(.display-tv-page) .doc-tab-btn {
+  font-size: 11.5px !important;
+  padding: 0 12px !important;
+}
+
+body:not(.login-page):not(.display-tv-page) #tab_soap textarea {
+  min-height: 82px !important;
+  font-size: 12.5px !important;
+  line-height: 1.65 !important;
+}
+
+/* ==========================================================================
+   6. ROLE APM_KIOSK — Sentuh >= 48px (NFR-06) dengan Whitespace Lega
+   ========================================================================== */
+body.role-apm_kiosk main {
+  padding: 28px 32px !important;
+  gap: 24px !important;
+}
+
+body.role-apm_kiosk .content {
+  padding: 24px 28px 36px !important;
+  gap: 22px;
+  display: flex;
+  flex-direction: column;
+}
+
+body.role-apm_kiosk .kiosk-panel {
+  padding: 28px 32px !important;
+  border-radius: 18px !important;
+}
+
+body.role-apm_kiosk .kiosk-title {
+  font-size: 22px !important;
+}
+
+body.role-apm_kiosk .kiosk-sub {
+  font-size: 14.5px !important;
+  line-height: 1.55 !important;
+  margin-bottom: 20px !important;
+}
+
+body.role-apm_kiosk button,
+body.role-apm_kiosk .btn,
+body.role-apm_kiosk .kiosk-btn,
+body.role-apm_kiosk input,
+body.role-apm_kiosk .simrs-dd-trigger {
+  min-height: 48px;
+}
+
+body.role-apm_kiosk input,
+body.role-apm_kiosk .simrs-dd-trigger {
+  font-size: 14.5px;
+}
+
+/* ==========================================================================
+   7. ROLE PASIEN — Portal E-Pasien (Desktop & Mobile 390px)
+   ========================================================================== */
+body.role-pasien .patient-layout-shell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-section);
+}
+
+body.role-pasien .ep-hero-banner {
+  padding: 24px 28px !important;
+  border-radius: 18px !important;
+}
+
+body.role-pasien .ep-hero-title {
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+  margin: 0 0 6px !important;
+}
+
+body.role-pasien .ep-hero-sub {
+  font-size: 12.5px !important;
+  line-height: 1.55 !important;
+  margin: 0 0 16px !important;
+}
+
+body.role-pasien .ep-hero-cta {
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 18px !important;
+  font-size: 12.5px !important;
+}
+
+body.role-pasien .patient-layout-grid {
+  gap: var(--space-section) !important;
+}
+
+body.role-pasien .patient-card-pad {
+  padding: 20px 22px !important;
+}
+
+body.role-pasien #cardKodeBooking,
+body.role-pasien #stKode {
+  font-size: 22px !important;
+  letter-spacing: -0.02em !important;
+}
+
+/* Footer halaman halus & tidak menempel */
+body:not(.login-page):not(.display-tv-page) footer,
+body:not(.login-page):not(.display-tv-page) .app-footer {
+  font-size: 11px !important;
+  padding: 14px var(--space-page-x) 20px !important;
+  color: var(--simrs-muted, #627D98) !important;
+}
+
+/* Selaraskan posisi launcher ? Panduan (sejajar simrs-onboarding.css) */
+body:not(.login-page):not(.display-tv-page) .simrs-tour-launcher {
+  right: 54px !important;
+  bottom: 14px !important;
+}
+
+/* ==========================================================================
+   8. RESPONSIF TABLET & MOBILE (<= 900px, termasuk PASIEN 390px)
+   ========================================================================== */
+@media (max-width: 900px) {
+  :root {
+    --space-page-x: 16px;
+    --space-page-y: 16px;
+    --space-section: 16px;
+    --space-grid: 14px;
+    --space-card-x: 16px;
+    --space-card-y: 14px;
+  }
+
+  body.role-pasien .ep-hero-banner {
+    padding: 20px 18px !important;
+  }
+
+  body.role-pasien .btn,
+  body.role-pasien input,
+  body.role-pasien .simrs-dd-trigger {
+    min-height: 42px !important;
+    font-size: 13px !important;
+  }
+
+  body.role-pasien .patient-card-pad {
+    padding: 16px !important;
+  }
+}

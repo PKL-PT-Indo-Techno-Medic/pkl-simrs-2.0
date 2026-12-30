@@ -60,11 +60,12 @@ $spriteUrl = base_url('assets/icons/simrs-icons.svg?v=1');
     <link rel="stylesheet" href="<?= base_url('assets/css/simrs-theme.css?v=2') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/app.css?v=3') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/simrs-revision-clean.css?v=1') ?>">
-    <link rel="stylesheet" href="<?= base_url('assets/css/simrs-dropdown.css?v=3') ?>">
-    <link rel="stylesheet" href="<?= base_url('assets/css/simrs-sidebar-hover.css?v=3') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/simrs-dropdown.css?v=4') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/simrs-sidebar-hover.css?v=4') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/simrs-responsive-roles.css?v=1') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/simrs-scale-airy.css?v=1') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/patient-responsive.css?v=5') ?>">
-    <link rel="stylesheet" href="<?= base_url('assets/css/simrs-onboarding.css?v=3') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/simrs-onboarding.css?v=4') ?>">
 </head>
 <body class="<?= esc(implode(' ', $bodyClasses), 'attr') ?>" data-simrs-role="<?= esc($roleCode, 'attr') ?>">
 <div class="app-shell">
