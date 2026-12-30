@@ -21,8 +21,9 @@ $activeMenuKey = $activeMenu ?? 'dashboard';
     <link rel="stylesheet" href="<?= base_url('assets/css/app.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/simrs-dropdown.css?v=1') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/patient-responsive.css?v=3') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/simrs-onboarding.css?v=1') ?>">
 </head>
-<body class="<?= $roleCode === 'PASIEN' ? 'role-pasien' : '' ?>">
+<body class="<?= $roleCode === 'PASIEN' ? 'role-pasien' : '' ?>" data-simrs-role="<?= esc($roleCode, 'attr') ?>">
 <div class="app-shell">
     <!-- Clean White Sidebar Matching Mockup -->
     <aside class="sidebar">
@@ -217,6 +218,7 @@ function toggleMasterMenu() {
 </script>
 <script src="<?= base_url('assets/js/patient-responsive.js?v=3') ?>"></script>
 <script src="<?= base_url('assets/js/epasien-ticket-live.js?v=5') ?>"></script>
+<script src="<?= base_url('assets/js/simrs-onboarding.js?v=1') ?>"></script>
 <?= $this->renderSection('scripts') ?>
 </body>
 </html>

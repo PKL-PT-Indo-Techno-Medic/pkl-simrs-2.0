@@ -137,8 +137,9 @@
         .banner-422 { background: #fee2e2; border-color: #b91c1c; color: #7f1d1d; }
         @media (max-width: 680px) { .grid-2 { grid-template-columns: 1fr; } }
     </style>
+    <link rel="stylesheet" href="<?= base_url('assets/css/simrs-onboarding.css?v=1') ?>">
 </head>
-<body>
+<body class="role-apm_kiosk" data-simrs-role="APM_KIOSK">
 <header>
     <div style="display:flex;align-items:center;gap:12px;">
         <img src="<?= base_url('assets/img/logo-anu-medicine.svg?v=2') ?>" alt="Logo Anu Medicine Internasional" width="38" height="38" style="display:block;border-radius:9px;flex-shrink:0;">
@@ -263,6 +264,7 @@
      data-skrining-url="<?= esc(base_url('api/apm/skrining-visual'), 'attr') ?>"></div>
 <script src="<?= base_url('assets/js/simrs-ajax.js?v=1') ?>"></script>
 <script src="<?= base_url('assets/js/admin-table.js') ?>"></script>
+<script src="<?= base_url('assets/js/simrs-onboarding.js?v=1') ?>"></script>
 <script>
 const esc = SimrsAdmin.escapeHtml;
 const apmCfg = document.getElementById('apmConfig').dataset;
