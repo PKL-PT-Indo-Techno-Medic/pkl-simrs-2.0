@@ -141,7 +141,7 @@
                 <div class="form-field">
                     <label for="kompZatId">Zat Aktif</label>
                     <select id="kompZatId" class="select" required>
-                        <option value="">-- Pilih Zat Aktif --</option>
+                        <option value="">Pilih Zat Aktif</option>
                         <?php foreach ($zatAktifList as $z): ?>
                             <option value="<?= esc((string) $z['zat_aktif_id']) ?>"><?= esc($z['nama_zat']) ?> (<?= esc($z['kode_atc'] ?? '-') ?>)</option>
                         <?php endforeach; ?>

@@ -75,14 +75,14 @@
                     </div>
                     <input type="text" id="eskPasienSearch" class="input" placeholder="Ketik minimal 2 karakter (No. RM, NIK 16 digit, No. BPJS, atau Nama)...">
                     <select id="eskPasienId" name="pasien_id" class="select" required style="margin-top:6px;">
-                        <option value="">-- Pilih Hasil Pencarian Pasien --</option>
+                        <option value="">Pilih Hasil Pencarian Pasien</option>
                     </select>
                 </div>
 
                 <div class="form-field full">
                     <label for="eskJadwalId">Jadwal Dokter &amp; Poliklinik *</label>
                     <select id="eskJadwalId" name="jadwal_dokter_id" class="select" required>
-                        <option value="">-- Pilih Jadwal Praktik --</option>
+                        <option value="">Pilih Jadwal Praktik</option>
                         <?php
                         $hariMap = [1 => 'Senin', 2 => 'Selasa', 3 => 'Rabu', 4 => 'Kamis', 5 => 'Jumat', 6 => 'Sabtu', 7 => 'Minggu'];
                         foreach ($jadwals as $j):
@@ -572,7 +572,7 @@ document.getElementById('eskPasienSearch').addEventListener('input', SimrsAjax.d
     const rows = res.json?.data || [];
     const sel = document.getElementById('eskPasienId');
     if (!rows.length) {
-        sel.innerHTML = '<option value="">-- Pasien tidak ditemukan (klik + Pasien Baru di atas) --</option>';
+        sel.innerHTML = '<option value="">Pasien tidak ditemukan (klik + Pasien Baru di atas)</option>';
         return;
     }
     sel.innerHTML = rows.map((p) => {

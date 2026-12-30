@@ -160,14 +160,14 @@
                     <label for="mergeSourceQuery">1. Cari Pasien Sumber / Duplikat (mis. pasien darurat tanpa NIK) *</label>
                     <input type="text" id="mergeSourceQuery" class="input" placeholder="Ketik No. RM atau Nama...">
                     <select id="mergeSourceId" class="select" required style="margin-top:6px;">
-                        <option value="">-- Pilih No. RM Sumber --</option>
+                        <option value="">Pilih No. RM Sumber</option>
                     </select>
                 </div>
                 <div class="form-field">
                     <label for="mergeTargetQuery">2. Cari Pasien Target / Utama (No. RM Permanen) *</label>
                     <input type="text" id="mergeTargetQuery" class="input" placeholder="Ketik No. RM, NIK, atau Nama...">
                     <select id="mergeTargetId" class="select" required style="margin-top:6px;">
-                        <option value="">-- Pilih No. RM Target --</option>
+                        <option value="">Pilih No. RM Target</option>
                     </select>
                 </div>
                 <div class="form-field">
@@ -388,7 +388,7 @@ async function populateMergeSelect(queryInputId, selectId, cancelKey) {
     if (res.aborted || !res.ok) return;
     const rows = res.json?.data || [];
     const sel = document.getElementById(selectId);
-    sel.innerHTML = '<option value="">-- Pilih Pasien --</option>' + rows.map((p) =>
+    sel.innerHTML = '<option value="">Pilih Pasien</option>' + rows.map((p) =>
         `<option value="${Number(p.id)}">${SimrsAjax.esc(p.no_rm)} - ${SimrsAjax.esc(p.nama_lengkap)} (NIK: ${SimrsAjax.esc(p.nik || 'Darurat/Kosong')})</option>`
     ).join('');
 }

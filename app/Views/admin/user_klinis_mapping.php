@@ -68,7 +68,7 @@
                     <div class="form-field full">
                         <label for="user_id">Akun Nakes *</label>
                         <select id="user_id" class="select" required>
-                            <option value="">-- Pilih Akun --</option>
+                            <option value="">Pilih Akun</option>
                             <?php foreach ($nakesOptions as $u): ?>
                                 <option value="<?= esc((string) $u['id']) ?>"><?= esc($u['kode_role']) ?> - <?= esc($u['nama_lengkap']) ?> (<?= esc($u['username']) ?>)</option>
                             <?php endforeach; ?>
@@ -77,7 +77,7 @@
                     <div class="form-field">
                         <label for="poliklinik_id">Poliklinik Tugas</label>
                         <select id="poliklinik_id" class="select">
-                            <option value="">- Tidak terikat poli (Farmasi) -</option>
+                            <option value="">Tidak terikat poli (Farmasi)</option>
                             <?php foreach ($poliOptions as $p): ?>
                                 <option value="<?= esc((string) $p['id']) ?>"><?= esc($p['nama_poli']) ?></option>
                             <?php endforeach; ?>
@@ -86,7 +86,7 @@
                     <div class="form-field">
                         <label for="dokter_id">Dokter Tertaut (Khusus DOKTER)</label>
                         <select id="dokter_id" class="select">
-                            <option value="">- Tidak tertaut dokter -</option>
+                            <option value="">Tidak tertaut dokter</option>
                             <?php foreach ($dokterOptions as $d): ?>
                                 <option value="<?= esc((string) $d['id']) ?>"><?= esc($d['nama_dokter']) ?></option>
                             <?php endforeach; ?>

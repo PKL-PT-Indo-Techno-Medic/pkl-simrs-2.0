@@ -86,7 +86,7 @@
                     <div class="form-field full">
                         <label for="dokter_id">Dokter *</label>
                         <select id="dokter_id" class="select" required>
-                            <option value="">-- Pilih Dokter --</option>
+                            <option value="">Pilih Dokter</option>
                             <?php foreach ($dokterOptions as $d): ?>
                                 <option value="<?= esc((string) $d['id'], 'attr') ?>"><?= esc((string) $d['nama_dokter']) ?> (<?= esc((string) ($d['kode_dokter_rs'] ?? $d['kode_dokter'] ?? '-')) ?>)</option>
                             <?php endforeach; ?>
@@ -95,7 +95,7 @@
                     <div class="form-field full">
                         <label for="poliklinik_id">Poliklinik *</label>
                         <select id="poliklinik_id" class="select" required>
-                            <option value="">-- Pilih Poliklinik --</option>
+                            <option value="">Pilih Poliklinik</option>
                             <?php foreach ($poliOptions as $p): ?>
                                 <?php
                                 $zonaRaw   = (string) ($p['zona_layanan'] ?? '');

@@ -52,7 +52,7 @@ $isPasienRole = strtoupper((string) ($currentUser['kode_role'] ?? '')) === 'PASI
                         <label for="portalPasienSearch">Pasien (Preview Mode <?= esc($currentUser['kode_role'] ?? '') ?> - Cari No. RM / Nama)</label>
                         <input type="text" id="portalPasienSearch" class="input" placeholder="Ketik minimal 2 huruf, misal: Siti">
                         <select id="portalPasienId" class="select" style="margin-top:6px;">
-                            <option value="">-- Pilih Pasien --</option>
+                            <option value="">Pilih Pasien</option>
                         </select>
                     </div>
                 <?php else: ?>
@@ -153,7 +153,7 @@ if (!isPasienRole) {
         if (res.aborted || !res.ok) return;
         const rows = res.json?.data || [];
         const sel = document.getElementById('portalPasienId');
-        sel.innerHTML = '<option value="">-- Pilih Pasien --</option>' + rows.map((p) =>
+        sel.innerHTML = '<option value="">Pilih Pasien</option>' + rows.map((p) =>
             `<option value="${Number(p.id)}">${SimrsAjax.esc(p.no_rm)} - ${SimrsAjax.esc(p.nama_lengkap)}</option>`
         ).join('');
     }, 250));

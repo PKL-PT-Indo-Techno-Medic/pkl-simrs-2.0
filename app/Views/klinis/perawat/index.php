@@ -145,7 +145,7 @@
                     <div class="form-field">
                         <label for="status_konfirmasi_alergi">Konfirmasi Eksplisit Alergi *</label>
                         <select id="status_konfirmasi_alergi" class="select" required onchange="toggleAllergyBox()">
-                            <option value="">-- Wajib Pilih --</option>
+                            <option value="">Wajib Pilih</option>
                             <option value="TIDAK_ADA_ALERGI">Tidak Ada Alergi</option>
                             <option value="ADA_ALERGI">Ada Alergi</option>
                             <option value="TIDAK_DIKETAHUI_PASIEN">Tidak Diketahui Pasien</option>
@@ -155,7 +155,7 @@
                         <label for="zatSearchInput">Autocomplete Zat Aktif / Grup Alergi Silang</label>
                         <div style="display:flex;gap:8px;margin-bottom:6px;">
                             <input type="text" id="zatSearchInput" class="input" placeholder="Ketik Amoxicillin, NSAID, Penisilin..." oninput="searchZatAktif()">
-                            <select id="zatSearchResult" class="select"><option value="">-- Pilih Zat / Grup --</option></select>
+                            <select id="zatSearchResult" class="select"><option value="">Pilih Zat / Grup</option></select>
                             <button type="button" class="btn btn-outline btn-sm" onclick="addAllergyItem()">+ Tambah</button>
                         </div>
                         <div id="allergySelectedList" style="font-size:13px;"></div>
@@ -167,7 +167,7 @@
                     <div class="form-field">
                         <label for="status_hamil">Status Hamil (Wajib Wanita 12–55 th) *</label>
                         <select id="status_hamil" class="select">
-                            <option value="">-- Pilih --</option>
+                            <option value="">Pilih</option>
                             <option value="TIDAK">Tidak</option>
                             <option value="YA">Ya</option>
                             <option value="TIDAK_DIKETAHUI">Tidak Diketahui</option>
@@ -176,7 +176,7 @@
                     <div class="form-field">
                         <label for="status_menyusui">Status Menyusui (Wajib Wanita 12–55 th) *</label>
                         <select id="status_menyusui" class="select">
-                            <option value="">-- Pilih --</option>
+                            <option value="">Pilih</option>
                             <option value="TIDAK">Tidak</option>
                             <option value="YA">Ya</option>
                             <option value="TIDAK_DIKETAHUI">Tidak Diketahui</option>
@@ -411,7 +411,7 @@ window.searchZatAktif = async () => {
     const q = document.getElementById('zatSearchInput').value.trim();
     const res = await SimrsAdmin.apiRequest(`${BASE_API}/zat-aktif/search?q=${encodeURIComponent(q)}`);
     const sel = document.getElementById('zatSearchResult');
-    sel.innerHTML = '<option value="">-- Pilih Zat / Grup --</option>' + (res.data || []).map(z =>
+    sel.innerHTML = '<option value="">Pilih Zat / Grup</option>' + (res.data || []).map(z =>
         `<option value="${Number(z.zat_aktif_id)}" data-nama="${esc(z.nama_zat)}" data-grup="${esc(z.kelompok_alergi_silang || '')}">${esc(z.nama_zat)} ${z.kelompok_alergi_silang ? `[${esc(z.kelompok_alergi_silang)}]` : ''}</option>`
     ).join('');
 };

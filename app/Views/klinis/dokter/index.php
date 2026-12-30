@@ -59,7 +59,7 @@
                     <label>Autocomplete ICD-10 (INA-CBG &amp; iDRG IM) - 1 Primer Wajib + Sekunder</label>
                     <div style="display:flex;gap:8px;margin:6px 0;">
                         <input type="text" id="icdSearchInput" class="input" placeholder="Ketik kode atau diagnosa (mis. I10, ISPA)..." oninput="debouncedSearchIcd()">
-                        <select id="icdSelect" class="select"><option value="">-- Hasil ICD-10 --</option></select>
+                        <select id="icdSelect" class="select"><option value="">Hasil ICD-10</option></select>
                         <select id="icdJenis" class="select" style="max-width:130px;"><option value="PRIMER">PRIMER</option><option value="SEKUNDER">SEKUNDER</option></select>
                         <button type="button" class="btn btn-outline btn-sm" onclick="addDiag()">+ Tambah</button>
                     </div>
@@ -73,7 +73,7 @@
                     <label>Tambah Tindakan Poli (master_tarif_layanan + ICD-9-CM)</label>
                     <div style="display:flex;gap:8px;margin:6px 0;">
                         <input type="text" id="tarifSearchInput" class="input" placeholder="Cari tindakan..." oninput="debouncedSearchTarif()">
-                        <select id="tarifSelect" class="select"><option value="">-- Pilih Tindakan --</option></select>
+                        <select id="tarifSelect" class="select"><option value="">Pilih Tindakan</option></select>
                         <input type="number" id="tarifQty" class="input" value="1" min="1" style="max-width:80px;">
                         <button type="button" class="btn btn-outline btn-sm" onclick="addTindakan()">+ Tambah</button>
                     </div>
@@ -83,7 +83,7 @@
                     <label>Tambah Bahan Medis Habis Pakai (kunjungan_bhp)</label>
                     <div style="display:flex;gap:8px;margin:6px 0;">
                         <input type="text" id="bhpSearchInput" class="input" placeholder="Cari Spuit, Kasa..." oninput="debouncedSearchBhp()">
-                        <select id="bhpSelect" class="select"><option value="">-- Pilih BHP --</option></select>
+                        <select id="bhpSelect" class="select"><option value="">Pilih BHP</option></select>
                         <input type="number" id="bhpQty" class="input" value="1" min="1" style="max-width:80px;">
                         <button type="button" class="btn btn-outline btn-sm" onclick="addBhp()">+ Tambah</button>
                     </div>
@@ -97,7 +97,7 @@
                     <label>Tambah Item Obat Non-Racikan</label>
                     <div class="form-grid" style="margin-top:6px;">
                         <div class="form-field full"><input type="text" id="obatSearchInput" class="input" placeholder="Cari nama obat / KFA..." oninput="debouncedSearchObat()"></div>
-                        <div class="form-field full"><select id="obatSelect" class="select"><option value="">-- Pilih Obat --</option></select></div>
+                        <div class="form-field full"><select id="obatSelect" class="select"><option value="">Pilih Obat</option></select></div>
                         <div class="form-field"><label>Dosis/Pakai (mg)</label><input type="number" id="rxDosis" class="input" value="500" min="0" step="0.1"></div>
                         <div class="form-field"><label>Frek/Hari</label><input type="number" id="rxFrek" class="input" value="3" min="1"></div>
                         <div class="form-field"><label>Signa Terstruktur</label><input type="text" id="rxSigna" class="input" value="3x1 sesudah makan"></div>
