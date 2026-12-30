@@ -646,16 +646,17 @@ document.getElementById('eskalasiForm').addEventListener('submit', async (e) => 
     }
 });
 
-// Skrining Visual & Risiko Cepat (APK/PPI, non-klinis)
+// Skrining Cepat (APK/PPI, non-klinis)
 const svGawat   = document.getElementById('svGawat');
 const svInfeksi = document.getElementById('svInfeksi');
 const svLemah   = document.getElementById('svLemah');
 const svLuka    = document.getElementById('svLuka');
+const svNormal  = document.getElementById('svNormal');
 const svCatatan = document.getElementById('svCatatan');
-const svBadge   = document.getElementById('svBadge');
 const svRegIdEl = document.getElementById('svRegistrasiId');
 const svTarget  = document.getElementById('svTargetMeta');
 const svFb      = document.getElementById('svFeedback');
+const svRiskInputs = [svGawat, svInfeksi, svLemah, svLuka];
 
 function setSkriningTarget(regId, kodeBooking, noAntrean) {
     if (!svRegIdEl) return;
@@ -667,21 +668,18 @@ function setSkriningTarget(regId, kodeBooking, noAntrean) {
     }
 }
 
-function updateSvPreviewBadge() {
-    if (!svBadge) return;
-    if (svGawat.checked) {
-        svBadge.textContent = 'MERAH - Rekomendasi IGD';
-        svBadge.style.cssText = 'padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;';
-    } else if (svInfeksi.checked || svLemah.checked || svLuka.checked) {
-        svBadge.textContent = svInfeksi.checked ? 'KUNING - Isolasi PPI / Prioritas' : 'KUNING - Prioritas Perawat';
-        svBadge.style.cssText = 'padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap;background:#fffbeb;color:#b45309;border:1px solid #fde68a;';
-    } else {
-        svBadge.textContent = 'HIJAU - Reguler';
-        svBadge.style.cssText = 'padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;';
+// Normal saling meniadakan dengan opsi risiko lainnya
+svNormal?.addEventListener('change', () => {
+    if (svNormal.checked) {
+        svRiskInputs.forEach((el) => { if (el) el.checked = false; });
     }
-}
+});
 
-[svGawat, svInfeksi, svLemah, svLuka].forEach((el) => el?.addEventListener('change', updateSvPreviewBadge));
+svRiskInputs.forEach((el) => el?.addEventListener('change', () => {
+    if (el.checked && svNormal) {
+        svNormal.checked = false;
+    }
+}));
 
 async function submitSkriningVisual(confirmOverride = false, autoFromSubmit = false) {
     const regId = Number(svRegIdEl?.value || 0);

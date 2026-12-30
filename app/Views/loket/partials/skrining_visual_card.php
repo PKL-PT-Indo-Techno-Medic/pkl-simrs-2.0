@@ -14,11 +14,6 @@
     color: var(--text-main, #1e293b);
     letter-spacing: -0.01em;
 }
-.sv-card-sub {
-    margin: 2px 0 0;
-    font-size: 12px;
-    color: var(--text-muted, #64748b);
-}
 .sv-target-meta {
     font-size: 11.5px;
     color: #0f766e;
@@ -73,6 +68,10 @@
     background: #d97706;
     border-color: #d97706;
 }
+.sv-check-input[data-tone="success"]:checked {
+    background: #16a34a;
+    border-color: #16a34a;
+}
 .sv-check-input:checked::after {
     content: "";
     position: absolute;
@@ -114,26 +113,14 @@
     align-items: center;
     flex-wrap: wrap;
 }
-.sv-badge {
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-size: 11.5px;
-    font-weight: 600;
-    white-space: nowrap;
-    background: #ecfdf5;
-    color: #047857;
-    border: 1px solid #a7f3d0;
-}
 </style>
 
 <div class="card" id="boxSkriningVisual">
     <div class="sv-card-header">
         <div>
-            <h3 class="sv-card-title">Skrining Visual &amp; Risiko Cepat</h3>
-            <p class="sv-card-sub">Observasi non-klinis (&lt; 10 detik) - bukan TTV atau SOAP</p>
+            <h3 class="sv-card-title">Skrining Cepat</h3>
             <div id="svTargetMeta" class="sv-target-meta"></div>
         </div>
-        <span id="svBadge" class="sv-badge">HIJAU - Reguler</span>
     </div>
 
     <input type="hidden" id="svRegistrasiId" value="">
@@ -168,6 +155,14 @@
             <span class="sv-check-text">
                 <span class="sv-check-label">Luka atau trauma ringan</span>
                 <span class="sv-check-hint">Luka lecet, keseleo, atau pasca jatuh ringan (non-gawat)</span>
+            </span>
+        </label>
+
+        <label class="sv-check-row" for="svNormal">
+            <input type="checkbox" class="sv-check-input" data-tone="success" id="svNormal">
+            <span class="sv-check-text">
+                <span class="sv-check-label">Normal</span>
+                <span class="sv-check-hint">Kondisi stabil, tidak ada tanda gawat, infeksi, atau risiko jatuh</span>
             </span>
         </label>
     </div>
