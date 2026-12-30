@@ -9,7 +9,8 @@
      data-skrining-url="<?= esc(base_url('api/loket/skrining-visual'), 'attr') ?>"
      data-pasien-search-url="<?= esc(base_url('api/pasien/search'), 'attr') ?>"></div>
 <div class="form-grid" style="margin-bottom:18px;align-items:start;">
-    <!-- Panel Kiri: Kontrol Pemanggilan Loket -->
+    <!-- Panel Kiri: Kontrol Pemanggilan Loket + Skrining Visual & Risiko Cepat -->
+    <div style="display:flex;flex-direction:column;gap:18px;min-width:0;">
     <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
             <h3 style="margin:0;">Meja Panggil Petugas Admisi</h3>
@@ -40,6 +41,9 @@
             <button type="button" class="btn btn-outline" style="min-height:48px;border-color:#d97706;color:#b45309;" id="btnSkip" disabled><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg> Lewati (LEWAT)</button>
             <button type="button" class="btn btn-outline" style="min-height:48px;border-color:#0f766e;color:#0f766e;grid-column:1 / -1;" id="btnFinish" disabled><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Selesai Layani</button>
         </div>
+    </div>
+
+    <?= $this->include('loket/partials/skrining_visual_card') ?>
     </div>
 
     <!-- Panel Kanan: Form Registrasi Loket & Eskalasi Multi-Penjamin -->
@@ -267,8 +271,6 @@
                 Daftarkan Pasien &amp; Terbitkan SEP BPJS
             </button>
         </form>
-
-        <?= $this->include('loket/partials/skrining_visual_card') ?>
     </div>
 </div>
 
@@ -669,13 +671,13 @@ function updateSvPreviewBadge() {
     if (!svBadge) return;
     if (svGawat.checked) {
         svBadge.textContent = 'MERAH - Rekomendasi IGD';
-        svBadge.style.cssText = 'padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;';
+        svBadge.style.cssText = 'padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;';
     } else if (svInfeksi.checked || svLemah.checked || svLuka.checked) {
         svBadge.textContent = svInfeksi.checked ? 'KUNING - Isolasi PPI / Prioritas' : 'KUNING - Prioritas Perawat';
-        svBadge.style.cssText = 'padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;background:#fffbeb;color:#b45309;border:1px solid #fde68a;';
+        svBadge.style.cssText = 'padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap;background:#fffbeb;color:#b45309;border:1px solid #fde68a;';
     } else {
         svBadge.textContent = 'HIJAU - Reguler';
-        svBadge.style.cssText = 'padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;';
+        svBadge.style.cssText = 'padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;';
     }
 }
 

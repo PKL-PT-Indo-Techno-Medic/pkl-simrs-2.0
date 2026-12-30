@@ -1,39 +1,182 @@
-<div id="boxSkriningVisual" style="border:1px solid #cbd5e1;border-radius:10px;padding:14px;background:#f8fafc;margin-top:14px;">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px;flex-wrap:wrap;">
+<style>
+.sv-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+}
+.sv-card-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-main, #1e293b);
+    letter-spacing: -0.01em;
+}
+.sv-card-sub {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: var(--text-muted, #64748b);
+}
+.sv-target-meta {
+    font-size: 11.5px;
+    color: #0f766e;
+    margin-top: 4px;
+    font-weight: 600;
+}
+.sv-checklist {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 4px 0 18px;
+}
+.sv-check-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    cursor: pointer;
+    user-select: none;
+    padding: 2px 0;
+}
+.sv-check-input {
+    appearance: none;
+    -webkit-appearance: none;
+    position: relative;
+    flex-shrink: 0;
+    width: 21px;
+    height: 21px;
+    margin: 1px 0 0;
+    border: 1.6px solid #334155;
+    border-radius: 2px;
+    background: #ffffff;
+    cursor: pointer;
+    transition: border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+}
+.sv-check-row:hover .sv-check-input {
+    border-color: #0f172a;
+    background: #f8fafc;
+}
+.sv-check-input:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(30, 136, 229, 0.22);
+}
+.sv-check-input:checked {
+    background: #1e293b;
+    border-color: #1e293b;
+}
+.sv-check-input[data-tone="danger"]:checked {
+    background: #dc2626;
+    border-color: #dc2626;
+}
+.sv-check-input[data-tone="warning"]:checked {
+    background: #d97706;
+    border-color: #d97706;
+}
+.sv-check-input:checked::after {
+    content: "";
+    position: absolute;
+    left: 6px;
+    top: 2px;
+    width: 5px;
+    height: 10px;
+    border: solid #ffffff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+.sv-check-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+.sv-check-label {
+    font-size: 14.5px;
+    font-weight: 500;
+    line-height: 1.35;
+    color: #1e293b;
+    letter-spacing: -0.005em;
+}
+.sv-check-row:has(.sv-check-input:checked) .sv-check-label {
+    font-weight: 600;
+    color: #0f172a;
+}
+.sv-check-hint {
+    font-size: 12px;
+    line-height: 1.4;
+    color: #64748b;
+}
+.sv-footer {
+    border-top: 1px solid var(--border, #e2e8f0);
+    padding-top: 14px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+.sv-badge {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+}
+</style>
+
+<div class="card" id="boxSkriningVisual">
+    <div class="sv-card-header">
         <div>
-            <strong style="font-size:14px;color:#0f172a;">Skrining Visual &amp; Risiko Cepat (Non-Klinis)</strong>
-            <div style="font-size:12px;color:#475569;">Observasi &lt; 10 detik untuk prioritas antrean perawat &amp; isolasi PPI (bukan TTV/SOAP)</div>
-            <div id="svTargetMeta" style="font-size:11.5px;color:#0f766e;margin-top:2px;font-weight:600;"></div>
+            <h3 class="sv-card-title">Skrining Visual &amp; Risiko Cepat</h3>
+            <p class="sv-card-sub">Observasi non-klinis (&lt; 10 detik) - bukan TTV atau SOAP</p>
+            <div id="svTargetMeta" class="sv-target-meta"></div>
         </div>
-        <span id="svBadge" style="padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;">HIJAU - Reguler</span>
+        <span id="svBadge" class="sv-badge">HIJAU - Reguler</span>
     </div>
 
     <input type="hidden" id="svRegistrasiId" value="">
 
-    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px;">
-        <label style="display:flex;gap:8px;align-items:flex-start;padding:9px 10px;border:1px solid #fecaca;background:#fef2f2;border-radius:8px;cursor:pointer;">
-            <input type="checkbox" id="svGawat" style="margin-top:3px;">
-            <span style="font-size:12.5px;color:#991b1b;"><strong>Tanda Gawat Darurat</strong><br>Nyeri dada hebat, sesak berat, perdarahan aktif, penurunan kesadaran</span>
+    <div class="sv-checklist">
+        <label class="sv-check-row" for="svGawat">
+            <input type="checkbox" class="sv-check-input" data-tone="danger" id="svGawat">
+            <span class="sv-check-text">
+                <span class="sv-check-label">Tanda gawat darurat</span>
+                <span class="sv-check-hint">Nyeri dada hebat, sesak berat, perdarahan aktif, penurunan kesadaran</span>
+            </span>
         </label>
-        <label style="display:flex;gap:8px;align-items:flex-start;padding:9px 10px;border:1px solid #fde68a;background:#fffbeb;border-radius:8px;cursor:pointer;">
-            <input type="checkbox" id="svInfeksi" style="margin-top:3px;">
-            <span style="font-size:12.5px;color:#92400e;"><strong>Risiko Infeksi (PPI)</strong><br>Demam tinggi, batuk aktif, atau ruam kulit menular (wajib masker)</span>
+
+        <label class="sv-check-row" for="svInfeksi">
+            <input type="checkbox" class="sv-check-input" data-tone="warning" id="svInfeksi">
+            <span class="sv-check-text">
+                <span class="sv-check-label">Risiko infeksi atau gejala menular (PPI)</span>
+                <span class="sv-check-hint">Demam tinggi, batuk aktif, atau ruam kulit menular (wajib masker)</span>
+            </span>
         </label>
-        <label style="display:flex;gap:8px;align-items:flex-start;padding:9px 10px;border:1px solid #cbd5e1;background:#ffffff;border-radius:8px;cursor:pointer;">
-            <input type="checkbox" id="svLemah" style="margin-top:3px;">
-            <span style="font-size:12.5px;color:#334155;"><strong>Tampak Lemah / Risiko Jatuh</strong><br>Lansia lemah, sulit berjalan, butuh kursi roda / prioritas</span>
+
+        <label class="sv-check-row" for="svLemah">
+            <input type="checkbox" class="sv-check-input" data-tone="warning" id="svLemah">
+            <span class="sv-check-text">
+                <span class="sv-check-label">Tampak lemah atau risiko jatuh</span>
+                <span class="sv-check-hint">Lansia lemah, sulit berjalan, butuh kursi roda atau prioritas</span>
+            </span>
         </label>
-        <label style="display:flex;gap:8px;align-items:flex-start;padding:9px 10px;border:1px solid #cbd5e1;background:#ffffff;border-radius:8px;cursor:pointer;">
-            <input type="checkbox" id="svLuka" style="margin-top:3px;">
-            <span style="font-size:12.5px;color:#334155;"><strong>Luka / Trauma Ringan</strong><br>Luka lecet, keseleo, atau pasca jatuh ringan (non-gawat)</span>
+
+        <label class="sv-check-row" for="svLuka">
+            <input type="checkbox" class="sv-check-input" data-tone="warning" id="svLuka">
+            <span class="sv-check-text">
+                <span class="sv-check-label">Luka atau trauma ringan</span>
+                <span class="sv-check-hint">Luka lecet, keseleo, atau pasca jatuh ringan (non-gawat)</span>
+            </span>
         </label>
     </div>
 
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+    <div class="sv-footer">
         <input type="text" id="svCatatan" class="input" maxlength="255"
-               placeholder="Catatan visual singkat (opsional, mis. sudah diberi masker / pakai kursi roda)"
-               style="flex:1;min-width:200px;">
-        <button type="button" id="btnSimpanSkrining" class="btn btn-primary btn-sm" style="min-height:38px;padding:0 14px;">
+               placeholder="Catatan visual singkat (opsional, mis. sudah diberi masker)"
+               style="flex:1;min-width:180px;">
+        <button type="button" id="btnSimpanSkrining" class="btn btn-primary btn-sm" style="min-height:38px;padding:0 16px;">
             Simpan Skrining
         </button>
     </div>
