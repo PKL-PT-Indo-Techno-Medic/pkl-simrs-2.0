@@ -11,17 +11,20 @@ $isPasienRole = strtoupper((string) ($currentUser['kode_role'] ?? '')) === 'PASI
      data-slots-url="<?= esc(base_url('api/portal/slots'), 'attr') ?>"
      data-booking-url="<?= esc(base_url('api/portal/booking'), 'attr') ?>"></div>
 <div class="patient-layout-shell">
-    <div class="card patient-card-pad" style="margin-bottom:18px;">
-        <div class="patient-header-row" style="margin-bottom:0;">
-            <div>
-                <h3 style="margin:0;">Portal E-Pasien - <?= esc($rsNama) ?></h3>
-                <span style="font-size:13px;color:#475569;">Pendaftaran Rawat Jalan Daring (BPJS maks H-30 | Umum/Asuransi maks H-5)</span>
-            </div>
-            <div class="patient-action-group">
-                <a href="<?= base_url('e-pasien/status') ?>" class="btn btn-outline patient-btn-mobile-full">Cek Status &amp; Pembatalan →</a>
+    <!-- Clinical Teal Hero Banner (Pre Clinic Style + Non-AI Pexels Photo) -->
+    <section class="ep-hero-banner simrs-hero-pattern">
+        <div class="ep-hero-copy">
+            <h3 class="ep-hero-title">Selamat Datang, <?= esc($currentUser['nama_lengkap'] ?? 'Pasien') ?></h3>
+            <p class="ep-hero-sub">Pantau jadwal kontrol dan tiket antreanmu dengan mudah di <?= esc($rsNama) ?>.</p>
+            <div class="ep-hero-actions">
+                <button type="button" class="ep-hero-cta" onclick="document.getElementById('portalPenjamin')?.scrollIntoView({behavior:'smooth', block:'center'})">Daftar Kunjungan</button>
+                <a href="<?= esc(base_url('e-pasien/status')) ?>" class="ep-hero-link">Cek Status &amp; Pembatalan</a>
             </div>
         </div>
-    </div>
+        <div class="ep-hero-media" aria-hidden="true">
+            <img src="<?= esc(base_url('assets/img/hero-clinician.webp?v=1'), 'attr') ?>" alt="" loading="lazy">
+        </div>
+    </section>
 
     <div class="patient-layout-grid">
         <div class="patient-priority-2">
@@ -30,14 +33,14 @@ $isPasienRole = strtoupper((string) ($currentUser['kode_role'] ?? '')) === 'PASI
 
             <!-- Kartu Digital Reservasi (QR Code kode_booking + Estimasi Jam) -->
             <div class="card patient-card-pad" id="digitalCard" style="display:none;max-width:480px;margin-bottom:18px;">
-                <div style="border:2px solid #0f766e;border-radius:12px;padding:20px;text-align:center;">
-                    <div style="font-size:12px;font-weight:700;color:#0f766e;text-transform:uppercase;">Kartu Digital Reservasi E-Pasien</div>
-                    <h3 id="cardKodeBooking" style="margin:6px 0;font-size:24px;">-</h3>
+                <div style="border:1.5px solid var(--simrs-teal, #227C76);border-radius:16px;padding:22px;text-align:center;background:var(--simrs-surface-soft, #F2F8F7);">
+                    <div style="font-size:11.5px;font-weight:700;letter-spacing:0.06em;color:var(--simrs-teal, #227C76);text-transform:uppercase;">Kartu Digital Reservasi E-Pasien</div>
+                    <h3 id="cardKodeBooking" class="simrs-num" style="margin:8px 0;font-size:24px;color:var(--simrs-pine, #0B3536);">-</h3>
                     <div id="cardQrBox" style="display:flex;justify-content:center;margin:12px 0;"></div>
-                    <div id="cardDetails" style="font-size:13px;color:#334155;text-align:left;background:#f8fafc;padding:12px;border-radius:8px;"></div>
-                    <div class="patient-action-group" style="margin-top:12px;justify-content:center;">
-                        <button type="button" class="btn btn-outline btn-sm" onclick="window.print()"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg> Cetak Kartu</button>
-                        <a href="<?= base_url('e-pasien/status') ?>" class="btn btn-primary btn-sm">Cek / Batalkan Reservasi</a>
+                    <div id="cardDetails" style="font-size:13px;color:var(--simrs-body, #3D5455);text-align:left;background:#FFFFFF;border:1px solid var(--simrs-border, #E2EFEF);padding:12px;border-radius:12px;"></div>
+                    <div class="patient-action-group" style="margin-top:14px;justify-content:center;">
+                        <button type="button" class="btn btn-outline btn-sm" onclick="window.print()">Cetak Kartu</button>
+                        <a href="<?= esc(base_url('e-pasien/status')) ?>" class="btn btn-primary btn-sm">Cek / Batalkan Reservasi</a>
                     </div>
                 </div>
             </div>
@@ -105,8 +108,7 @@ $isPasienRole = strtoupper((string) ($currentUser['kode_role'] ?? '')) === 'PASI
 
             <div class="patient-action-group" style="margin-top:6px;">
                 <button type="button" id="btnLoadSlots" class="btn btn-primary patient-btn-mobile-full" style="width:100%;">
-                    <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                    Tampilkan Jadwal &amp; Sisa Kuota Real-Time
+                    Tampilkan Jadwal &amp; Sisa Kuota
                 </button>
             </div>
         </div>

@@ -1,17 +1,17 @@
 <?= $this->extend('layouts/admin') ?>
 
 <?= $this->section('content') ?>
-<!-- Sticky Red Risk Banner (FR-DOC-01) -->
-<div id="stickyRiskBanner" style="display:none;position:sticky;top:0;z-index:40;background:#dc2626;color:#fff;padding:10px 16px;border-radius:8px;margin-bottom:14px;font-weight:700;box-shadow:0 4px 12px rgba(220,38,38,.35);">
-    <span style="display:inline-flex;align-items:center;gap:8px;"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>RISIKO KLINIS PASIEN: <span id="stickyRiskText"></span></span>
+<!-- Sticky Risk Banner (FR-DOC-01: Soft Rose & Amber Clinical Safety) -->
+<div id="stickyRiskBanner" style="display:none;position:sticky;top:8px;z-index:40;background:var(--simrs-danger-bg, #FEF2F2);color:var(--simrs-danger-tx, #991B1B);border:1.5px solid var(--simrs-danger-bd, #FCA5A5);padding:12px 18px;border-radius:14px;margin-bottom:16px;font-weight:600;box-shadow:var(--shadow-card);">
+    <span>PERINGATAN RISIKO KLINIS: <strong id="stickyRiskText"></strong></span>
 </div>
 
-<div class="form-grid" style="grid-template-columns: 0.95fr 1.65fr; align-items:start; gap:16px;">
+<div class="form-grid" style="grid-template-columns: 0.95fr 1.65fr; align-items:start; gap:20px;">
     <!-- PANEL KIRI: ANTREAN PASIEN & PERINGATAN PENDING SIGN -->
     <div class="card card-panel">
-        <div class="card-header-blue">
+        <div class="card-header-clean">
             <span>Antrean Dokter Poliklinik</span>
-            <button type="button" class="btn btn-sm" style="background:#fff;color:#1e88e5;display:inline-flex;align-items:center;gap:5px;" onclick="loadQueue()"><svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg> Segarkan</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="loadQueue()">Segarkan</button>
         </div>
         <div class="card-panel-body">
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
@@ -29,9 +29,9 @@
 
     <!-- PANEL KANAN: SINGLE-PAGE WORKSPACE DOKTER -->
     <div class="card card-panel">
-        <div class="card-header-blue">
-            <span>Single-Page Workspace Pemeriksaan Dokter</span>
-            <span id="autoSaveBadge" class="badge badge-muted">Auto-Save 15d: Siap</span>
+        <div class="card-header-clean">
+            <span>Workspace Pemeriksaan Dokter</span>
+            <span id="autoSaveBadge" class="badge badge-muted simrs-num">Auto-Save 15d: Siap</span>
         </div>
         <div class="card-panel-body" id="wsEmpty"><p style="color:#64748b;margin:0;">Pilih pasien dari antrean di sebelah kiri untuk membuka workspace.</p></div>
 
@@ -125,10 +125,12 @@
             </div>
 
             <!-- TOMBOL FINALISASI TERPISAH (FR-DOC-03) -->
-            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid #e2e8f0;">
-                <button type="button" class="btn btn-outline" style="display:inline-flex;align-items:center;gap:6px;" onclick="saveDraftNow()"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Simpan Draft</button>
-                <button type="button" class="btn btn-primary" style="display:inline-flex;align-items:center;gap:6px;" onclick="finishService()"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Selesai Layanan Poli (Task 5)</button>
-                <button type="button" id="btnSignRme" class="btn btn-warning" style="display:inline-flex;align-items:center;gap:6px;" onclick="signAndLockRme()"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Sign &amp; Lock RME (SHA-256 + TTE)</button>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--simrs-border, #E2EFEF);">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-outline" onclick="saveDraftNow()">Simpan Draft</button>
+                    <button type="button" class="btn simrs-btn-teal-outline" onclick="finishService()">Selesai Layanan Poli (Task 5)</button>
+                </div>
+                <button type="button" id="btnSignRme" class="btn btn-primary" onclick="signAndLockRme()">Sign &amp; Lock RME</button>
             </div>
 
             <!-- ADDENDUM DOKTER -->
@@ -218,7 +220,7 @@ window.openEpisode = async (id) => {
 
     const sv = d.skrining_visual || null;
     const svInfo = sv
-        ? `<div style="margin-top:4px;font-size:12px;color:${sv.tingkat_urgensi === 'MERAH' ? '#b91c1c' : (sv.tingkat_urgensi === 'KUNING' ? '#b45309' : '#047857')};">
+        ? `<div style="margin-top:6px;padding:6px 10px;border-radius:8px;font-size:12px;border:1px solid ${sv.tingkat_urgensi === 'MERAH' ? '#FCA5A5' : (sv.tingkat_urgensi === 'KUNING' ? '#FCD34D' : '#A7E3CE')};background:${sv.tingkat_urgensi === 'MERAH' ? '#FEF2F2' : (sv.tingkat_urgensi === 'KUNING' ? '#FFFBEB' : '#E6F7F1')};color:${sv.tingkat_urgensi === 'MERAH' ? '#991B1B' : (sv.tingkat_urgensi === 'KUNING' ? '#92400E' : '#0F5C47')};">
             <strong>Skrining Visual Awal (${esc(sv.tingkat_urgensi)} - ${esc(sv.sumber_kanal)}):</strong>
             ${sv.perlu_isolasi_ppi ? 'Isolasi PPI (Wajib Masker). ' : ''}
             ${sv.rekomendasi_igd ? 'Rekomendasi IGD. ' : ''}
@@ -411,7 +413,7 @@ function renderCdssModal(cdss) {
     });
     (cdss.unchecked || []).forEach(u => {
         const cleanMsg = String(u.pesan || '').replace(/^TIDAK DIPERIKSA\s*-\s*Data Master KFT Belum Tersedia\s*:?\s*/i, '').trim();
-        html += `<div class="alert alert-warning" style="background:#fef08a;color:#854d0e;border:1px solid #eab308;margin-bottom:8px;display:flex;align-items:flex-start;gap:8px;"><svg class="ui-icon" style="margin-top:2px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span><strong>TIDAK DIPERIKSA - Data Master KFT Belum Tersedia:</strong> ${esc(cleanMsg || u.pesan)}</span></div>`;
+        html += `<div class="alert simrs-alert-warning" style="margin-bottom:8px;"><strong>TIDAK DIPERIKSA (Data Master KFT Belum Tersedia):</strong> ${esc(cleanMsg || u.pesan)}</div>`;
     });
     if (cdss.is_clean_safe) {
         html = '<div class="alert alert-success" style="display:flex;align-items:center;gap:8px;"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span>Seluruh 5 lapis CDSS terpenuhi tanpa peringatan dan data master KFT lengkap.</span></div>';

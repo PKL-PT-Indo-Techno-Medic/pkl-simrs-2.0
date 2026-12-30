@@ -202,11 +202,31 @@ body.role-pasien .content > * {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    flex-wrap: nowrap;
+    gap: 10px;
     padding: 12px 16px;
+    background: #FFFFFF;
+    border: 0;
+    box-shadow: 0 2px 10px rgba(15, 41, 66, 0.05);
   }
 
-  /* Tombol Menu di Topbar (Inherit warna teks & tema bawaan) */
+  body.role-pasien .app-shell > .main-area > header.topbar .topbar-left {
+    display: none;
+  }
+
+  body.role-pasien .app-shell > .main-area > header.topbar .topbar-right {
+    margin-left: auto;
+    gap: 8px;
+  }
+
+  body.role-pasien .app-shell > .main-area > header.topbar .user-name-label {
+    max-width: 150px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Tombol Menu di Topbar */
   body.role-pasien .patient-menu-btn {
     display: inline-flex;
     align-items: center;
@@ -214,13 +234,13 @@ body.role-pasien .content > * {
     gap: 8px;
     min-width: 42px;
     min-height: 42px;
-    padding: 0 12px;
+    padding: 0 14px;
     border-radius: 10px;
-    border: 1px solid rgba(100, 116, 139, 0.28);
-    background: transparent;
-    color: inherit;
+    border: 0;
+    background: #EDF2F8;
+    color: #0F2942;
     font-weight: 600;
-    font-size: 14px;
+    font-size: 13.5px;
     cursor: pointer;
     flex-shrink: 0;
   }
@@ -521,4 +541,124 @@ body.role-pasien main.content a {
 body.role-pasien:not(.patient-drawer-open) .patient-drawer-backdrop {
   display: none;
   pointer-events: none;
+}
+
+/* ==========================================================================
+   Hero Banner Clinical Teal Portal E-Pasien (Pre Clinic Style, Non-AI Photo)
+   Foto disembunyikan pada mobile (< 768px) agar CTA & Tiket QR langsung terlihat.
+   ========================================================================== */
+.ep-hero-banner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(200px, 0.65fr);
+  align-items: center;
+  gap: 20px;
+  border-radius: var(--radius-card, 20px);
+  padding: 26px 30px;
+  margin-bottom: 20px;
+  overflow: hidden;
+  box-shadow: var(--shadow-card, 0 2px 6px rgba(11, 53, 54, 0.03), 0 12px 28px -8px rgba(11, 53, 54, 0.06));
+}
+
+.ep-hero-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ep-hero-title {
+  margin: 0;
+  font-size: clamp(20px, 2.4vw, 26px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  color: #FFFFFF;
+}
+
+.ep-hero-sub {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.9);
+  max-width: 52ch;
+}
+
+.ep-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.ep-hero-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 22px;
+  border: 0;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: var(--simrs-pine, #0B3536);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(11, 53, 54, 0.14);
+  transition: transform 140ms ease, background-color 140ms ease;
+}
+
+.ep-hero-cta:hover {
+  background: #F2F8F7;
+  transform: translateY(-1px);
+}
+
+.ep-hero-link {
+  color: #FFFFFF;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ep-hero-link:hover {
+  color: #E0F2F0;
+}
+
+.ep-hero-media {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-end;
+  height: 170px;
+}
+
+.ep-hero-media img {
+  width: 155px;
+  height: 170px;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  background: #FFFFFF;
+}
+
+@media (max-width: 767px) {
+  .ep-hero-banner {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 20px;
+  }
+
+  .ep-hero-media {
+    display: none;
+  }
+
+  .ep-hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ep-hero-cta {
+    width: 100%;
+  }
 }

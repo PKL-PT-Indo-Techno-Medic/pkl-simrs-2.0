@@ -2,14 +2,13 @@
 
 <?= $this->section('content') ?>
 <div class="card card-panel">
-    <div class="card-header-blue">
-        <span>Master Zat Aktif, Kode ATC &amp; Kelompok Alergi Silang</span>
-        <button type="button" class="btn btn-sm" style="background:#ffffff;color:#1e88e5;" id="btnAdd">+ Tambah Zat Aktif</button>
+    <div class="card-header-clean">
+        <span>Master Zat Aktif, Kode ATC &amp; Alergi Silang</span>
+        <button type="button" class="btn btn-primary btn-sm" id="btnAdd">+ Tambah Zat Aktif</button>
     </div>
     <div class="card-panel-body">
-        <div class="toolbar">
-            <div class="filter-group">
-                <input type="text" id="searchInput" class="input" placeholder="Cari nama zat, kode ATC, grup alergi...">
+        <div class="simrs-toolbar-inline">
+            <input type="text" id="searchInput" class="input simrs-input-pill" placeholder="Cari nama zat, kode ATC, grup alergi...">
                 <select id="filterVerify" class="select">
                     <option value="">Semua Verifikasi KFT</option>
                     <option value="1">Terverifikasi KFT</option>
@@ -19,7 +18,6 @@
                     <option value="20" selected>20 / hal</option>
                     <option value="50">50 / hal</option>
                 </select>
-            </div>
         </div>
         <div class="table-wrap">
             <table>
@@ -39,8 +37,8 @@
         <div class="pagination-bar">
             <span id="metaInfo">Memuat...</span>
             <div class="pagination-controls">
-                <button type="button" class="btn btn-outline btn-sm" id="btnPrev">← Sebelumnya</button>
-                <button type="button" class="btn btn-outline btn-sm" id="btnNext">Berikutnya →</button>
+                <button type="button" class="btn btn-outline btn-sm" id="btnPrev">Sebelumnya</button>
+                <button type="button" class="btn btn-outline btn-sm" id="btnNext">Berikutnya</button>
             </div>
         </div>
     </div>

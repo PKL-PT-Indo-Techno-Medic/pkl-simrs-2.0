@@ -2,20 +2,18 @@
 
 <?= $this->section('content') ?>
 <div class="card card-panel">
-    <div class="card-header-blue">
-        <span>Master ICD-9-CM (Klasifikasi Klinis Tindakan)</span>
-        <button type="button" class="btn btn-sm" style="background:#ffffff;color:#1e88e5;" id="btnAdd">+ Tambah ICD-9-CM</button>
+    <div class="card-header-clean">
+        <span>Master ICD-9-CM</span>
+        <button type="button" class="btn btn-primary btn-sm" id="btnAdd">+ Tambah ICD-9-CM</button>
     </div>
     <div class="card-panel-body">
-        <div class="toolbar">
-            <div class="filter-group">
-                <input type="text" id="searchInput" class="input" placeholder="Cari kode atau deskripsi tindakan...">
+        <div class="simrs-toolbar-inline">
+            <input type="text" id="searchInput" class="input simrs-input-pill" placeholder="Cari kode atau deskripsi tindakan...">
                 <select id="filterVersi" class="select">
                     <option value="">Semua Versi</option>
                     <option value="ICD9_2010">ICD9_2010</option>
                     <option value="ICD9_IM">ICD9_IM</option>
                 </select>
-            </div>
         </div>
         <div class="table-wrap">
             <table>
@@ -34,8 +32,8 @@
         <div class="pagination-bar">
             <span id="metaInfo">Memuat...</span>
             <div class="pagination-controls">
-                <button type="button" class="btn btn-outline btn-sm" id="btnPrev">← Sebelumnya</button>
-                <button type="button" class="btn btn-outline btn-sm" id="btnNext">Berikutnya →</button>
+                <button type="button" class="btn btn-outline btn-sm" id="btnPrev">Sebelumnya</button>
+                <button type="button" class="btn btn-outline btn-sm" id="btnNext">Berikutnya</button>
             </div>
         </div>
     </div>

@@ -2,14 +2,13 @@
 
 <?= $this->section('content') ?>
 <div class="card card-panel">
-    <div class="card-header-blue">
-        <span>Master Referensi TTV Berbasis Ambang Usia (Hari)</span>
-        <button type="button" class="btn btn-sm" style="background:#ffffff;color:#1e88e5;" id="btnAdd">+ Tambah Referensi TTV</button>
+    <div class="card-header-clean">
+        <span>Master Referensi TTV Berbasis Usia</span>
+        <button type="button" class="btn btn-primary btn-sm" id="btnAdd">+ Tambah Referensi TTV</button>
     </div>
     <div class="card-panel-body">
-        <div class="toolbar">
-            <div class="filter-group">
-                <input type="text" id="searchInput" class="input" placeholder="Cari parameter atau satuan...">
+        <div class="simrs-toolbar-inline">
+            <input type="text" id="searchInput" class="input simrs-input-pill" placeholder="Cari parameter atau satuan...">
                 <select id="filterParam" class="select">
                     <option value="">Semua Parameter</option>
                     <option value="SISTOL">SISTOL</option>
@@ -19,7 +18,6 @@
                     <option value="RR">RR</option>
                     <option value="SPO2">SPO2</option>
                 </select>
-            </div>
         </div>
         <div class="table-wrap">
             <table>
@@ -40,8 +38,8 @@
         <div class="pagination-bar">
             <span id="metaInfo">Memuat...</span>
             <div class="pagination-controls">
-                <button type="button" class="btn btn-outline btn-sm" id="btnPrev">← Sebelumnya</button>
-                <button type="button" class="btn btn-outline btn-sm" id="btnNext">Berikutnya →</button>
+                <button type="button" class="btn btn-outline btn-sm" id="btnPrev">Sebelumnya</button>
+                <button type="button" class="btn btn-outline btn-sm" id="btnNext">Berikutnya</button>
             </div>
         </div>
     </div>

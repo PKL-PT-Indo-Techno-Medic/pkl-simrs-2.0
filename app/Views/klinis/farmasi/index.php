@@ -62,13 +62,49 @@
         grid-template-columns: 1fr;
     }
 }
+.rx-strip-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+}
+@media (max-width: 900px) {
+    .rx-strip-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.rx-stat-tile {
+    padding: 14px 18px;
+    border-radius: 16px;
+    border: 1px solid rgba(11, 53, 54, 0.06);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.rx-stat-tile .num {
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+.rx-stat-tile .lbl {
+    font-size: 12px;
+    font-weight: 600;
+    opacity: 0.85;
+}
 </style>
+
+<div class="rx-strip-stats" aria-label="Ringkasan antrean resep">
+    <div class="rx-stat-tile simrs-kpi-indigo"><span class="num" id="rxStatMenunggu">0</span><span class="lbl">Menunggu Telaah</span></div>
+    <div class="rx-stat-tile simrs-kpi-coral"><span class="num" id="rxStatKlarifikasi">0</span><span class="lbl">Perlu Klarifikasi</span></div>
+    <div class="rx-stat-tile simrs-kpi-lime"><span class="num" id="rxStatSiap">0</span><span class="lbl">Siap Serah</span></div>
+    <div class="rx-stat-tile simrs-kpi-mint"><span class="num" id="rxStatSelesai">0</span><span class="lbl">Sudah Diserahkan</span></div>
+</div>
+
 <div class="farmasi-split-grid">
     <!-- ANTREAN RESEP MASUK -->
     <div class="card card-panel">
-        <div class="card-header-blue">
-            <span>Antrean Resep Masuk (Farmasi FEFO)</span>
-            <button type="button" class="btn btn-sm" style="background:#fff;color:#1e88e5;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex-shrink:0;" onclick="loadQueue()"><svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg> Segarkan</button>
+        <div class="card-header-clean">
+            <span>Antrean Resep Masuk</span>
+            <button type="button" class="btn btn-outline btn-sm" onclick="loadQueue()">Segarkan</button>
         </div>
         <div class="card-panel-body rx-queue-body">
             <select id="filterDisp" class="select" style="margin-bottom:10px;width:100%;" onchange="loadQueue()">
@@ -92,8 +128,8 @@
 
     <!-- WORKSPACE DISPENSING APOTEKER -->
     <div class="card card-panel">
-        <div class="card-header-blue">
-            <span>Telaah 3 Aspek, FEFO, Serah + KIE &amp; Retur</span>
+        <div class="card-header-clean">
+            <span>Telaah, Penyiapan FEFO &amp; Serah Obat</span>
             <span id="rxBadge" class="badge badge-muted">Pilih Resep</span>
         </div>
         <div class="card-panel-body" id="rxEmpty"><p style="color:#64748b;margin:0;">Pilih resep di sebelah kiri untuk memulai telaah &amp; penyiapan FEFO.</p></div>
@@ -112,35 +148,35 @@
                 </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
                     <button type="button" id="btnTelaah" class="btn btn-primary btn-sm" onclick="startReview()">1. Mulai Telaah (Task 6)</button>
-                    <button type="button" id="btnKlarifikasi" class="btn btn-warning btn-sm" style="display:inline-flex;align-items:center;gap:6px;" onclick="openClarifyModal()"><svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg> Kirim Klarifikasi ke Dokter</button>
+                    <button type="button" id="btnKlarifikasi" class="btn simrs-btn-warning-soft btn-sm" onclick="openClarifyModal()">Kirim Klarifikasi ke Dokter</button>
                 </div>
             </div>
 
             <!-- FEFO & Serah -->
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
                 <button type="button" id="btnFefoFull" class="btn btn-primary btn-sm" onclick="prepareFefo(false)">2. Siapkan Obat (FEFO Penuh)</button>
-                <button type="button" id="btnFefoPartial" class="btn btn-outline btn-sm" onclick="prepareFefo(true)">2b. Siapkan Sebagian / Beli Luar</button>
-                <button type="button" id="btnObatSiap" class="btn btn-primary btn-sm" onclick="markReady()">3. Obat Selesai Disiapkan (Task 7)</button>
-                <a id="btnCetakEtiket" href="#" target="_blank" class="btn btn-outline btn-sm" style="display:inline-flex;align-items:center;gap:6px;"><svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg> Etiket Thermal</a>
-                <a id="btnCetakSalinan" href="#" target="_blank" class="btn btn-outline btn-sm" style="display:inline-flex;align-items:center;gap:6px;"><svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg> Salinan Resep A5</a>
+                <button type="button" id="btnFefoPartial" class="btn simrs-btn-warning-soft btn-sm" onclick="prepareFefo(true)">2b. Siapkan Sebagian / Beli Luar</button>
+                <button type="button" id="btnObatSiap" class="btn btn-primary btn-sm" onclick="markReady()">3. Obat Siap (Task 7)</button>
+                <a id="btnCetakEtiket" href="#" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Etiket Thermal</a>
+                <a id="btnCetakSalinan" href="#" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Salinan Resep A5</a>
             </div>
 
-            <div style="padding:10px;border:1px solid #0f766e;border-radius:8px;margin-bottom:12px;">
-                <label>4. Verifikasi 2 Identitas Pasien &amp; Serahkan Obat + KIE</label>
-                <div style="display:flex;gap:8px;margin-top:6px;">
-                    <input type="text" id="kieInput" class="input" placeholder="Catatan KIE (mis. 5 benar obat sudah dijelaskan)">
-                    <button type="button" id="btnSerahkan" class="btn btn-primary btn-sm" style="display:inline-flex;align-items:center;gap:6px;" onclick="handover()"><svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Serahkan Obat + KIE</button>
+            <div style="padding:12px 14px;border:1px solid var(--simrs-border-strong, #CBE0DF);background:var(--simrs-surface-soft, #F2F8F7);border-radius:14px;margin-bottom:12px;">
+                <label style="font-weight:600;color:var(--simrs-ink, #0E2425);">4. Verifikasi 2 Identitas Pasien &amp; Serahkan Obat + KIE</label>
+                <div style="display:flex;gap:8px;margin-top:8px;">
+                    <input type="text" id="kieInput" class="input" style="flex:1;" placeholder="Catatan KIE (mis. 5 benar obat sudah dijelaskan)">
+                    <button type="button" id="btnSerahkan" class="btn btn-primary btn-sm" onclick="handover()">Serahkan Obat + KIE</button>
                 </div>
             </div>
 
             <!-- Retur -->
-            <div style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;">
-                <strong>Retur Dispensing (RETUR_IN + VOID Billing)</strong>
-                <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;">
+            <div style="padding:12px 14px;border:1px solid var(--simrs-border, #E2EFEF);border-radius:14px;">
+                <strong>Retur Dispensing</strong>
+                <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
                     <select id="retDetailId" class="select" style="max-width:220px;"></select>
                     <input type="number" id="retQty" class="input" value="1" min="1" style="max-width:90px;">
-                    <input type="text" id="retAlasan" class="input" placeholder="Alasan retur...">
-                    <button type="button" id="btnRetur" class="btn btn-danger btn-sm" onclick="submitReturn()">Proses Retur</button>
+                    <input type="text" id="retAlasan" class="input" style="flex:1;min-width:160px;" placeholder="Alasan retur...">
+                    <button type="button" id="btnRetur" class="btn simrs-btn-danger-outline btn-sm" onclick="submitReturn()">Proses Retur</button>
                 </div>
             </div>
         </div>
@@ -175,22 +211,45 @@ async function loadQueue() {
     const st = document.getElementById('filterDisp').value;
     const res = await SimrsAdmin.apiRequest(`${BASE_API}/queue${st ? `?status=${encodeURIComponent(st)}` : ''}`);
     const rows = res.data || [];
+    const cMen = rows.filter(r => r.status_dispensing === 'MENUNGGU_TELAAH').length;
+    const cKlr = rows.filter(r => r.status_dispensing === 'KLARIFIKASI').length;
+    const cSia = rows.filter(r => r.status_dispensing === 'SIAP_SERAH').length;
+    const cSel = rows.filter(r => r.status_dispensing === 'DISERAHKAN' || r.status_dispensing === 'DISERAHKAN_SEBAGIAN').length;
+    const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
+    setTxt('rxStatMenunggu', cMen);
+    setTxt('rxStatKlarifikasi', cKlr);
+    setTxt('rxStatSiap', cSia);
+    setTxt('rxStatSelesai', cSel);
+
+    const DISP_BADGE = {
+        MENUNGGU_TELAAH: { label: 'Menunggu Telaah', cls: 'badge-info' },
+        DITELAAH: { label: 'Ditelaah', cls: 'badge-info' },
+        KLARIFIKASI: { label: 'Klarifikasi', cls: 'badge-danger' },
+        DISIAPKAN: { label: 'Disiapkan', cls: 'badge-warning' },
+        DISERAHKAN_SEBAGIAN: { label: 'Sebagian', cls: 'badge-warning' },
+        SIAP_SERAH: { label: 'Siap Serah', cls: 'badge-success' },
+        DISERAHKAN: { label: 'Diserahkan', cls: 'badge-success' },
+    };
+
     document.getElementById('rxQueueBody').innerHTML = rows.length === 0
-        ? '<tr><td colspan="3" style="text-align:center;color:#64748b;">Belum ada resep masuk.</td></tr>'
-        : rows.map(r => `
+        ? '<tr><td colspan="3" class="simrs-table-empty">Belum ada resep masuk.</td></tr>'
+        : rows.map(r => {
+            const bm = DISP_BADGE[r.status_dispensing] || { label: r.status_dispensing, cls: 'badge-muted' };
+            const cleanNo = String(r.no_resep || '-').replace(/-V\d+$/i, '');
+            return `
             <tr>
                 <td>
                     <div class="rx-code-row">
-                        <strong style="white-space:nowrap;">${esc(r.no_resep)}</strong>
-                        <span class="badge badge-info" style="padding:2px 7px;font-size:10.5px;">v${esc(r.versi_ke)}</span>
+                        <strong class="simrs-num" style="white-space:nowrap;">${esc(cleanNo)}</strong>
+                        <span class="badge badge-muted" style="padding:2px 7px;font-size:10.5px;">v${esc(r.versi_ke)}</span>
                     </div>
                     <div class="rx-patient-name">${esc(r.nama_lengkap)}</div>
-                    <div class="rx-patient-meta">${esc(r.no_rm)} | ${esc(r.nama_poli)}</div>
+                    <div class="rx-patient-meta">${esc(r.no_rm)} &middot; ${esc(r.nama_poli)}</div>
                 </td>
-                <td class="rx-col-status"><span class="badge badge-warning">${esc(r.status_dispensing)}</span></td>
+                <td class="rx-col-status"><span class="badge ${bm.cls}">${esc(bm.label)}</span></td>
                 <td><button class="btn btn-primary btn-sm" onclick="openResep(${Number(r.resep_id)})">Proses</button></td>
-            </tr>
-        `).join('');
+            </tr>`;
+        }).join('');
 }
 
 function applyPharmacyStepButtons(statusDispensing) {

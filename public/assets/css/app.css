@@ -1,129 +1,144 @@
+/* ==========================================================================
+   SIMRS-REG Core Stylesheet — Soft Clinical Pine & Mint Design System
+   Melengkapi token dari simrs-theme.css (tetap mandiri untuk halaman login).
+   ========================================================================== */
+
 :root {
-    --bg-page: #f0f2f5;
-    --bg-card: #ffffff;
-    --bg-sidebar: #ffffff;
-    --bg-sidebar-hover: #eff6ff;
-    --text-main: #1e293b;
-    --text-muted: #64748b;
-    --primary: #1e88e5;
-    --primary-hover: #1565c0;
-    --primary-soft: #dbeafe;
-    --emerald: #2ecc71;
-    --emerald-dark: #22c55e;
-    --danger: #ef4444;
-    --danger-soft: #fee2e2;
-    --warning: #f59e0b;
-    --warning-soft: #fef3c7;
-    --info: #0284c7;
-    --info-soft: #e0f2fe;
-    --border: #e2e8f0;
-    --radius: 10px;
-    --shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+    --bg-page: #ECF6F5;
+    --bg-card: #FFFFFF;
+    --bg-sidebar: #F6FBFA;
+    --bg-sidebar-hover: #E6F3F2;
+    --text-main: #0E2425;
+    --text-muted: #4F6868;
+    --primary: #0B3536;
+    --primary-hover: #134A4B;
+    --primary-soft: #E0F2F0;
+    --emerald: #227C76;
+    --emerald-dark: #1B6661;
+    --danger: #DC2626;
+    --danger-soft: #FEF2F2;
+    --warning: #B45309;
+    --warning-soft: #FFFBEB;
+    --info: #227C76;
+    --info-soft: #E0F2F0;
+    --border: #E2EFEF;
+    --radius: 20px;
+    --shadow: 0 2px 6px rgba(11, 53, 54, 0.03), 0 12px 28px -8px rgba(11, 53, 54, 0.06);
 }
 
-* {
+*,
+*::before,
+*::after {
     box-sizing: border-box;
 }
 
 body {
     margin: 0;
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    background: var(--bg-page);
+    font-family: var(--simrs-font, 'Plus Jakarta Sans', 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif);
+    background: var(--simrs-canvas, linear-gradient(145deg, #F6FBFA 0%, #ECF6F5 55%, #E8F4F3 100%));
+    background-attachment: fixed;
     color: var(--text-main);
     font-size: 14px;
     line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
 }
 
 a {
-    color: var(--primary);
+    color: var(--simrs-teal, #227C76);
     text-decoration: none;
 }
 
-/* Shell Layout */
+a:hover {
+    color: var(--simrs-pine, #0B3536);
+}
+
+/* --------------------------------------------------------------------------
+   Shell Layout
+   -------------------------------------------------------------------------- */
 .app-shell {
     display: flex;
     min-height: 100vh;
 }
 
-/* Clean White Clinic Sidebar */
+/* Soft Clinical Mint Sidebar */
 .sidebar {
-    width: 245px;
+    width: 260px;
     background: var(--bg-sidebar);
-    color: var(--text-main);
+    color: var(--simrs-body, #3D5455);
     display: flex;
     flex-direction: column;
     flex-shrink: 0;
     border-right: 1px solid var(--border);
-    box-shadow: 2px 0 12px rgba(15, 23, 42, 0.03);
 }
 
 .sidebar-brand {
-    padding: 18px 18px 10px;
+    padding: 18px 18px 14px;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
+    min-height: 68px;
 }
 
 .brand-logo {
-    width: 34px;
-    height: 34px;
-    border-radius: 8px;
-    background: var(--primary-soft);
-    color: var(--primary);
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: transparent;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
 }
 
+.brand-logo img {
+    display: block;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+}
+
+.sidebar-brand-text {
+    min-width: 0;
+}
+
 .sidebar-brand h1 {
     margin: 0;
-    font-size: 20px;
-    font-weight: 800;
-    color: var(--primary);
-    letter-spacing: -0.3px;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--simrs-pine, #0B3536);
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    white-space: nowrap;
 }
 
 .sidebar-brand span {
     display: block;
     font-size: 11px;
-    color: var(--text-muted);
-    margin-top: -2px;
-}
-
-.sidebar-role-wrap {
-    padding: 6px 18px 14px;
-}
-
-.sidebar-role-badge {
-    display: block;
-    width: 100%;
-    text-align: center;
-    background: var(--primary);
-    color: #ffffff;
-    font-weight: 700;
-    font-size: 14px;
-    padding: 8px 12px;
-    border-radius: 6px;
-    box-shadow: 0 3px 8px rgba(30, 136, 229, 0.25);
+    font-weight: 500;
+    color: var(--simrs-muted-aa, #4F6868);
+    margin-top: 2px;
+    white-space: nowrap;
 }
 
 .sidebar-nav {
-    padding: 4px 14px 12px;
-    flex: 1;
+    padding: 6px 12px 12px;
+    flex: 1 1 auto;
+    min-height: 0;
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 4px;
     overflow-y: auto;
+    overflow-x: hidden;
 }
 
 .nav-section {
-    font-size: 11px;
+    font-size: 10.5px;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: #94a3b8;
-    padding: 10px 10px 3px;
+    letter-spacing: 0.08em;
+    color: var(--simrs-muted-aa, #4F6868);
+    padding: 14px 12px 4px;
     font-weight: 700;
+    white-space: nowrap;
 }
 
 .nav-link,
@@ -131,11 +146,12 @@ a {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 9px;
+    gap: 10px;
     width: 100%;
-    padding: 9px 12px;
-    border-radius: 7px;
-    color: #475569;
+    min-height: 42px;
+    padding: 6px 12px 6px 6px;
+    border-radius: 999px;
+    color: var(--simrs-body, #3D5455);
     font-weight: 500;
     font-size: 13.5px;
     background: transparent;
@@ -143,45 +159,88 @@ a {
     cursor: pointer;
     font-family: inherit;
     text-align: left;
-    transition: background 0.15s, color 0.15s;
+    white-space: nowrap;
+    transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
 }
 
 .nav-link-inner {
     display: flex;
     align-items: center;
-    gap: 9px;
+    gap: 10px;
+    min-width: 0;
+}
+
+.nav-icon-slot {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
 }
 
 .nav-icon {
-    width: 16px;
-    height: 16px;
+    width: 18px;
+    height: 18px;
     flex-shrink: 0;
-    opacity: 0.85;
+    stroke: currentColor;
+    fill: none;
+    opacity: 0.9;
+}
+
+.nav-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.nav-chevron {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--simrs-muted-aa, #4F6868);
+}
+
+.nav-chevron svg {
+    transition: transform 160ms ease;
+}
+
+.nav-ext-icon {
+    flex-shrink: 0;
+    opacity: 0.65;
 }
 
 .nav-link:hover,
 .nav-group-btn:hover {
     background: var(--bg-sidebar-hover);
-    color: var(--primary);
+    color: var(--simrs-pine, #0B3536);
 }
 
 .nav-link.active {
-    background: var(--primary);
-    color: #ffffff;
+    background: var(--simrs-pine, #0B3536);
+    color: #FFFFFF;
     font-weight: 600;
-    box-shadow: 0 3px 10px rgba(30, 136, 229, 0.24);
+    box-shadow: var(--shadow-pill, 0 4px 12px -2px rgba(11, 53, 54, 0.18));
+}
+
+.nav-link.active:hover {
+    background: var(--simrs-pine-hover, #134A4B);
+    color: #FFFFFF;
 }
 
 .nav-link.active .nav-icon {
     opacity: 1;
 }
 
+/* Submenu Pohon Garis Vertikal & Titik Teal (Ala Pre Clinic) */
 .nav-submenu {
     display: none;
     flex-direction: column;
     gap: 2px;
-    padding-left: 16px;
-    margin: 2px 0 4px;
+    margin: 4px 0 6px 21px;
+    padding-left: 14px;
+    border-left: 1.5px solid var(--simrs-border-strong, #CBE0DF);
 }
 
 .nav-submenu.open {
@@ -189,43 +248,143 @@ a {
 }
 
 .nav-sublink {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 7px 12px;
-    border-radius: 6px;
-    color: #64748b;
+    padding: 8px 12px;
+    border-radius: 999px;
+    color: var(--simrs-body, #3D5455);
     font-size: 13px;
     font-weight: 500;
+    white-space: nowrap;
+    transition: background-color 140ms ease, color 140ms ease;
+}
+
+.nav-subdot {
+    position: absolute;
+    left: -18.5px;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: transparent;
+    border: 2px solid transparent;
+    transition: background-color 140ms ease, border-color 140ms ease;
 }
 
 .nav-sublink:hover {
     background: var(--bg-sidebar-hover);
-    color: var(--primary);
+    color: var(--simrs-pine, #0B3536);
 }
 
 .nav-sublink.active {
-    color: var(--primary);
-    background: #eff6ff;
-    font-weight: 700;
+    color: var(--simrs-pine, #0B3536);
+    background: var(--simrs-teal-soft, #E0F2F0);
+    font-weight: 600;
 }
 
-/* Sidebar Bottom Medical Info Widget */
-.sidebar-footer-card {
-    padding: 14px 18px 18px;
+.nav-sublink.active .nav-subdot {
+    background: var(--simrs-teal, #227C76);
+    border-color: var(--simrs-sidebar-bg, #F6FBFA);
+}
+
+/* Sidebar Bottom Logout Slot (Merah Solid Kontras Tinggi untuk Semua 9 Role) */
+.sidebar-logout-slot {
+    flex: 0 0 auto;
+    margin-top: auto;
+    padding: 12px 14px 8px;
     border-top: 1px solid var(--border);
+    background: var(--bg-sidebar);
+}
+
+.sidebar-logout-form {
+    margin: 0;
+    width: 100%;
+}
+
+.sidebar-logout-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 42px;
+    padding: 8px 14px;
+    border: 1px solid var(--simrs-logout-border, #B91C1C);
+    border-radius: 999px;
+    background: var(--simrs-logout-bg, #DC2626);
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(185, 28, 28, 0.22);
+    transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.sidebar-logout-btn svg {
+    stroke: #FFFFFF;
+    fill: none;
+    flex-shrink: 0;
+}
+
+.sidebar-logout-btn:hover {
+    background: var(--simrs-logout-hover, #B91C1C);
+    border-color: #991B1B;
+    color: #FFFFFF;
+    box-shadow: 0 4px 10px rgba(153, 27, 27, 0.28);
+}
+
+.sidebar-logout-btn:active {
+    background: var(--simrs-logout-active, #991B1B);
+    border-color: #7F1D1D;
+    box-shadow: none;
+}
+
+.sidebar-logout-btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.35);
+}
+
+/* Ringkasan Sistem Soft Mint Card (Seimbang di Bawah Logout) */
+.sidebar-footer-card {
+    flex: 0 0 auto;
+    margin: 4px 12px 14px;
+    padding: 14px 14px 12px;
+    border-radius: 16px;
+    background: #E2F4F1;
+    border: 1px solid #CBE6E2;
     text-align: center;
 }
 
-.sidebar-footer-card p {
-    margin: 6px 0 10px;
+.sidebar-info-badge {
+    width: 34px;
+    height: 34px;
+    margin: 0 auto 8px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    color: var(--simrs-teal, #227C76);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(11, 53, 54, 0.06);
+}
+
+.sidebar-info-text {
+    margin: 0 0 10px;
     font-size: 11.5px;
     font-weight: 600;
-    color: #475569;
+    color: var(--simrs-ink, #0E2425);
     line-height: 1.35;
 }
 
-/* Main Area & Topbar */
+.sidebar-info-btn {
+    width: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   Main Area & Topbar Global
+   -------------------------------------------------------------------------- */
 .main-area {
     flex: 1;
     display: flex;
@@ -234,18 +393,135 @@ a {
 }
 
 .topbar {
-    background: var(--bg-page);
-    padding: 14px 28px 6px;
+    background: transparent;
+    padding: 16px 28px 8px;
     display: flex;
     align-items: center;
-    justify-content: flex-end;
+    justify-content: space-between;
     gap: 16px;
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.topbar-search-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 360px;
+}
+
+.topbar-search-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--simrs-muted-aa, #4F6868);
+    pointer-events: none;
+}
+
+.topbar-search-input {
+    width: 100%;
+    height: 40px;
+    padding: 8px 16px 8px 40px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: #FFFFFF;
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 13.5px;
+    box-shadow: 0 1px 3px rgba(11, 53, 54, 0.03);
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.topbar-search-input::placeholder {
+    color: var(--simrs-muted, #6E8787);
+}
+
+.topbar-search-input:focus {
+    outline: none;
+    border-color: var(--simrs-teal, #227C76);
+    box-shadow: 0 0 0 3px var(--simrs-teal-ring, rgba(34, 124, 118, 0.20));
+}
+
+.topbar-search-results {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    z-index: 980;
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 6px;
+    box-shadow: var(--shadow-float, 0 14px 32px -6px rgba(11, 53, 54, 0.16));
+}
+
+.topbar-search-item {
+    display: block;
+    padding: 8px 12px;
+    border-radius: 10px;
+    color: var(--simrs-body, #3D5455);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.topbar-search-item:hover {
+    background: #EDF6F5;
+    color: var(--simrs-pine, #0B3536);
+}
+
+.topbar-search-empty {
+    padding: 10px 12px;
+    font-size: 12.5px;
+    color: var(--simrs-muted-aa, #4F6868);
+}
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+.topbar-icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: #FFFFFF;
+    color: var(--simrs-body, #3D5455);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(11, 53, 54, 0.03);
+    transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.topbar-icon-btn:hover {
+    background: var(--simrs-teal-soft, #E0F2F0);
+    border-color: var(--simrs-border-strong, #CBE0DF);
+    color: var(--simrs-pine, #0B3536);
 }
 
 .topbar-user {
     display: flex;
     align-items: center;
     gap: 10px;
+    padding: 4px 10px 4px 4px;
+    border-radius: 999px;
+}
+
+.topbar-user-meta {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    line-height: 1.25;
 }
 
 .user-name-label {
@@ -256,37 +532,39 @@ a {
 
 .user-role-sub {
     font-size: 11.5px;
-    color: var(--text-muted);
+    font-weight: 500;
+    color: var(--simrs-muted-aa, #4F6868);
     display: block;
-    text-align: right;
 }
 
 .avatar-circle {
-    width: 34px;
-    height: 34px;
+    width: 38px;
+    height: 38px;
     border-radius: 999px;
-    background: #1e293b;
-    color: #ffffff;
+    background: var(--simrs-teal-soft, #E0F2F0);
+    color: var(--simrs-pine, #0B3536);
+    border: 1px solid var(--simrs-border-strong, #CBE0DF);
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: 700;
     font-size: 14px;
+    flex-shrink: 0;
 }
 
 .content {
-    padding: 10px 28px 24px;
+    padding: 12px 28px 28px;
     flex: 1;
 }
 
-/* Page Header Bar (Blue Icon Square + Title + Breadcrumb) */
+/* Page Header Bar (Bersih Tanpa Ikon Kotak Biru) */
 .page-header-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 12px;
-    margin-bottom: 18px;
+    margin-bottom: 20px;
 }
 
 .page-header-left {
@@ -298,34 +576,38 @@ a {
 .page-header-icon {
     width: 36px;
     height: 36px;
-    border-radius: 8px;
-    background: var(--primary);
-    color: #ffffff;
+    border-radius: 12px;
+    background: var(--simrs-teal-soft, #E0F2F0);
+    color: var(--simrs-pine, #0B3536);
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 4px 10px rgba(30, 136, 229, 0.28);
 }
 
 .page-header-title {
     margin: 0;
-    font-size: 18px;
+    font-size: 24px;
     font-weight: 700;
-    color: #1e293b;
+    color: var(--text-main);
+    letter-spacing: -0.025em;
+    line-height: 1.2;
 }
 
 .page-breadcrumb {
     font-size: 12.5px;
-    color: #64748b;
+    font-weight: 500;
+    color: var(--simrs-muted-aa, #4F6868);
 }
 
-/* Cards & Blue Panel Headers */
+/* --------------------------------------------------------------------------
+   Cards & Clean White Panel Headers
+   -------------------------------------------------------------------------- */
 .card {
     background: var(--bg-card);
     border: 1px solid var(--border);
-    border-radius: var(--radius);
+    border-radius: var(--radius-card, 20px);
     box-shadow: var(--shadow);
-    padding: 20px;
+    padding: 20px 24px;
 }
 
 .card.card-panel {
@@ -334,11 +616,13 @@ a {
 }
 
 .card-header-blue {
-    background: var(--primary);
-    color: #ffffff;
-    padding: 13px 20px;
-    font-size: 15px;
+    background: #FFFFFF;
+    color: var(--text-main);
+    padding: 16px 24px;
+    font-size: 16px;
     font-weight: 600;
+    letter-spacing: -0.015em;
+    border-bottom: 1px solid var(--border);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -346,85 +630,91 @@ a {
 }
 
 .card-panel-body {
-    padding: 18px 20px 20px;
+    padding: 20px 24px 24px;
 }
 
-/* KPI Stat Cards (Blue & Emerald Gradient Matching Mockup) */
+/* KPI Stat Cards (4 Pastel Soft Clinical Slots) */
 .stats-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 16px;
+    gap: 20px;
     margin-bottom: 20px;
 }
 
 .kpi-card {
-    border-radius: 10px;
+    border-radius: var(--radius-kpi, 18px);
     padding: 18px 20px;
-    color: #ffffff;
-    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.1);
+    border: 1px solid rgba(11, 53, 54, 0.05);
+    box-shadow: 0 2px 6px rgba(11, 53, 54, 0.03);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    min-height: 122px;
+    min-height: 124px;
     position: relative;
 }
 
-.kpi-card.kpi-blue   { background: linear-gradient(135deg, #2196f3, #1976d2); }
-.kpi-card.kpi-green  { background: linear-gradient(135deg, #4ade80, #22c55e); }
-.kpi-card.kpi-cyan   { background: linear-gradient(135deg, #38bdf8, #0284c7); }
-.kpi-card.kpi-indigo { background: linear-gradient(135deg, #818cf8, #4f46e5); }
+.kpi-card.kpi-blue   { background: var(--kpi-indigo-bg, #D0D5FA); color: var(--kpi-indigo-ink, #161B42); }
+.kpi-card.kpi-green  { background: var(--kpi-lime-bg, #E2F4BE); color: var(--kpi-lime-ink, #122B18); }
+.kpi-card.kpi-cyan   { background: var(--kpi-mint-bg, #BCEAE0); color: var(--kpi-mint-ink, #0B2E2B); }
+.kpi-card.kpi-indigo { background: var(--kpi-coral-bg, #F9C6CB); color: var(--kpi-coral-ink, #3B1117); }
 
 .kpi-top {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 15px;
+    font-size: 13.5px;
     font-weight: 600;
+    opacity: 0.88;
 }
 
 .kpi-number-row {
     display: flex;
     align-items: baseline;
     gap: 8px;
-    margin: 10px 0 4px;
+    margin: 10px 0 6px;
 }
 
 .kpi-number {
-    font-size: 36px;
-    font-weight: 800;
-    line-height: 1;
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
 }
 
 .kpi-unit {
-    font-size: 14px;
-    font-weight: 500;
-    opacity: 0.92;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0.8;
 }
 
 .kpi-link {
     font-size: 12px;
-    color: rgba(255, 255, 255, 0.92);
+    color: inherit;
     font-weight: 600;
+    opacity: 0.86;
 }
 
 .kpi-link:hover {
     text-decoration: underline;
-    color: #ffffff;
+    color: inherit;
+    opacity: 1;
 }
 
-/* Regular white stat-card fallback (Portal slots) */
+/* Regular white stat-card fallback */
 .stat-card {
     background: var(--bg-card);
     border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 18px;
+    border-radius: var(--radius-kpi, 18px);
+    padding: 18px 20px;
     box-shadow: var(--shadow);
 }
 
 .stat-card .stat-label {
-    color: var(--text-muted);
+    color: var(--simrs-muted-aa, #4F6868);
     font-size: 12px;
     text-transform: uppercase;
+    letter-spacing: 0.04em;
     font-weight: 600;
 }
 
@@ -432,14 +722,17 @@ a {
     font-size: 28px;
     font-weight: 700;
     margin: 6px 0;
-    color: var(--primary);
+    color: var(--simrs-ink, #0E2425);
+    font-variant-numeric: tabular-nums;
 }
 
-/* Toolbar & Filters */
+/* --------------------------------------------------------------------------
+   Toolbar, Filters & Inputs
+   -------------------------------------------------------------------------- */
 .toolbar {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 12px;
     align-items: center;
     justify-content: space-between;
     margin-bottom: 16px;
@@ -452,20 +745,26 @@ a {
     align-items: center;
 }
 
-.input, .select, .textarea {
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
+.input,
+.select,
+.textarea {
+    border: 1px solid var(--simrs-border-strong, #CBE0DF);
+    border-radius: var(--radius-input, 10px);
     padding: 8px 12px;
     font-size: 13.5px;
     font-family: inherit;
-    background: #ffffff;
+    background: #FFFFFF;
     color: var(--text-main);
-    min-height: 38px;
+    min-height: 40px;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
-.input:focus, .select:focus, .textarea:focus {
-    outline: 2px solid rgba(30, 136, 229, 0.22);
-    border-color: var(--primary);
+.input:focus,
+.select:focus,
+.textarea:focus {
+    outline: none;
+    border-color: var(--simrs-teal, #227C76);
+    box-shadow: 0 0 0 3px var(--simrs-teal-ring, rgba(34, 124, 118, 0.20));
 }
 
 .textarea {
@@ -474,62 +773,69 @@ a {
     resize: vertical;
 }
 
-/* Buttons */
+/* --------------------------------------------------------------------------
+   Buttons (Capsule Primary CTA & Hairline Secondary)
+   -------------------------------------------------------------------------- */
 .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
     border: 1px solid transparent;
-    border-radius: 6px;
-    padding: 8px 14px;
-    min-height: 36px;
+    border-radius: 999px;
+    padding: 8px 16px;
+    min-height: 38px;
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
     font-family: inherit;
-    transition: background 0.15s, border-color 0.15s, transform 0.08s;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
 }
 
 .btn-sm {
-    padding: 5px 10px;
-    min-height: 30px;
+    padding: 5px 12px;
+    min-height: 32px;
     font-size: 12px;
 }
 
 .btn-primary {
-    background: var(--primary);
-    color: #ffffff;
+    background: var(--simrs-pine, #0B3536);
+    color: #FFFFFF;
 }
 
 .btn-primary:hover {
-    background: var(--primary-hover);
+    background: var(--simrs-pine-hover, #134A4B);
+    color: #FFFFFF;
 }
 
 .btn-outline {
-    background: #ffffff;
-    border-color: #cbd5e1;
-    color: var(--text-main);
+    background: #FFFFFF;
+    border-color: var(--simrs-border-strong, #CBE0DF);
+    color: var(--simrs-ink, #0E2425);
 }
 
 .btn-outline:hover {
-    background: #f8fafc;
-    border-color: #94a3b8;
+    background: var(--simrs-surface-soft, #F2F8F7);
+    border-color: #9CC0BD;
 }
 
 .btn-danger {
-    background: var(--danger);
-    color: #ffffff;
+    background: var(--simrs-danger-solid, #DC2626);
+    color: #FFFFFF;
+}
+
+.btn-danger:hover {
+    background: #B91C1C;
 }
 
 .btn-warning {
-    background: var(--warning);
-    color: #ffffff;
+    background: #B45309;
+    color: #FFFFFF;
 }
 
 .btn-info {
-    background: #0284c7;
-    color: #ffffff;
+    background: var(--simrs-teal, #227C76);
+    color: #FFFFFF;
 }
 
 .btn:disabled {
@@ -537,7 +843,9 @@ a {
     cursor: not-allowed;
 }
 
-/* Clean Clinic Table */
+/* --------------------------------------------------------------------------
+   Clean Clinical Table
+   -------------------------------------------------------------------------- */
 .table-wrap {
     overflow-x: auto;
 }
@@ -545,22 +853,24 @@ a {
 table {
     width: 100%;
     border-collapse: collapse;
-    background: #ffffff;
+    background: #FFFFFF;
 }
 
-th, td {
-    padding: 12px 14px;
+th,
+td {
+    padding: 13px 16px;
     text-align: left;
-    border-bottom: 1px solid #eef2f6;
+    border-bottom: 1px solid var(--border);
     vertical-align: middle;
 }
 
 th {
-    background: #ffffff;
-    font-size: 12.5px;
-    color: #334155;
-    font-weight: 700;
-    border-bottom: 2px solid #e2e8f0;
+    background: var(--simrs-surface-soft, #F2F8F7);
+    font-size: 12px;
+    color: var(--simrs-body, #3D5455);
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    border-bottom: 1px solid var(--simrs-border-strong, #CBE0DF);
     white-space: nowrap;
 }
 
@@ -570,27 +880,34 @@ th.sortable {
 }
 
 th.sortable:hover {
-    color: var(--primary);
+    color: var(--simrs-pine, #0B3536);
+}
+
+tbody tr {
+    min-height: 52px;
 }
 
 tbody tr:hover {
-    background: #f8fafc;
+    background: #F4FAF9;
 }
 
-/* Crisp Pill Status Badges (Dirawat/Sembuh/Operasi/Kritis style) */
+/* Soft Clinical Pastel Pill Badges (WCAG AA Contrast) */
 .badge {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
     padding: 4px 10px;
-    border-radius: 5px;
-    font-size: 11px;
-    font-weight: 700;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    border: 1px solid transparent;
+    line-height: 1.2;
 }
 
-.badge-success { background: #22c55e; color: #ffffff; }
-.badge-danger  { background: #ef4444; color: #ffffff; }
-.badge-info    { background: #1e88e5; color: #ffffff; }
-.badge-warning { background: #f59e0b; color: #ffffff; }
-.badge-muted   { background: #e2e8f0; color: #334155; }
+.badge-success { background: var(--simrs-success-bg, #E6F7F1); border-color: var(--simrs-success-bd, #A7E3CE); color: var(--simrs-success-tx, #0F5C47); }
+.badge-danger  { background: var(--simrs-danger-bg, #FEF2F2);  border-color: var(--simrs-danger-bd, #FCA5A5);  color: var(--simrs-danger-tx, #991B1B); }
+.badge-info    { background: var(--simrs-info-bg, #E0F2F0);    border-color: var(--simrs-info-bd, #B6DDD9);    color: var(--simrs-info-tx, #0B3536); }
+.badge-warning { background: var(--simrs-warning-bg, #FFFBEB); border-color: var(--simrs-warning-bd, #FCD34D); color: var(--simrs-warning-tx, #92400E); }
+.badge-muted   { background: var(--simrs-surface-soft, #F2F8F7); border-color: var(--border); color: var(--simrs-body, #3D5455); }
 
 /* Pagination & Footer */
 .pagination-bar {
@@ -599,9 +916,9 @@ tbody tr:hover {
     justify-content: space-between;
     align-items: center;
     gap: 12px;
-    margin-top: 14px;
+    margin-top: 16px;
     font-size: 13px;
-    color: var(--text-muted);
+    color: var(--simrs-muted-aa, #4F6868);
 }
 
 .pagination-controls {
@@ -612,24 +929,24 @@ tbody tr:hover {
 
 .app-footer {
     text-align: center;
-    padding: 14px 20px 18px;
-    font-size: 12.5px;
-    color: #64748b;
-    border-top: 1px solid #e2e8f0;
+    padding: 14px 24px 20px;
+    font-size: 12px;
+    color: var(--simrs-muted-aa, #4F6868);
+    border-top: 1px solid var(--border);
     margin-top: auto;
 }
 
 /* Alerts & Toast */
 .alert {
-    padding: 11px 14px;
-    border-radius: 7px;
+    padding: 12px 16px;
+    border-radius: 12px;
     margin-bottom: 16px;
     font-size: 13px;
     font-weight: 500;
 }
 
-.alert-danger  { background: var(--danger-soft); color: #991b1b; border: 1px solid #fecaca; }
-.alert-success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+.alert-danger  { background: var(--simrs-danger-bg, #FEF2F2); color: var(--simrs-danger-tx, #991B1B); border: 1px solid var(--simrs-danger-bd, #FCA5A5); }
+.alert-success { background: var(--simrs-success-bg, #E6F7F1); color: var(--simrs-success-tx, #0F5C47); border: 1px solid var(--simrs-success-bd, #A7E3CE); }
 
 .toast-box {
     position: fixed;
@@ -642,21 +959,23 @@ tbody tr:hover {
 }
 
 .toast {
-    padding: 12px 16px;
-    border-radius: 8px;
-    color: #ffffff;
+    padding: 12px 18px;
+    border-radius: 12px;
+    color: #FFFFFF;
     font-weight: 600;
-    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.2);
+    box-shadow: var(--shadow-float, 0 14px 32px -6px rgba(11, 53, 54, 0.16));
 }
 
-.toast.success { background: #22c55e; }
-.toast.error   { background: #ef4444; }
+.toast.success { background: var(--simrs-teal, #227C76); }
+.toast.error   { background: var(--simrs-danger-solid, #DC2626); }
 
-/* Modal */
+/* --------------------------------------------------------------------------
+   Modal
+   -------------------------------------------------------------------------- */
 .modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, 0.5);
+    background: rgba(11, 53, 54, 0.45);
     display: none;
     align-items: center;
     justify-content: center;
@@ -669,41 +988,58 @@ tbody tr:hover {
 }
 
 .modal {
-    background: #ffffff;
-    border-radius: 10px;
+    background: #FFFFFF;
+    border-radius: var(--radius-card, 20px);
     width: 100%;
     max-width: 560px;
     max-height: 90vh;
     overflow-y: auto;
-    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-float, 0 14px 32px -6px rgba(11, 53, 54, 0.16));
 }
 
 .modal-header {
-    padding: 14px 20px;
-    background: var(--primary);
-    color: #ffffff;
+    padding: 16px 24px;
+    background: #FFFFFF;
+    color: var(--text-main);
+    border-bottom: 1px solid var(--border);
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 12px;
 }
 
 .modal-header h3 {
     margin: 0;
-    font-size: 15.5px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-main);
 }
 
-.modal-header .btn-outline {
-    background: rgba(255, 255, 255, 0.2);
-    border-color: transparent;
-    color: #ffffff;
+.modal-header .btn-outline,
+.modal-close-btn {
+    width: 32px;
+    height: 32px;
+    min-height: 32px;
+    padding: 0;
+    border-radius: 999px;
+    background: var(--simrs-surface-soft, #F2F8F7);
+    border-color: var(--border);
+    color: var(--simrs-body, #3D5455);
+}
+
+.modal-header .btn-outline:hover,
+.modal-close-btn:hover {
+    background: var(--simrs-teal-soft, #E0F2F0);
+    color: var(--simrs-pine, #0B3536);
 }
 
 .modal-body {
-    padding: 20px;
+    padding: 20px 24px;
 }
 
 .modal-footer {
-    padding: 14px 20px;
+    padding: 14px 24px;
     border-top: 1px solid var(--border);
     display: flex;
     justify-content: flex-end;
@@ -719,8 +1055,8 @@ tbody tr:hover {
 .form-field {
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    margin-bottom: 10px;
+    gap: 5px;
+    margin-bottom: 12px;
 }
 
 .form-field.full {
@@ -730,7 +1066,7 @@ tbody tr:hover {
 .form-field label {
     font-size: 12px;
     font-weight: 600;
-    color: var(--text-muted);
+    color: var(--simrs-body, #3D5455);
 }
 
 .checkbox-row {
@@ -740,7 +1076,9 @@ tbody tr:hover {
     padding-top: 6px;
 }
 
-/* Split-Card Medical Blue Login Page (Matches Screenshot Top-Right) */
+/* --------------------------------------------------------------------------
+   Login Page (Asli / HEAD — Tidak Dimodifikasi)
+   -------------------------------------------------------------------------- */
 .login-page {
     min-height: 100vh;
     display: flex;
@@ -803,16 +1141,46 @@ tbody tr:hover {
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
 }
 
+/* Pertahankan tombol & fokus asli khusus halaman /login (freeze) */
+.login-page .btn-primary {
+    background: #1e88e5;
+    border-radius: 6px;
+}
+
+.login-page .btn-primary:hover {
+    background: #1565c0;
+}
+
+.login-page .input {
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    min-height: 38px;
+}
+
+.login-page .input:focus {
+    border-color: #1e88e5;
+    box-shadow: 0 0 0 2px rgba(30, 136, 229, 0.22);
+}
+
+.login-page .alert-danger {
+    background: #fee2e2;
+    color: #991b1b;
+    border-color: #fecaca;
+    border-radius: 7px;
+}
+
 .ui-icon {
-    width: 15px;
-    height: 15px;
+    width: 16px;
+    height: 16px;
     flex-shrink: 0;
     vertical-align: middle;
+    stroke: currentColor;
+    fill: none;
 }
 
 .ui-icon-sm {
-    width: 13px;
-    height: 13px;
+    width: 14px;
+    height: 14px;
 }
 
 .ui-icon-lg {
@@ -820,79 +1188,327 @@ tbody tr:hover {
     height: 22px;
 }
 
+/* --------------------------------------------------------------------------
+   Responsive Baseline
+   -------------------------------------------------------------------------- */
 @media (max-width: 900px) {
-    .app-shell { flex-direction: column; }
-    .sidebar { width: 100%; }
-    .form-grid { grid-template-columns: 1fr; }
-    .login-split-card { grid-template-columns: 1fr; }
-    .login-illustration { display: none; }
+    .app-shell {
+        flex-direction: column;
+    }
+    .sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+    }
+    .topbar {
+        padding: 12px 16px 6px;
+        flex-wrap: wrap;
+    }
+    .topbar-search-wrap {
+        max-width: none;
+    }
+    .content {
+        padding: 12px 16px 24px;
+    }
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+    .login-split-card {
+        grid-template-columns: 1fr;
+    }
+    .login-illustration {
+        display: none;
+    }
+}
+
+/* Mode Kios APM: target sentuh minimal 48px */
+body.role-apm_kiosk .nav-link,
+body.role-apm_kiosk .sidebar-logout-btn {
+    min-height: 48px;
+    font-size: 15px;
+}
+
+@media print {
+    body {
+        background: #FFFFFF !important;
+    }
+    .sidebar,
+    .topbar,
+    .app-footer {
+        display: none !important;
+    }
+    .main-area {
+        margin-left: 0 !important;
+        width: 100% !important;
+    }
 }
 
 /* ==========================================================================
-   Sidebar Bottom Logout Slot (Konsisten untuk Semua 9 Role & Halaman)
+   Lean & Clean Shared Helpers (Fase 2 & Fase 3 — Token simrs-theme.css)
    ========================================================================== */
-.sidebar {
+
+/* Aksen 4 batang mini CSS murni pada pojok kanan bawah kartu KPI pastel */
+.kpi-card {
+    overflow: hidden;
+}
+
+.kpi-card-body {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-direction: column;
+    justify-content: space-between;
+    flex: 1;
+    gap: 8px;
 }
 
-.sidebar > nav,
-.sidebar .sidebar-nav {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
+.kpi-icon-sm {
+    width: 20px;
+    height: 20px;
+    stroke: currentColor;
+    fill: none;
+    opacity: 0.78;
+    flex-shrink: 0;
 }
 
-.sidebar-logout-slot {
-    flex: 0 0 auto;
-    margin-top: auto;
-    padding: 10px 14px;
-    border-top: 1px solid var(--border, #e2e8f0);
-    background: var(--bg-sidebar, #ffffff);
+.kpi-mini-bars {
+    position: absolute;
+    right: 18px;
+    bottom: 16px;
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 5px;
+    height: 40px;
+    pointer-events: none;
+    opacity: 0.28;
 }
 
-.sidebar-logout-form {
-    margin: 0;
-    width: 100%;
+.kpi-mini-bars span {
+    width: 7px;
+    border-radius: 999px;
+    background: currentColor;
+    display: block;
 }
 
-.sidebar-logout-btn {
+.kpi-mini-bars span:nth-child(1) { height: 14px; opacity: 0.55; }
+.kpi-mini-bars span:nth-child(2) { height: 26px; opacity: 0.78; }
+.kpi-mini-bars span:nth-child(3) { height: 20px; opacity: 0.65; }
+.kpi-mini-bars span:nth-child(4) { height: 38px; opacity: 1; }
+
+.kpi-card.kpi-lime   { background: var(--kpi-lime-bg, #E2F4BE);   color: var(--kpi-lime-ink, #122B18); }
+.kpi-card.kpi-mint   { background: var(--kpi-mint-bg, #BCEAE0);   color: var(--kpi-mint-ink, #0B2E2B); }
+.kpi-card.kpi-coral  { background: var(--kpi-coral-bg, #F9C6CB);  color: var(--kpi-coral-ink, #3B1117); }
+.kpi-card.kpi-indigo-pastel { background: var(--kpi-indigo-bg, #D0D5FA); color: var(--kpi-indigo-ink, #161B42); }
+.kpi-card.kpi-amber-soft    { background: var(--simrs-warning-bg, #FFFBEB); color: var(--simrs-warning-tx, #92400E); border-color: var(--simrs-warning-bd, #FCD34D); }
+
+/* 4-kolom konsisten desktop untuk KPI Grid */
+.stats-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+@media (max-width: 1120px) {
+    .stats-grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+}
+
+@media (max-width: 600px) {
+    .stats-grid-4 {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+}
+
+/* Header panel putih bersih dengan garis hairline */
+.card-header-clean {
+    background: var(--simrs-surface, #FFFFFF);
+    color: var(--simrs-ink, #0E2425);
+    padding: 16px 24px;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    border-bottom: 1px solid var(--simrs-border, #E2EFEF);
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.card-header-actions {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
     gap: 8px;
-    width: 100%;
-    padding: 10px 14px;
-    border: 1px solid #b91c1c;
-    border-radius: var(--radius, 10px);
-    background: #dc2626;
-    color: #ffffff;
-    font-family: inherit;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    box-shadow: 0 1px 2px rgba(185, 28, 28, 0.22);
-    transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
 }
 
-.sidebar-logout-btn svg {
-    stroke: #ffffff;
+/* Toolbar inline 1 baris sejajar (8px grid, tinggi 40px) */
+.simrs-toolbar-inline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
 }
 
-.sidebar-logout-btn:hover {
-    background: #b91c1c;
-    border-color: #991b1b;
-    color: #ffffff;
-    box-shadow: 0 2px 6px rgba(153, 27, 27, 0.28);
+.simrs-toolbar-inline .input,
+.simrs-toolbar-inline .select,
+.simrs-toolbar-inline .btn {
+    min-height: 40px;
 }
 
-.sidebar-logout-btn:active {
-    background: #991b1b;
-    border-color: #7f1d1d;
-    box-shadow: none;
+.simrs-input-pill {
+    border-radius: 999px;
+    background: var(--simrs-surface-soft, #F2F8F7);
+    border: 1px solid var(--simrs-border, #E2EFEF);
+    padding: 8px 16px;
+    min-width: 220px;
+    flex: 1 1 220px;
+    max-width: 340px;
 }
 
-.sidebar-logout-btn:focus-visible {
+.simrs-input-pill:focus {
+    background: #FFFFFF;
+    border-color: var(--simrs-teal, #227C76);
+    box-shadow: 0 0 0 3px var(--simrs-teal-ring, rgba(34, 124, 118, 0.20));
     outline: none;
-    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.35);
+}
+
+.simrs-toolbar-inline .simrs-dd {
+    width: auto;
+    min-width: 138px;
+}
+
+.simrs-num-right {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.simrs-cell-sub {
+    font-size: 12px;
+    color: var(--simrs-muted-aa, #4F6868);
+    margin-top: 2px;
+}
+
+.simrs-code-clean {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    background: var(--simrs-surface-soft, #F2F8F7);
+    border: 1px solid var(--simrs-border, #E2EFEF);
+    color: var(--simrs-pine, #0B3536);
+    padding: 2px 7px;
+    border-radius: 6px;
+}
+
+.simrs-action-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+}
+
+.simrs-tab-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding-top: 12px;
+    margin-top: 12px;
+    border-top: 1px solid var(--simrs-border, #E2EFEF);
+}
+
+.simrs-tab-strip-solo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.simrs-action-link {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--simrs-teal, #227C76);
+}
+
+.simrs-action-link:hover {
+    color: var(--simrs-pine, #0B3536);
+    text-decoration: underline;
+}
+
+.simrs-btn-warning-soft {
+    background: var(--simrs-warning-bg, #FFFBEB);
+    color: var(--simrs-warning-tx, #92400E);
+    border: 1px solid var(--simrs-warning-bd, #FCD34D);
+}
+
+.simrs-btn-warning-soft:hover {
+    background: #FEF3C7;
+}
+
+.simrs-btn-danger-outline {
+    background: #FFFFFF;
+    color: var(--simrs-danger-tx, #991B1B);
+    border: 1px solid var(--simrs-danger-bd, #FCA5A5);
+}
+
+.simrs-btn-danger-outline:hover {
+    background: var(--simrs-danger-bg, #FEF2F2);
+}
+
+.simrs-btn-teal-outline {
+    background: #FFFFFF;
+    color: var(--simrs-teal, #227C76);
+    border: 1px solid var(--simrs-teal, #227C76);
+}
+
+.simrs-btn-teal-outline:hover {
+    background: var(--simrs-teal-soft, #E0F2F0);
+}
+
+.simrs-alert-warning {
+    background: var(--simrs-warning-bg, #FFFBEB);
+    color: var(--simrs-warning-tx, #92400E);
+    border: 1px solid var(--simrs-warning-bd, #FCD34D);
+}
+
+.simrs-table-empty {
+    text-align: center;
+    color: var(--simrs-muted-aa, #4F6868);
+    padding: 28px 16px;
+}
+
+/* Pagination capsule halus */
+.pagination-bar .btn {
+    min-height: 34px;
+    padding: 6px 14px;
+    font-size: 12.5px;
+    border-radius: 999px;
+}
+
+.pagination-bar #metaInfo,
+.pagination-bar #taskMetaInfo,
+.pagination-bar #auditMeta,
+.pagination-bar #bridgeMeta {
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+}
+
+/* Modal header close alignment & subtle spacing */
+.modal-body .alert {
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
 }

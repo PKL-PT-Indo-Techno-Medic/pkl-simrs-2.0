@@ -2,14 +2,13 @@
 
 <?= $this->section('content') ?>
 <div class="card card-panel">
-    <div class="card-header-blue">
-        <span>Master Obat &amp; BHP (Kategori Item OBAT / BHP)</span>
-        <button type="button" class="btn btn-sm" style="background:#ffffff;color:#1e88e5;" id="btnAdd">+ Tambah Obat/BHP</button>
+    <div class="card-header-clean">
+        <span>Master Obat &amp; BHP</span>
+        <button type="button" class="btn btn-primary btn-sm" id="btnAdd">+ Tambah Obat/BHP</button>
     </div>
     <div class="card-panel-body">
-        <div class="toolbar">
-            <div class="filter-group">
-                <input type="text" id="searchInput" class="input" placeholder="Cari KFA, generik, dagang, sediaan...">
+        <div class="simrs-toolbar-inline">
+            <input type="text" id="searchInput" class="input simrs-input-pill" placeholder="Cari KFA, generik, dagang, sediaan...">
                 <select id="filterKategori" class="select">
                     <option value="">Semua Kategori</option>
                     <option value="OBAT">OBAT</option>
@@ -29,7 +28,6 @@
                     <option value="20" selected>20 / hal</option>
                     <option value="50">50 / hal</option>
                 </select>
-            </div>
         </div>
 
         <div class="table-wrap">
@@ -40,7 +38,7 @@
                         <th class="sortable" data-sort="nama_dagang">Nama Dagang &amp; Generik ⇅</th>
                         <th class="sortable" data-sort="kategori_item">Kategori ⇅</th>
                         <th>Bentuk &amp; Berat</th>
-                        <th class="sortable" data-sort="harga_jual">Harga Jual ⇅</th>
+                        <th class="sortable simrs-num-right" data-sort="harga_jual">Harga Jual ⇅</th>
                         <th class="sortable" data-sort="is_active">Status ⇅</th>
                         <th>Aksi</th>
                     </tr>
@@ -52,8 +50,8 @@
         <div class="pagination-bar">
             <span id="metaInfo">Memuat...</span>
             <div class="pagination-controls">
-                <button type="button" class="btn btn-outline btn-sm" id="btnPrev">← Sebelumnya</button>
-                <button type="button" class="btn btn-outline btn-sm" id="btnNext">Berikutnya →</button>
+                <button type="button" class="btn btn-outline btn-sm" id="btnPrev">Sebelumnya</button>
+                <button type="button" class="btn btn-outline btn-sm" id="btnNext">Berikutnya</button>
             </div>
         </div>
     </div>

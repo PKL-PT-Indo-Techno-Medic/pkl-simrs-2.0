@@ -1,0 +1,442 @@
+/* ==========================================================================
+   SIMRS Clean White & Blue — Borderless Surface-First System
+   Menghilangkan border samar di seluruh komponen (9 Role & Halaman)
+   dan menggantinya dengan kontras background solid/tonal yang tegas.
+   Aman 100%: mengecualikan .login-page dan .display-tv-page.
+   ========================================================================== */
+
+body:not(.login-page):not(.display-tv-page) {
+  background: var(--simrs-canvas, #EEF3F9) !important;
+  color: var(--simrs-body, #334E68) !important;
+  font-family: var(--simrs-font) !important;
+}
+
+/* 1. Topbar Global: Putih Bersih Tanpa Border Bawah Samar */
+body:not(.login-page):not(.display-tv-page) .topbar,
+body:not(.login-page):not(.display-tv-page) header.topbar {
+  background: var(--simrs-surface, #FFFFFF) !important;
+  border: 0 !important;
+  box-shadow: 0 2px 10px rgba(15, 41, 66, 0.04) !important;
+  padding: 10px 24px !important;
+}
+
+body:not(.login-page):not(.display-tv-page) .avatar-circle,
+body:not(.login-page):not(.display-tv-page) .topbar .user-avatar,
+body:not(.login-page):not(.display-tv-page) .profile-avatar {
+  background: var(--simrs-blue, #1E88E5) !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+  font-weight: 700 !important;
+}
+
+body:not(.login-page):not(.display-tv-page) .topbar-icon-btn {
+  background: var(--simrs-surface-soft, #EDF2F8) !important;
+  color: var(--simrs-ink, #0F2942) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+body:not(.login-page):not(.display-tv-page) .topbar-icon-btn:hover {
+  background: var(--simrs-blue-tonal, #DCEBFC) !important;
+  color: var(--simrs-blue-ink, #1353A8) !important;
+}
+
+body:not(.login-page):not(.display-tv-page) .topbar-search-results {
+  border: 0 !important;
+  box-shadow: var(--shadow-float) !important;
+}
+
+body:not(.login-page):not(.display-tv-page) .topbar-search-item:hover {
+  background: var(--simrs-table-hover, #EAF3FF) !important;
+  color: var(--simrs-blue-ink, #1353A8) !important;
+}
+
+body:not(.login-page):not(.display-tv-page) .app-footer {
+  border: 0 !important;
+  color: var(--simrs-muted, #627D98) !important;
+}
+
+/* 2. Kartu, Panel & Modal: Putih Murni Tanpa Border Samar */
+body:not(.login-page):not(.display-tv-page) .card,
+body:not(.login-page):not(.display-tv-page) .stat-card,
+body:not(.login-page):not(.display-tv-page) .panel,
+body:not(.login-page):not(.display-tv-page) .modal,
+body:not(.login-page):not(.display-tv-page) .modal-content,
+body:not(.login-page):not(.display-tv-page) .modal-box,
+body:not(.login-page):not(.display-tv-page) .modal-dialog-box {
+  background: var(--simrs-surface, #FFFFFF) !important;
+  border: 0 !important;
+  border-radius: var(--radius-card, 16px) !important;
+  box-shadow: var(--shadow-card, 0 2px 10px rgba(15, 41, 66, 0.05)) !important;
+}
+
+/* Header Kartu: Bersih Putih dengan Pemisah Ruang (Bukan Border Samar / Bar Biru) */
+body:not(.login-page):not(.display-tv-page) .card-header,
+body:not(.login-page):not(.display-tv-page) .card-header-clean,
+body:not(.login-page):not(.display-tv-page) .card-header-blue,
+body:not(.login-page):not(.display-tv-page) .modal-header {
+  background: var(--simrs-surface, #FFFFFF) !important;
+  color: var(--simrs-ink, #0F2942) !important;
+  border: 0 !important;
+  padding: 16px 20px 12px !important;
+}
+
+body:not(.login-page):not(.display-tv-page) .modal-footer {
+  border: 0 !important;
+  background: var(--simrs-table-stripe, #F7FAFD) !important;
+  padding: 14px 20px !important;
+}
+
+/* Header biru pada view Admin yang di-freeze: tetap putih-navy bersih */
+body:not(.login-page):not(.display-tv-page) .card-header-blue a,
+body:not(.login-page):not(.display-tv-page) .card-header-blue .btn {
+  color: var(--simrs-blue-ink, #1353A8) !important;
+  background: var(--simrs-blue-tonal, #DCEBFC) !important;
+}
+
+body:not(.login-page):not(.display-tv-page) .card-header-blue h1,
+body:not(.login-page):not(.display-tv-page) .card-header-blue h2,
+body:not(.login-page):not(.display-tv-page) .card-header-blue h3,
+body:not(.login-page):not(.display-tv-page) .card-header-blue .card-title {
+  color: var(--simrs-ink, #0F2942) !important;
+}
+
+/* Kartu KPI Legacy Admin (HEAD) -> Biru Solid & Tonal Putih-Biru Borderless */
+body:not(.login-page):not(.display-tv-page) .kpi-card {
+  border: 0 !important;
+  border-radius: var(--radius-kpi, 16px) !important;
+  box-shadow: var(--shadow-card) !important;
+}
+body:not(.login-page):not(.display-tv-page) .kpi-card.kpi-blue {
+  background: #1E88E5 !important;
+  color: #FFFFFF !important;
+}
+body:not(.login-page):not(.display-tv-page) .kpi-card.kpi-green {
+  background: #DCFCE7 !important;
+  color: #14532D !important;
+}
+body:not(.login-page):not(.display-tv-page) .kpi-card.kpi-cyan {
+  background: #DCEBFC !important;
+  color: #0F2942 !important;
+}
+body:not(.login-page):not(.display-tv-page) .kpi-card.kpi-indigo {
+  background: #E0E7FF !important;
+  color: #1E1B4B !important;
+}
+body:not(.login-page):not(.display-tv-page) .kpi-card.kpi-blue .kpi-link {
+  color: #FFFFFF !important;
+}
+body:not(.login-page):not(.display-tv-page) .kpi-card:not(.kpi-blue) .kpi-link {
+  color: inherit !important;
+}
+
+/* 3. Tombol: SEMUA Solid / Tonal Fill Kuat — ZERO Outline/Border Samar */
+body:not(.login-page):not(.display-tv-page) .btn,
+body:not(.login-page):not(.display-tv-page) button.btn-primary,
+body:not(.login-page):not(.display-tv-page) button.btn-secondary,
+body:not(.login-page):not(.display-tv-page) button.btn-outline,
+body:not(.login-page):not(.display-tv-page) a.btn-primary,
+body:not(.login-page):not(.display-tv-page) a.btn-outline {
+  border: 0 !important;
+  border-radius: var(--radius-btn, 10px) !important;
+  font-family: var(--simrs-font) !important;
+  font-weight: 600 !important;
+  transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease !important;
+}
+
+/* Primary: Biru Solid Kuat */
+body:not(.login-page):not(.display-tv-page) .btn-primary,
+body:not(.login-page):not(.display-tv-page) button[type="submit"]:not(.sidebar-logout-btn):not(.btn-danger):not(.btn-warning):not(.btn-success):not(.btn-secondary):not(.btn-outline):not(.simrs-btn-danger-outline):not(.simrs-btn-warning-soft):not(.simrs-dd-option) {
+  background: var(--simrs-blue, #1E88E5) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 3px 10px rgba(30, 136, 229, 0.26) !important;
+}
+
+body:not(.login-page):not(.display-tv-page) .btn-primary:hover {
+  background: var(--simrs-blue-hover, #1565C0) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 12px rgba(21, 101, 192, 0.34) !important;
+}
+
+/* Secondary / Outline / Soft -> Ubah Menjadi Solid Tonal Kuat (Zero Border) */
+body:not(.login-page):not(.display-tv-page) .btn-secondary,
+body:not(.login-page):not(.display-tv-page) .btn-outline,
+body:not(.login-page):not(.display-tv-page) .btn-light,
+body:not(.login-page):not(.display-tv-page) .simrs-btn-teal-outline {
+  background: var(--simrs-neutral-btn, #E2EAF4) !important;
+  color: var(--simrs-ink, #0F2942) !important;
+  box-shadow: none !important;
+}
+
+body:not(.login-page):not(.display-tv-page) .btn-secondary:hover,
+body:not(.login-page):not(.display-tv-page) .btn-outline:hover,
+body:not(.login-page):not(.display-tv-page) .btn-light:hover,
+body:not(.login-page):not(.display-tv-page) .simrs-btn-teal-outline:hover {
+  background: var(--simrs-blue-tonal, #DCEBFC) !important;
+  color: var(--simrs-blue-ink, #1353A8) !important;
+}
+
+/* Danger / Eskalasi / Batal -> Merah Solid Kuat */
+body:not(.login-page):not(.display-tv-page) .btn-danger,
+body:not(.login-page):not(.display-tv-page) .simrs-btn-danger-outline {
+  background: var(--simrs-danger, #DC2626) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 3px 10px rgba(220, 38, 38, 0.24) !important;
+}
+
+body:not(.login-page):not(.display-tv-page) .btn-danger:hover,
+body:not(.login-page):not(.display-tv-page) .simrs-btn-danger-outline:hover {
+  background: var(--simrs-danger-hover, #B91C1C) !important;
+  color: #FFFFFF !important;
+}
+
+/* Success -> Hijau Solid Kuat */
+body:not(.login-page):not(.display-tv-page) .btn-success {
+  background: var(--simrs-success, #16A34A) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 3px 10px rgba(22, 163, 74, 0.22) !important;
+}
+body:not(.login-page):not(.display-tv-page) .btn-success:hover {
+  background: var(--simrs-success-hover, #15803D) !important;
+}
+
+/* Warning -> Amber Solid Kuat */
+body:not(.login-page):not(.display-tv-page) .btn-warning,
+body:not(.login-page):not(.display-tv-page) .simrs-btn-warning-soft {
+  background: #F59E0B !important;
+  color: #0F172A !important;
+}
+body:not(.login-page):not(.display-tv-page) .btn-warning:hover,
+body:not(.login-page):not(.display-tv-page) .simrs-btn-warning-soft:hover {
+  background: #D97706 !important;
+  color: #FFFFFF !important;
+}
+
+/* 4. Input, Textarea & Search: Latar Tonal Solid #EDF2F8, Zero Border Samar */
+body:not(.login-page):not(.display-tv-page) input[type="text"],
+body:not(.login-page):not(.display-tv-page) input[type="search"],
+body:not(.login-page):not(.display-tv-page) input[type="email"],
+body:not(.login-page):not(.display-tv-page) input[type="number"],
+body:not(.login-page):not(.display-tv-page) input[type="date"],
+body:not(.login-page):not(.display-tv-page) input[type="time"],
+body:not(.login-page):not(.display-tv-page) input[type="password"],
+body:not(.login-page):not(.display-tv-page) textarea,
+body:not(.login-page):not(.display-tv-page) .form-control,
+body:not(.login-page):not(.display-tv-page) .simrs-input-pill,
+body:not(.login-page):not(.display-tv-page) .topbar-search-input {
+  background: var(--simrs-surface-soft, #EDF2F8) !important;
+  color: var(--simrs-ink, #0F2942) !important;
+  border: 0 !important;
+  border-radius: var(--radius-input, 10px) !important;
+  box-shadow: none !important;
+  transition: background-color 140ms ease, box-shadow 140ms ease !important;
+}
+
+body:not(.login-page):not(.display-tv-page) input:hover:not(:disabled):not([type="checkbox"]):not([type="radio"]),
+body:not(.login-page):not(.display-tv-page) textarea:hover:not(:disabled),
+body:not(.login-page):not(.display-tv-page) .form-control:hover:not(:disabled) {
+  background: var(--simrs-surface-hover, #E2EAF4) !important;
+}
+
+body:not(.login-page):not(.display-tv-page) input:focus:not([type="checkbox"]):not([type="radio"]),
+body:not(.login-page):not(.display-tv-page) textarea:focus,
+body:not(.login-page):not(.display-tv-page) .form-control:focus {
+  background: #FFFFFF !important;
+  outline: none !important;
+  box-shadow: 0 0 0 2.5px var(--simrs-blue, #1E88E5) !important;
+}
+
+body:not(.login-page):not(.display-tv-page) input:disabled,
+body:not(.login-page):not(.display-tv-page) textarea:disabled {
+  background: #E9EFF6 !important;
+  color: #627D98 !important;
+  opacity: 0.85;
+}
+
+/* 5. Tabel Data: Zero Grid Border, Pemisahan Baris Lewat Tonal Fill Bersih */
+body:not(.login-page):not(.display-tv-page) table {
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  border: 0 !important;
+}
+
+body:not(.login-page):not(.display-tv-page) table thead th {
+  background: var(--simrs-table-head, #E9F0F8) !important;
+  color: var(--simrs-ink, #0F2942) !important;
+  border: 0 !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.03em;
+  padding: 12px 16px !important;
+}
+
+body:not(.login-page):not(.display-tv-page) table thead th:first-child {
+  border-top-left-radius: 10px;
+  border-bottom-left-radius: 10px;
+}
+
+body:not(.login-page):not(.display-tv-page) table thead th:last-child {
+  border-top-right-radius: 10px;
+  border-bottom-right-radius: 10px;
+}
+
+body:not(.login-page):not(.display-tv-page) table tbody td {
+  border: 0 !important;
+  padding: 13px 16px !important;
+  color: var(--simrs-body, #334E68);
+}
+
+body:not(.login-page):not(.display-tv-page) table tbody tr:nth-child(even) td {
+  background: var(--simrs-table-stripe, #F7FAFD);
+}
+
+body:not(.login-page):not(.display-tv-page) table tbody tr:hover td {
+  background: var(--simrs-table-hover, #EAF3FF) !important;
+}
+
+/* 6. Badges, Pills & Tabs: Zero Border, Strong Contrast Fill */
+body:not(.login-page):not(.display-tv-page) .badge,
+body:not(.login-page):not(.display-tv-page) .status-badge {
+  border: 0 !important;
+  border-radius: 8px !important;
+  font-weight: 700 !important;
+  padding: 4px 10px !important;
+}
+
+body:not(.login-page):not(.display-tv-page) .badge-primary,
+body:not(.login-page):not(.display-tv-page) .badge-info {
+  background: var(--simrs-blue-tonal, #DCEBFC) !important;
+  color: var(--simrs-blue-ink, #1353A8) !important;
+}
+
+body:not(.login-page):not(.display-tv-page) .badge-success {
+  background: var(--simrs-success-soft, #DCFCE7) !important;
+  color: var(--simrs-success-ink, #166534) !important;
+}
+
+body:not(.login-page):not(.display-tv-page) .badge-warning {
+  background: var(--simrs-warning-soft, #FEF3C7) !important;
+  color: var(--simrs-warning-ink, #92400E) !important;
+}
+
+body:not(.login-page):not(.display-tv-page) .badge-danger {
+  background: var(--simrs-danger, #DC2626) !important;
+  color: #FFFFFF !important;
+}
+
+body:not(.login-page):not(.display-tv-page) .badge-muted,
+body:not(.login-page):not(.display-tv-page) .badge-secondary {
+  background: #E2EAF4 !important;
+  color: #334E68 !important;
+}
+
+body:not(.login-page):not(.display-tv-page) .simrs-tab-strip,
+body:not(.login-page):not(.display-tv-page) .simrs-tab-strip-solo {
+  border: 0 !important;
+  margin-top: 12px !important;
+  padding-top: 0 !important;
+}
+
+/* 7. Hero Banner Portal Pasien -> Biru Klinis Tegas (Selaras Logo) */
+body.role-pasien .ep-hero-banner,
+body.role-pasien .patient-hero,
+body.role-pasien .epasien-hero,
+body.role-pasien .hero-banner {
+  background-color: #1565C0 !important;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(135deg, #1565C0 0%, #1E88E5 100%) !important;
+  background-size: 28px 28px, 28px 28px, 100% 100% !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+  border-radius: 18px !important;
+  box-shadow: 0 10px 26px -6px rgba(21, 101, 192, 0.35) !important;
+}
+
+body.role-pasien .ep-hero-cta,
+body.role-pasien .patient-hero .btn-hero,
+body.role-pasien .epasien-hero .btn-hero {
+  background: #FFFFFF !important;
+  color: #1565C0 !important;
+  border: 0 !important;
+  font-weight: 700 !important;
+}
+
+/* 8. Alert, Skrining Visual, BMI Meter & Farmasi Strip (Zero Border Samar) */
+body:not(.login-page):not(.display-tv-page) .alert {
+  border: 0 !important;
+  border-radius: 12px !important;
+}
+
+body:not(.login-page):not(.display-tv-page) .alert-success {
+  background: #DCFCE7 !important;
+  color: #166534 !important;
+  border-left: 5px solid #16A34A !important;
+}
+
+body:not(.login-page):not(.display-tv-page) .alert-danger {
+  background: #FEE2E2 !important;
+  color: #991B1B !important;
+  border-left: 5px solid #DC2626 !important;
+}
+
+body:not(.login-page):not(.display-tv-page) .alert-warning,
+body:not(.login-page):not(.display-tv-page) .simrs-alert-warning {
+  background: #FEF3C7 !important;
+  color: #92400E !important;
+  border-left: 5px solid #D97706 !important;
+}
+
+body:not(.login-page):not(.display-tv-page) .sv-check-row {
+  border: 0 !important;
+  background: #EDF2F8 !important;
+}
+body:not(.login-page):not(.display-tv-page) .sv-check-row[data-card-tone="danger"] {
+  background: #FEE2E2 !important;
+}
+body:not(.login-page):not(.display-tv-page) .sv-check-row[data-card-tone="warning"] {
+  background: #FEF3C7 !important;
+}
+body:not(.login-page):not(.display-tv-page) .sv-check-row[data-card-tone="success"] {
+  background: #DCFCE7 !important;
+}
+body:not(.login-page):not(.display-tv-page) .sv-footer {
+  border: 0 !important;
+}
+body:not(.login-page):not(.display-tv-page) .bmi-meter-wrap {
+  border: 0 !important;
+  background: #EDF2F8 !important;
+}
+body:not(.login-page):not(.display-tv-page) .bmi-seg-under { background: #E0E7FF !important; }
+body:not(.login-page):not(.display-tv-page) .bmi-seg-norm  { background: #DCEBFC !important; }
+body:not(.login-page):not(.display-tv-page) .bmi-seg-over  { background: #FEE2E2 !important; }
+body:not(.login-page):not(.display-tv-page) .bmi-marker {
+  background: #1E88E5 !important;
+}
+body:not(.login-page):not(.display-tv-page) .rx-stat-tile {
+  border: 0 !important;
+}
+body:not(.login-page):not(.display-tv-page) .simrs-code-clean {
+  border: 0 !important;
+  background: #EDF2F8 !important;
+  color: #0F2942 !important;
+}
+body:not(.login-page):not(.display-tv-page) .simrs-action-link {
+  color: #1565C0 !important;
+}
+body:not(.login-page):not(.display-tv-page) .page-header-title {
+  color: #0F2942 !important;
+}
+body:not(.login-page):not(.display-tv-page) .page-breadcrumb {
+  color: #627D98 !important;
+}
+body:not(.login-page):not(.display-tv-page) .page-header-icon {
+  background: #DCEBFC !important;
+  color: #1565C0 !important;
+}
+body:not(.login-page):not(.display-tv-page) .patient-menu-btn {
+  background: #EDF2F8 !important;
+  color: #0F2942 !important;
+  border: 0 !important;
+}

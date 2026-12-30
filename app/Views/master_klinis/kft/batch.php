@@ -2,14 +2,13 @@
 
 <?= $this->section('content') ?>
 <div class="card card-panel">
-    <div class="card-header-blue">
-        <span>Master Batch Stok FEFO (Obat &amp; BHP)</span>
-        <button type="button" class="btn btn-sm" style="background:#ffffff;color:#1e88e5;" id="btnAdd">+ Tambah Batch</button>
+    <div class="card-header-clean">
+        <span>Master Batch Stok FEFO</span>
+        <button type="button" class="btn btn-primary btn-sm" id="btnAdd">+ Tambah Batch</button>
     </div>
     <div class="card-panel-body">
-        <div class="toolbar">
-            <div class="filter-group">
-                <input type="text" id="searchInput" class="input" placeholder="Cari nomor batch, nama obat, KFA...">
+        <div class="simrs-toolbar-inline">
+            <input type="text" id="searchInput" class="input simrs-input-pill" placeholder="Cari nomor batch, nama obat, KFA...">
                 <select id="filterKategori" class="select">
                     <option value="">Semua Kategori</option>
                     <option value="OBAT">OBAT</option>
@@ -19,7 +18,6 @@
                     <option value="20" selected>20 / hal</option>
                     <option value="50">50 / hal</option>
                 </select>
-            </div>
         </div>
         <div class="table-wrap">
             <table>
@@ -28,9 +26,9 @@
                         <th>Obat / BHP</th>
                         <th>No. Batch &amp; Depo</th>
                         <th class="sortable" data-sort="tgl_kadaluarsa">Tgl Kadaluarsa ⇅</th>
-                        <th class="sortable" data-sort="stok_fisik">Stok Fisik ⇅</th>
-                        <th class="sortable" data-sort="stok_terkunci">Terkunci ⇅</th>
-                        <th>Tersedia</th>
+                        <th class="sortable simrs-num-right" data-sort="stok_fisik">Stok Fisik ⇅</th>
+                        <th class="sortable simrs-num-right" data-sort="stok_terkunci">Terkunci ⇅</th>
+                        <th class="simrs-num-right">Tersedia</th>
                         <th>Aksi</th>
                     </tr>
                 </thead>
@@ -40,8 +38,8 @@
         <div class="pagination-bar">
             <span id="metaInfo">Memuat...</span>
             <div class="pagination-controls">
-                <button type="button" class="btn btn-outline btn-sm" id="btnPrev">← Sebelumnya</button>
-                <button type="button" class="btn btn-outline btn-sm" id="btnNext">Berikutnya →</button>
+                <button type="button" class="btn btn-outline btn-sm" id="btnPrev">Sebelumnya</button>
+                <button type="button" class="btn btn-outline btn-sm" id="btnNext">Berikutnya</button>
             </div>
         </div>
     </div>
@@ -104,10 +102,10 @@ const table = SimrsAdmin.createServerTable({
             <tr>
                 <td><strong>${esc(row.nama_dagang)}</strong><div style="font-size:12px;color:#64748b;">${esc(row.kategori_item)} | ${esc(row.satuan)}</div></td>
                 <td><code>${esc(row.no_batch)}</code><div style="font-size:12px;color:#64748b;">Depo ${esc(row.depo_id)}</div></td>
-                <td>${esc(row.tgl_kadaluarsa)}</td>
-                <td>${esc(row.stok_fisik)}</td>
-                <td>${esc(row.stok_terkunci)}</td>
-                <td><strong>${esc(row.stok_tersedia)}</strong></td>
+                <td class="simrs-num">${esc(row.tgl_kadaluarsa)}</td>
+                <td class="simrs-num-right">${esc(row.stok_fisik)}</td>
+                <td class="simrs-num-right">${esc(row.stok_terkunci)}</td>
+                <td class="simrs-num-right"><strong>${esc(row.stok_tersedia)}</strong></td>
                 <td><button class="btn btn-outline btn-sm" onclick="editRow(${Number(row.batch_id)})">Ubah</button></td>
             </tr>
         `;

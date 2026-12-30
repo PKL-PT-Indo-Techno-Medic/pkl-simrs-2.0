@@ -1,0 +1,211 @@
+/* ==========================================================================
+   SIMRS Unified Design Tokens — Clean White & Blue (Borderless Strong-Fill)
+   Berlaku terpusat untuk seluruh 9 role & semua halaman ber-aside.
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('../fonts/plus-jakarta-sans-latin-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('../fonts/plus-jakarta-sans-latin-500.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('../fonts/plus-jakarta-sans-latin-600.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('../fonts/plus-jakarta-sans-latin-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* --- Permukaan & Kontras Latar (Zero Faint Border) --- */
+  --simrs-canvas: #EEF3F9;
+  --simrs-canvas-solid: #EEF3F9;
+  --simrs-surface: #FFFFFF;
+  --simrs-surface-soft: #EDF2F8;
+  --simrs-surface-hover: #E2EAF4;
+  --simrs-sidebar-bg: #FFFFFF;
+  --simrs-table-head: #E9F0F8;
+  --simrs-table-stripe: #F7FAFD;
+  --simrs-table-hover: #EAF3FF;
+
+  /* --- Brand Biru Dominan (Selaras Logo SIMRS-REG) --- */
+  --simrs-blue: #1E88E5;
+  --simrs-blue-hover: #1565C0;
+  --simrs-blue-active: #0D47A1;
+  --simrs-blue-tonal: #DCEBFC;
+  --simrs-blue-tonal-hover: #C8E0FA;
+  --simrs-blue-ink: #1353A8;
+  --simrs-blue-ring: rgba(30, 136, 229, 0.24);
+  --simrs-hero-grad: linear-gradient(135deg, #1565C0 0%, #1E88E5 100%);
+
+  /* --- Alias Kompatibilitas Fase Sebelumnya (Otomatis Berubah ke Biru) --- */
+  --simrs-pine: #1E88E5;
+  --simrs-pine-hover: #1565C0;
+  --simrs-pine-active: #0D47A1;
+  --simrs-teal: #1E88E5;
+  --simrs-teal-hover: #1565C0;
+  --simrs-teal-soft: #DCEBFC;
+  --simrs-teal-ring: rgba(30, 136, 229, 0.24);
+  --simrs-border: transparent;
+  --simrs-border-strong: transparent;
+
+  /* --- Tipografi & Tinta Kontras Tinggi --- */
+  --simrs-font: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --simrs-ink: #0F2942;
+  --simrs-body: #334E68;
+  --simrs-muted: #627D98;
+  --simrs-muted-aa: #486581;
+
+  /* --- Semantik Strong-Fill (Zero Border) --- */
+  --simrs-logout-bg: #DC2626;
+  --simrs-logout-hover: #B91C1C;
+  --simrs-logout-active: #991B1B;
+  --simrs-logout-border: #B91C1C;
+
+  --simrs-danger: #DC2626;
+  --simrs-danger-hover: #B91C1C;
+  --simrs-danger-soft: #FEE2E2;
+  --simrs-danger-ink: #991B1B;
+  --simrs-danger-bg: #FEE2E2;
+  --simrs-danger-bd: transparent;
+  --simrs-danger-tx: #991B1B;
+  --simrs-danger-solid: #DC2626;
+
+  --simrs-success: #16A34A;
+  --simrs-success-hover: #15803D;
+  --simrs-success-soft: #DCFCE7;
+  --simrs-success-ink: #166534;
+  --simrs-success-bg: #DCFCE7;
+  --simrs-success-bd: transparent;
+  --simrs-success-tx: #166534;
+
+  --simrs-warning: #F59E0B;
+  --simrs-warning-hover: #D97706;
+  --simrs-warning-soft: #FEF3C7;
+  --simrs-warning-ink: #92400E;
+  --simrs-warning-bg: #FEF3C7;
+  --simrs-warning-bd: transparent;
+  --simrs-warning-tx: #92400E;
+
+  --simrs-info-bg: #DCEBFC;
+  --simrs-info-bd: transparent;
+  --simrs-info-tx: #1353A8;
+
+  --simrs-neutral-btn: #E2EAF4;
+  --simrs-neutral-btn-hover: #D1DFEE;
+
+  /* --- 4 Slot KPI Tonal Kuat (Zero Border, Selaras Putih-Biru) --- */
+  --kpi-blue-bg: #1E88E5;
+  --kpi-blue-ink: #FFFFFF;
+  --kpi-mint-bg: #DCEBFC;
+  --kpi-mint-accent: #1E88E5;
+  --kpi-mint-ink: #0F2942;
+  --kpi-lime-bg: #DCFCE7;
+  --kpi-lime-accent: #16A34A;
+  --kpi-lime-ink: #14532D;
+  --kpi-coral-bg: #FEE2E2;
+  --kpi-coral-accent: #DC2626;
+  --kpi-coral-ink: #7F1D1D;
+  --kpi-indigo-bg: #E0E7FF;
+  --kpi-indigo-accent: #4338CA;
+  --kpi-indigo-ink: #1E1B4B;
+
+  /* --- Radius & Elevasi Bersih (Tanpa Border Samar) --- */
+  --radius-card: 16px;
+  --radius-kpi: 16px;
+  --radius-panel: 14px;
+  --radius-input: 10px;
+  --radius-btn: 10px;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 2px 10px rgba(15, 41, 66, 0.05);
+  --shadow-float: 0 12px 30px -4px rgba(15, 41, 66, 0.16), 0 4px 10px -2px rgba(15, 41, 66, 0.06);
+  --shadow-sidebar: 4px 0 20px rgba(15, 41, 66, 0.06);
+  --shadow-pill: 0 3px 10px rgba(30, 136, 229, 0.28);
+
+  /* --- Pemetaan Variabel Legacy app.css --- */
+  --primary: var(--simrs-blue);
+  --primary-hover: var(--simrs-blue-hover);
+  --primary-soft: var(--simrs-blue-tonal);
+  --bg-page: var(--simrs-canvas);
+  --bg-card: var(--simrs-surface);
+  --bg-sidebar: var(--simrs-sidebar-bg);
+  --bg-sidebar-hover: var(--simrs-blue-tonal);
+  --border: transparent;
+  --text-main: var(--simrs-ink);
+  --text-muted: var(--simrs-muted);
+  --danger: var(--simrs-danger);
+  --warning: var(--simrs-warning);
+  --emerald: var(--simrs-success);
+  --info: var(--simrs-blue);
+  --info-soft: var(--simrs-blue-tonal);
+  --radius: var(--radius-btn);
+  --shadow: var(--shadow-card);
+}
+
+.simrs-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.simrs-prose {
+  max-width: 65ch;
+  line-height: 1.55;
+}
+
+.simrs-hero-pattern {
+  background-color: var(--simrs-blue-hover, #1565C0);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+    var(--simrs-hero-grad);
+  background-size: 28px 28px, 28px 28px, 100% 100%;
+  color: #FFFFFF;
+}
+
+/* Utilitas Warna KPI Tonal */
+.simrs-kpi-lime {
+  background: var(--kpi-lime-bg);
+  color: var(--kpi-lime-ink);
+}
+.simrs-kpi-mint {
+  background: var(--kpi-mint-bg);
+  color: var(--kpi-mint-ink);
+}
+.simrs-kpi-coral {
+  background: var(--kpi-coral-bg);
+  color: var(--kpi-coral-ink);
+}
+.simrs-kpi-indigo {
+  background: var(--kpi-indigo-bg);
+  color: var(--kpi-indigo-ink);
+}
+
+/* Target sentuh >= 48px wajib untuk Kios APM (NFR-06) */
+body.role-apm_kiosk button,
+body.role-apm_kiosk .btn,
+body.role-apm_kiosk input,
+body.role-apm_kiosk .simrs-dd-trigger {
+  min-height: 48px;
+  font-size: 15px;
+}
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--simrs-blue);
+  outline-offset: 2px;
+}

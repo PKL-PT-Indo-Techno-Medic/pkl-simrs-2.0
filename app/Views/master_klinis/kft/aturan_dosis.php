@@ -2,14 +2,13 @@
 
 <?= $this->section('content') ?>
 <div class="card card-panel">
-    <div class="card-header-blue">
-        <span>Master Aturan Dosis CDSS (Usia &amp; Berat Badan)</span>
-        <button type="button" class="btn btn-sm" style="background:#ffffff;color:#1e88e5;" id="btnAdd">+ Tambah Aturan Dosis</button>
+    <div class="card-header-clean">
+        <span>Master Aturan Dosis CDSS</span>
+        <button type="button" class="btn btn-primary btn-sm" id="btnAdd">+ Tambah Aturan Dosis</button>
     </div>
     <div class="card-panel-body">
-        <div class="toolbar">
-            <div class="filter-group">
-                <input type="text" id="searchInput" class="input" placeholder="Cari zat aktif, referensi, versi...">
+        <div class="simrs-toolbar-inline">
+            <input type="text" id="searchInput" class="input simrs-input-pill" placeholder="Cari zat aktif, referensi, versi...">
                 <select id="filterVerify" class="select">
                     <option value="">Semua Verifikasi KFT</option>
                     <option value="1">Terverifikasi KFT</option>
@@ -19,7 +18,6 @@
                     <option value="20" selected>20 / hal</option>
                     <option value="50">50 / hal</option>
                 </select>
-            </div>
         </div>
         <div class="table-wrap">
             <table>
@@ -29,7 +27,7 @@
                         <th>Usia (Hari)</th>
                         <th>BB (kg)</th>
                         <th>Dosis mg/kg/hari</th>
-                        <th class="sortable" data-sort="dosis_max_absolut_hari">Maks Absolut/Hari ⇅</th>
+                        <th class="sortable simrs-num-right" data-sort="dosis_max_absolut_hari">Maks Absolut/Hari ⇅</th>
                         <th>Referensi &amp; Versi</th>
                         <th class="sortable" data-sort="verified_by_kft">KFT ⇅</th>
                         <th>Aksi</th>
@@ -41,8 +39,8 @@
         <div class="pagination-bar">
             <span id="metaInfo">Memuat...</span>
             <div class="pagination-controls">
-                <button type="button" class="btn btn-outline btn-sm" id="btnPrev">← Sebelumnya</button>
-                <button type="button" class="btn btn-outline btn-sm" id="btnNext">Berikutnya →</button>
+                <button type="button" class="btn btn-outline btn-sm" id="btnPrev">Sebelumnya</button>
+                <button type="button" class="btn btn-outline btn-sm" id="btnNext">Berikutnya</button>
             </div>
         </div>
     </div>
@@ -113,7 +111,7 @@ const table = SimrsAdmin.createServerTable({
                 <td>${esc(row.usia_min_hari)} – ${esc(row.usia_max_hari)} hr</td>
                 <td>${esc(row.bb_min_kg)} – ${esc(row.bb_max_kg)} kg</td>
                 <td>${esc(row.dosis_min_mg_kg_hari ?? '-')} – ${esc(row.dosis_max_mg_kg_hari ?? '-')}</td>
-                <td><strong>${esc(row.dosis_max_absolut_hari)} mg</strong></td>
+                <td class="simrs-num-right"><strong>${esc(row.dosis_max_absolut_hari)} mg</strong></td>
                 <td>${esc(row.sumber_referensi || '-')} <div style="font-size:12px;color:#64748b;">v${esc(row.versi || '-')}</div></td>
                 <td><span class="badge ${row.verified_by_kft ? 'badge-success' : 'badge-warning'}">${row.verified_by_kft ? 'Terverifikasi' : 'Belum'}</span></td>
                 <td>

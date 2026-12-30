@@ -13,32 +13,39 @@
     <link rel="icon" type="image/png" sizes="16x16" href="<?= base_url('assets/img/favicon-16x16.png?v=2') ?>">
     <link rel="shortcut icon" href="<?= base_url('favicon.ico?v=2') ?>">
     <link rel="apple-touch-icon" sizes="180x180" href="<?= base_url('assets/img/apple-touch-icon.png?v=2') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/simrs-theme.css?v=1') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/simrs-dropdown.css?v=2') ?>">
     <style>
         * { box-sizing: border-box; }
         body {
             margin: 0;
-            font-family: 'Segoe UI', system-ui, sans-serif;
-            background: #0f172a;
-            color: #ffffff;
+            font-family: var(--simrs-font, 'Plus Jakarta Sans', 'Inter', 'Segoe UI', system-ui, sans-serif);
+            background: var(--simrs-canvas, linear-gradient(145deg, #F6FBFA 0%, #ECF6F5 55%, #E8F4F3 100%));
+            color: var(--simrs-ink, #0E2425);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
         }
         header {
-            background: #1e88e5;
-            padding: 18px 28px;
+            background: var(--simrs-pine, #0B3536);
+            color: #FFFFFF;
+            padding: 16px 28px;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 16px;
         }
-        header h1 { margin: 0; font-size: 24px; }
+        header h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
         .step-badge {
-            background: #0f172a;
-            color: #93c5fd;
+            background: rgba(255, 255, 255, 0.16);
+            color: #FFFFFF;
+            border: 1px solid rgba(255, 255, 255, 0.25);
             padding: 8px 16px;
             border-radius: 999px;
-            font-weight: 700;
-            font-size: 15px;
+            font-weight: 600;
+            font-size: 14px;
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
         }
         main {
             flex: 1;
@@ -48,24 +55,26 @@
             padding: 24px;
         }
         .kiosk-panel {
-            background: #ffffff;
-            color: #0f172a;
+            background: var(--simrs-surface, #FFFFFF);
+            color: var(--simrs-ink, #0E2425);
             width: 100%;
             max-width: 780px;
-            border-radius: 18px;
+            border-radius: var(--radius-card, 20px);
+            border: 1px solid var(--simrs-border, #E2EFEF);
             padding: 32px;
-            box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+            box-shadow: var(--shadow-float, 0 14px 32px -6px rgba(11, 53, 54, 0.14));
         }
-        .kiosk-title { margin: 0 0 8px; font-size: 28px; color: #0f172a; }
-        .kiosk-sub { margin: 0 0 24px; font-size: 17px; color: #334155; }
-        /* NFR-06: Tombol minimal 48x48 px, kontras tinggi */
+        .kiosk-title { margin: 0 0 8px; font-size: 26px; font-weight: 700; color: var(--simrs-ink, #0E2425); letter-spacing: -0.02em; }
+        .kiosk-sub { margin: 0 0 24px; font-size: 16px; color: var(--simrs-body, #3D5455); }
+        /* NFR-06: Target sentuh minimal 48px-56px, kontras tinggi */
         .kiosk-btn {
             min-width: 48px;
-            min-height: 64px;
-            padding: 16px 24px;
-            border-radius: 12px;
-            border: 2px solid transparent;
-            font-size: 20px;
+            min-height: 58px;
+            padding: 14px 24px;
+            border-radius: 999px;
+            border: 1.5px solid transparent;
+            font-family: inherit;
+            font-size: 17px;
             font-weight: 700;
             cursor: pointer;
             display: inline-flex;
@@ -74,21 +83,34 @@
             gap: 10px;
             text-decoration: none;
             width: 100%;
+            transition: background-color 150ms ease, border-color 150ms ease;
         }
-        .kiosk-btn-primary { background: #1e88e5; color: #ffffff; }
-        .kiosk-btn-primary:hover { background: #1565c0; }
-        .kiosk-btn-secondary { background: #0f172a; color: #ffffff; }
-        .kiosk-btn-warning { background: #b45309; color: #ffffff; }
-        .kiosk-btn-outline { background: #f8fafc; color: #0f172a; border-color: #0f172a; }
+        .kiosk-btn-primary { background: var(--simrs-pine, #0B3536); color: #FFFFFF; }
+        .kiosk-btn-primary:hover { background: var(--simrs-pine-hover, #134A4B); }
+        .kiosk-btn-secondary { background: var(--simrs-teal, #227C76); color: #FFFFFF; }
+        .kiosk-btn-secondary:hover { background: var(--simrs-teal-hover, #1B6661); }
+        .kiosk-btn-warning { background: var(--simrs-warning-bg, #FFFBEB); color: var(--simrs-warning-tx, #92400E); border-color: var(--simrs-warning-bd, #FCD34D); }
+        .kiosk-btn-outline { background: #FFFFFF; color: var(--simrs-ink, #0E2425); border-color: var(--simrs-border-strong, #CBE0DF); }
+        .kiosk-btn-outline:hover { background: var(--simrs-surface-soft, #F2F8F7); }
         .kiosk-input {
             width: 100%;
-            min-height: 64px;
-            font-size: 24px;
-            padding: 12px 16px;
-            border: 3px solid #0f172a;
-            border-radius: 12px;
+            min-height: 60px;
+            font-family: inherit;
+            font-size: 22px;
+            font-variant-numeric: tabular-nums;
+            padding: 12px 18px;
+            border: 2px solid var(--simrs-pine, #0B3536);
+            border-radius: 14px;
             font-weight: 700;
-            letter-spacing: 1px;
+            letter-spacing: 0.04em;
+            color: var(--simrs-ink, #0E2425);
+            background: var(--simrs-surface-soft, #F2F8F7);
+        }
+        .kiosk-input:focus {
+            outline: none;
+            background: #FFFFFF;
+            border-color: var(--simrs-teal, #227C76);
+            box-shadow: 0 0 0 4px var(--simrs-teal-ring, rgba(34, 124, 118, 0.22));
         }
         .keypad {
             display: grid;
@@ -102,42 +124,45 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            font-family: inherit;
             font-size: 22px;
             font-weight: 700;
-            border: 2px solid #cbd5e1;
-            border-radius: 10px;
-            background: #f1f5f9;
-            color: #0f172a;
+            font-variant-numeric: tabular-nums;
+            border: 1.5px solid var(--simrs-border-strong, #CBE0DF);
+            border-radius: 12px;
+            background: var(--simrs-surface-soft, #F2F8F7);
+            color: var(--simrs-ink, #0E2425);
             cursor: pointer;
         }
-        .key-btn:active { background: #cbd5e1; }
+        .key-btn:active { background: var(--simrs-teal-soft, #E0F2F0); }
         .step-section { display: none; }
         .step-section.active { display: block; }
-        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
         .summary-box {
-            background: #f1f5f9;
-            border: 2px solid #0f172a;
-            border-radius: 12px;
-            padding: 18px;
-            font-size: 18px;
+            background: var(--simrs-surface-soft, #F2F8F7);
+            border: 1.5px solid var(--simrs-border-strong, #CBE0DF);
+            border-radius: 14px;
+            padding: 18px 20px;
+            font-size: 16.5px;
             line-height: 1.7;
             margin-bottom: 20px;
+            font-variant-numeric: tabular-nums;
         }
         .status-banner {
-            padding: 20px;
-            border-radius: 12px;
-            font-size: 18px;
-            line-height: 1.6;
+            padding: 18px 20px;
+            border-radius: 14px;
+            font-size: 16.5px;
+            line-height: 1.55;
             margin-bottom: 18px;
-            border: 2px solid;
+            border: 1.5px solid;
         }
-        .banner-201 { background: #ccfbf1; border-color: #0f766e; color: #115e59; }
-        .banner-202 { background: #fef3c7; border-color: #b45309; color: #78350f; }
-        .banner-409 { background: #ffedd5; border-color: #c2410c; color: #7c2d12; }
-        .banner-422 { background: #fee2e2; border-color: #b91c1c; color: #7f1d1d; }
+        .banner-201 { background: var(--simrs-success-bg, #E6F7F1); border-color: var(--simrs-success-bd, #A7E3CE); color: var(--simrs-success-tx, #0F5C47); }
+        .banner-202 { background: var(--simrs-warning-bg, #FFFBEB); border-color: var(--simrs-warning-bd, #FCD34D); color: var(--simrs-warning-tx, #92400E); }
+        .banner-409 { background: var(--simrs-warning-bg, #FFFBEB); border-color: var(--simrs-warning-bd, #FCD34D); color: var(--simrs-warning-tx, #92400E); }
+        .banner-422 { background: var(--simrs-danger-bg, #FEF2F2); border-color: var(--simrs-danger-bd, #FCA5A5); color: var(--simrs-danger-tx, #991B1B); }
         @media (max-width: 680px) { .grid-2 { grid-template-columns: 1fr; } }
     </style>
-    <link rel="stylesheet" href="<?= base_url('assets/css/simrs-onboarding.css?v=1') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/simrs-onboarding.css?v=2') ?>">
 </head>
 <body class="role-apm_kiosk" data-simrs-role="APM_KIOSK">
 <header>
@@ -204,26 +229,26 @@
             <div id="confirmSummary" class="summary-box"></div>
 
             <!-- Skrining Visual & Risiko Cepat Mandiri (Non-Klinis, APK/PPI) -->
-            <div id="apmSkriningBox" style="background:#f8fafc;border:2px solid #cbd5e1;border-radius:12px;padding:16px;margin-bottom:20px;">
+            <div id="apmSkriningBox" style="background:var(--simrs-surface-soft, #F2F8F7);border:1px solid var(--simrs-border, #E2EFEF);border-radius:16px;padding:16px;margin-bottom:20px;">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
-                    <div style="font-size:17px;font-weight:700;color:#0f172a;">Cek Kondisi Cepat Sebelum Check-In (Opsional)</div>
-                    <span id="apmSvBadge" style="padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;">HIJAU - Reguler</span>
+                    <div style="font-size:16px;font-weight:700;color:var(--simrs-ink, #0E2425);">Cek Kondisi Cepat Sebelum Check-In (Opsional)</div>
+                    <span id="apmSvBadge" style="padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;background:#E6F7F1;color:#0F5C47;border:1px solid #A7E3CE;">Normal - Reguler</span>
                 </div>
-                <div style="font-size:14px;color:#475569;margin-bottom:12px;">Sentuh kotak yang sesuai kondisi Anda saat ini (bukan pemeriksaan dokter):</div>
+                <div style="font-size:14px;color:var(--simrs-body, #3D5455);margin-bottom:12px;">Sentuh kotak yang sesuai kondisi Anda saat ini (bukan pemeriksaan dokter):</div>
                 <div class="grid-2" style="gap:10px;">
-                    <label style="display:flex;gap:10px;align-items:flex-start;min-height:56px;padding:12px;border:2px solid #fca5a5;background:#fef2f2;border-radius:10px;cursor:pointer;color:#991b1b;font-size:15px;">
+                    <label style="display:flex;gap:10px;align-items:flex-start;min-height:56px;padding:12px 14px;border:1.5px solid #FCA5A5;background:#FEF2F2;border-radius:12px;cursor:pointer;color:#991B1B;font-size:15px;">
                         <input type="checkbox" id="apmSvGawat" style="width:22px;height:22px;margin-top:2px;flex-shrink:0;">
                         <span><strong>Sesak Berat / Nyeri Dada / Pendarahan</strong><br><small>Perlu langsung ke IGD</small></span>
                     </label>
-                    <label style="display:flex;gap:10px;align-items:flex-start;min-height:56px;padding:12px;border:2px solid #fcd34d;background:#fffbeb;border-radius:10px;cursor:pointer;color:#92400e;font-size:15px;">
+                    <label style="display:flex;gap:10px;align-items:flex-start;min-height:56px;padding:12px 14px;border:1.5px solid #FCD34D;background:#FFFBEB;border-radius:12px;cursor:pointer;color:#92400E;font-size:15px;">
                         <input type="checkbox" id="apmSvInfeksi" style="width:22px;height:22px;margin-top:2px;flex-shrink:0;">
                         <span><strong>Demam / Batuk / Ruam Menular</strong><br><small>Petugas akan siapkan masker</small></span>
                     </label>
-                    <label style="display:flex;gap:10px;align-items:flex-start;min-height:56px;padding:12px;border:2px solid #cbd5e1;background:#ffffff;border-radius:10px;cursor:pointer;color:#0f172a;font-size:15px;">
+                    <label style="display:flex;gap:10px;align-items:flex-start;min-height:56px;padding:12px 14px;border:1.5px solid #CBE0DF;background:#FFFFFF;border-radius:12px;cursor:pointer;color:#0E2425;font-size:15px;">
                         <input type="checkbox" id="apmSvLemah" style="width:22px;height:22px;margin-top:2px;flex-shrink:0;">
                         <span><strong>Tampak Lemah / Sulit Berjalan</strong><br><small>Prioritas kursi roda / antrean</small></span>
                     </label>
-                    <label style="display:flex;gap:10px;align-items:flex-start;min-height:56px;padding:12px;border:2px solid #cbd5e1;background:#ffffff;border-radius:10px;cursor:pointer;color:#0f172a;font-size:15px;">
+                    <label style="display:flex;gap:10px;align-items:flex-start;min-height:56px;padding:12px 14px;border:1.5px solid #CBE0DF;background:#FFFFFF;border-radius:12px;cursor:pointer;color:#0E2425;font-size:15px;">
                         <input type="checkbox" id="apmSvLuka" style="width:22px;height:22px;margin-top:2px;flex-shrink:0;">
                         <span><strong>Luka / Keseleo Ringan</strong><br><small>Non-gawat darurat</small></span>
                     </label>

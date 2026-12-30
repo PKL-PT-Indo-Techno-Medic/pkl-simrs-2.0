@@ -6,35 +6,35 @@
      data-cancel-url="<?= esc(base_url('api/portal/cancel'), 'attr') ?>">
     <div class="card patient-card-pad" style="max-width:680px;margin-inline:auto;">
         <div class="patient-header-row">
-            <h3 style="margin:0;">Cek Status &amp; Pembatalan Reservasi</h3>
+            <h3 style="margin:0;color:var(--simrs-ink, #0E2425);">Cek Status &amp; Pembatalan Reservasi</h3>
             <div class="patient-action-group">
-                <a href="<?= base_url('e-pasien') ?>" class="btn btn-outline btn-sm patient-btn-mobile-full">← Daftar Poli Baru</a>
+                <a href="<?= esc(base_url('e-pasien')) ?>" class="btn btn-outline btn-sm patient-btn-mobile-full">Daftar Poli Baru</a>
             </div>
         </div>
 
         <form id="cekStatusForm" class="filter-group patient-action-group" style="margin-bottom:16px;">
-            <input type="text" id="kodeBookingInput" class="input" style="flex:1;" placeholder="Masukkan Kode Booking (mis. BK-20261222-0001)" required>
+            <input type="text" id="kodeBookingInput" class="input simrs-input-pill" style="flex:1;max-width:none;" placeholder="Masukkan Kode Booking (mis. BK-20261222-0001)" required>
             <button type="submit" class="btn btn-primary patient-btn-mobile-full">Cek Status</button>
         </form>
 
-        <div id="statusResultBox" style="display:none;border:1px solid #cbd5e1;border-radius:10px;padding:18px;background:#f8fafc;">
+        <div id="statusResultBox" style="display:none;border:1px solid var(--simrs-border, #E2EFEF);border-radius:16px;padding:20px;background:var(--simrs-surface-soft, #F2F8F7);">
             <div class="patient-header-row" style="margin-bottom:12px;">
                 <div>
-                    <div style="font-size:12px;color:#64748b;">Kode Booking</div>
-                    <strong id="stKode" style="font-size:20px;">-</strong>
+                    <div style="font-size:12px;color:var(--simrs-muted-aa, #4F6868);">Kode Booking</div>
+                    <strong id="stKode" class="simrs-num" style="font-size:22px;color:var(--simrs-pine, #0B3536);">-</strong>
                 </div>
                 <span id="stBadge" class="badge badge-info">-</span>
             </div>
             <div id="stQr" style="margin:14px 0;"></div>
-            <div id="stDetail" style="font-size:13px;line-height:1.7;"></div>
+            <div id="stDetail" style="font-size:13.5px;line-height:1.7;"></div>
 
-            <hr style="border:none;border-top:1px solid #cbd5e1;margin:14px 0;">
+            <hr style="border:none;border-top:1px solid var(--simrs-border, #E2EFEF);margin:14px 0;">
             <form id="cancelForm">
                 <div class="form-field">
                     <label for="alasanBatal">Alasan Pembatalan (Wajib jika ingin membatalkan)</label>
                     <input type="text" id="alasanBatal" class="input" placeholder="Misal: Berhalangan hadir / ganti jadwal" required>
                 </div>
-                <button type="submit" class="btn btn-danger patient-btn-mobile-full">Batalkan Reservasi (Kembalikan Kuota + Task 99)</button>
+                <button type="submit" class="btn simrs-btn-danger-outline patient-btn-mobile-full">Batalkan Reservasi</button>
             </form>
         </div>
     </div>
@@ -76,6 +76,7 @@ document.getElementById('cancelForm').addEventListener('submit', async (e) => {
     const kode = loadedKode || document.getElementById('kodeBookingInput').value.trim();
     const alasan = document.getElementById('alasanBatal').value.trim();
     if (!kode || !alasan) return;
+    if (!window.confirm(`Batalkan reservasi ${kode}? Kuota akan dikembalikan.`)) return;
 
     try {
         const res = await SimrsAdmin.apiRequest(statusCfg.cancelUrl, {

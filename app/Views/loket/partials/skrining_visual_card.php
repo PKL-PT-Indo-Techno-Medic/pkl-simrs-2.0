@@ -4,73 +4,94 @@
     justify-content: space-between;
     align-items: flex-start;
     gap: 10px;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
     flex-wrap: wrap;
 }
 .sv-card-title {
     margin: 0;
     font-size: 16px;
-    font-weight: 700;
-    color: var(--text-main, #1e293b);
-    letter-spacing: -0.01em;
+    font-weight: 600;
+    color: var(--simrs-ink, #0E2425);
+    letter-spacing: -0.015em;
 }
 .sv-target-meta {
-    font-size: 11.5px;
-    color: #0f766e;
+    font-size: 12px;
+    color: var(--simrs-teal, #227C76);
     margin-top: 4px;
     font-weight: 600;
+    font-variant-numeric: tabular-nums;
 }
 .sv-checklist {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    margin: 4px 0 18px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 4px 0 16px;
+}
+@media (max-width: 640px) {
+    .sv-checklist {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
 .sv-check-row {
     display: flex;
     align-items: flex-start;
-    gap: 14px;
+    gap: 10px;
     cursor: pointer;
     user-select: none;
-    padding: 2px 0;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid var(--simrs-border, #E2EFEF);
+    background: var(--simrs-surface-soft, #F2F8F7);
+    transition: border-color 140ms ease, background-color 140ms ease;
+}
+.sv-check-row.sv-span-2 {
+    grid-column: 1 / -1;
+}
+.sv-check-row[data-card-tone="danger"] {
+    background: var(--simrs-danger-bg, #FEF2F2);
+    border-color: var(--simrs-danger-bd, #FCA5A5);
+}
+.sv-check-row[data-card-tone="warning"] {
+    background: var(--simrs-warning-bg, #FFFBEB);
+    border-color: var(--simrs-warning-bd, #FCD34D);
+}
+.sv-check-row[data-card-tone="success"] {
+    background: var(--simrs-success-bg, #E6F7F1);
+    border-color: var(--simrs-success-bd, #A7E3CE);
 }
 .sv-check-input {
     appearance: none;
     -webkit-appearance: none;
     position: relative;
     flex-shrink: 0;
-    width: 21px;
-    height: 21px;
-    margin: 1px 0 0;
-    border: 1.6px solid #334155;
-    border-radius: 2px;
-    background: #ffffff;
+    width: 20px;
+    height: 20px;
+    margin: 2px 0 0;
+    border: 1.75px solid var(--simrs-body, #3D5455);
+    border-radius: 6px;
+    background: #FFFFFF;
     cursor: pointer;
-    transition: border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
-}
-.sv-check-row:hover .sv-check-input {
-    border-color: #0f172a;
-    background: #f8fafc;
+    transition: border-color 140ms ease, background-color 140ms ease;
 }
 .sv-check-input:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 3px rgba(30, 136, 229, 0.22);
+    box-shadow: 0 0 0 3px var(--simrs-teal-ring, rgba(34, 124, 118, 0.22));
 }
 .sv-check-input:checked {
-    background: #1e293b;
-    border-color: #1e293b;
+    background: var(--simrs-pine, #0B3536);
+    border-color: var(--simrs-pine, #0B3536);
 }
 .sv-check-input[data-tone="danger"]:checked {
-    background: #dc2626;
-    border-color: #dc2626;
+    background: var(--simrs-danger-solid, #DC2626);
+    border-color: var(--simrs-danger-solid, #DC2626);
 }
 .sv-check-input[data-tone="warning"]:checked {
-    background: #d97706;
-    border-color: #d97706;
+    background: #B45309;
+    border-color: #B45309;
 }
 .sv-check-input[data-tone="success"]:checked {
-    background: #16a34a;
-    border-color: #16a34a;
+    background: #0F5C47;
+    border-color: #0F5C47;
 }
 .sv-check-input:checked::after {
     content: "";
@@ -79,7 +100,7 @@
     top: 2px;
     width: 5px;
     height: 10px;
-    border: solid #ffffff;
+    border: solid #FFFFFF;
     border-width: 0 2px 2px 0;
     transform: rotate(45deg);
 }
@@ -90,23 +111,27 @@
     min-width: 0;
 }
 .sv-check-label {
-    font-size: 14.5px;
-    font-weight: 500;
-    line-height: 1.35;
-    color: #1e293b;
-    letter-spacing: -0.005em;
-}
-.sv-check-row:has(.sv-check-input:checked) .sv-check-label {
+    font-size: 13.5px;
     font-weight: 600;
-    color: #0f172a;
+    line-height: 1.3;
+    color: var(--simrs-ink, #0E2425);
+}
+.sv-check-row[data-card-tone="danger"] .sv-check-label {
+    color: var(--simrs-danger-tx, #991B1B);
+}
+.sv-check-row[data-card-tone="warning"] .sv-check-label {
+    color: var(--simrs-warning-tx, #92400E);
+}
+.sv-check-row[data-card-tone="success"] .sv-check-label {
+    color: var(--simrs-success-tx, #0F5C47);
 }
 .sv-check-hint {
-    font-size: 12px;
-    line-height: 1.4;
-    color: #64748b;
+    font-size: 11.5px;
+    line-height: 1.38;
+    color: var(--simrs-muted-aa, #4F6868);
 }
 .sv-footer {
-    border-top: 1px solid var(--border, #e2e8f0);
+    border-top: 1px solid var(--simrs-border, #E2EFEF);
     padding-top: 14px;
     display: flex;
     gap: 8px;
@@ -115,10 +140,10 @@
 }
 </style>
 
-<div class="card" id="boxSkriningVisual">
+<div class="card" id="boxSkriningVisual" style="border-radius:18px;">
     <div class="sv-card-header">
         <div>
-            <h3 class="sv-card-title">Skrining Cepat</h3>
+            <h3 class="sv-card-title">Skrining Visual &amp; PPI</h3>
             <div id="svTargetMeta" class="sv-target-meta"></div>
         </div>
     </div>
@@ -126,43 +151,43 @@
     <input type="hidden" id="svRegistrasiId" value="">
 
     <div class="sv-checklist">
-        <label class="sv-check-row" for="svGawat">
+        <label class="sv-check-row" data-card-tone="danger" for="svGawat">
             <input type="checkbox" class="sv-check-input" data-tone="danger" id="svGawat">
             <span class="sv-check-text">
-                <span class="sv-check-label">Tanda gawat darurat</span>
-                <span class="sv-check-hint">Nyeri dada hebat, sesak berat, perdarahan aktif, penurunan kesadaran</span>
+                <span class="sv-check-label">Gawat Darurat</span>
+                <span class="sv-check-hint">Nyeri dada, sesak berat, perdarahan aktif, penurunan kesadaran</span>
             </span>
         </label>
 
-        <label class="sv-check-row" for="svInfeksi">
+        <label class="sv-check-row" data-card-tone="warning" for="svInfeksi">
             <input type="checkbox" class="sv-check-input" data-tone="warning" id="svInfeksi">
             <span class="sv-check-text">
-                <span class="sv-check-label">Risiko infeksi atau gejala menular (PPI)</span>
-                <span class="sv-check-hint">Demam tinggi, batuk aktif, atau ruam kulit menular (wajib masker)</span>
+                <span class="sv-check-label">Risiko Infeksi (PPI)</span>
+                <span class="sv-check-hint">Demam tinggi, batuk aktif, atau ruam menular (wajib masker)</span>
             </span>
         </label>
 
         <label class="sv-check-row" for="svLemah">
             <input type="checkbox" class="sv-check-input" data-tone="warning" id="svLemah">
             <span class="sv-check-text">
-                <span class="sv-check-label">Tampak lemah atau risiko jatuh</span>
-                <span class="sv-check-hint">Lansia lemah, sulit berjalan, butuh kursi roda atau prioritas</span>
+                <span class="sv-check-label">Lemah / Risiko Jatuh</span>
+                <span class="sv-check-hint">Lansia lemah, sulit berjalan, butuh kursi roda / prioritas</span>
             </span>
         </label>
 
         <label class="sv-check-row" for="svLuka">
             <input type="checkbox" class="sv-check-input" data-tone="warning" id="svLuka">
             <span class="sv-check-text">
-                <span class="sv-check-label">Luka atau trauma ringan</span>
-                <span class="sv-check-hint">Luka lecet, keseleo, atau pasca jatuh ringan (non-gawat)</span>
+                <span class="sv-check-label">Luka / Trauma Ringan</span>
+                <span class="sv-check-hint">Lecet, keseleo, atau pasca jatuh ringan (non-gawat)</span>
             </span>
         </label>
 
-        <label class="sv-check-row" for="svNormal">
+        <label class="sv-check-row sv-span-2" data-card-tone="success" for="svNormal">
             <input type="checkbox" class="sv-check-input" data-tone="success" id="svNormal">
             <span class="sv-check-text">
-                <span class="sv-check-label">Normal</span>
-                <span class="sv-check-hint">Kondisi stabil, tidak ada tanda gawat, infeksi, atau risiko jatuh</span>
+                <span class="sv-check-label">Normal / Stabil</span>
+                <span class="sv-check-hint">Tidak ada tanda gawat darurat, infeksi menular, maupun risiko jatuh</span>
             </span>
         </label>
     </div>
@@ -171,7 +196,7 @@
         <input type="text" id="svCatatan" class="input" maxlength="255"
                placeholder="Catatan visual singkat (opsional, mis. sudah diberi masker)"
                style="flex:1;min-width:180px;">
-        <button type="button" id="btnSimpanSkrining" class="btn btn-primary btn-sm" style="min-height:38px;padding:0 16px;">
+        <button type="button" id="btnSimpanSkrining" class="btn btn-primary" style="min-height:40px;padding:0 18px;">
             Simpan Skrining
         </button>
     </div>

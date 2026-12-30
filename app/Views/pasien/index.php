@@ -7,32 +7,24 @@
      data-next-norm-url="<?= esc(base_url('api/pasien/next-no-rm'), 'attr') ?>"
      data-merge-url="<?= esc(base_url('api/core/pasien/merge'), 'attr') ?>">
 <!-- Pencarian Instan -->
-<div class="card patient-card-pad" style="margin-bottom:18px;">
-    <div class="patient-header-row" style="margin-bottom:10px;">
-        <div>
-            <h3 style="margin:0;">Pencarian Instan Pasien</h3>
-            <span style="font-size:12px;color:#64748b;">Ketik No. RM, NIK, No. BPJS, atau Nama Lengkap</span>
-        </div>
-        <div class="patient-action-group">
-            <span id="searchLatencyBadge" class="badge badge-muted">Siap mencari</span>
-            <button type="button" class="btn btn-warning" id="btnMergeOpen"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg> Merge No. RM (Dev 1)</button>
-            <button type="button" class="btn btn-primary" id="btnAdd">+ Pasien Baru (Loket)</button>
-        </div>
+<div class="card patient-card-pad" style="margin-bottom:20px;">
+    <div class="simrs-toolbar-inline" style="margin-bottom:0;">
+        <input type="text" id="instantSearchBox" class="input simrs-input-pill" style="max-width:none;flex:1 1 280px;" placeholder="Cari cepat No. RM, NIK, No. BPJS, atau Nama Lengkap...">
+        <span id="searchLatencyBadge" class="badge badge-muted simrs-num">Siap mencari</span>
+        <button type="button" class="btn simrs-btn-warning-soft" id="btnMergeOpen">Merge No. RM</button>
+        <button type="button" class="btn btn-primary" id="btnAdd">+ Pasien Baru</button>
     </div>
-
-    <input type="text" id="instantSearchBox" class="input" style="width:100%;" placeholder="Contoh: RM-202612-0001, 340201..., 000123..., atau Siti Aminah">
     <div id="instantSearchResults" style="margin-top:10px;"></div>
 </div>
 
 <!-- Tabel Daftar Pasien Server-Side Pagination -->
 <div class="card card-panel">
-    <div class="card-header-blue">
-        <span>Tabel Pasien</span>
+    <div class="card-header-clean">
+        <span>Data Pasien</span>
     </div>
     <div class="card-panel-body">
-    <div class="toolbar">
-        <div class="filter-group">
-            <input type="text" id="searchInput" class="input" placeholder="Filter tabel (No. RM / NIK / BPJS / Nama)...">
+    <div class="simrs-toolbar-inline">
+        <input type="text" id="searchInput" class="input simrs-input-pill" placeholder="Filter tabel (No. RM / NIK / BPJS / Nama)...">
             <select id="filterStatus" class="select">
                 <option value="">Semua Status</option>
                 <option value="AKTIF">AKTIF</option>
@@ -50,7 +42,6 @@
                 <option value="50">50 / hal</option>
                 <option value="100">100 / hal</option>
             </select>
-        </div>
     </div>
 
     <div class="table-wrap patient-scroll-x">
@@ -73,8 +64,8 @@
     <div class="pagination-bar">
         <span id="metaInfo">Memuat...</span>
         <div class="pagination-controls">
-            <button type="button" class="btn btn-outline btn-sm" id="btnPrev">← Sebelumnya</button>
-            <button type="button" class="btn btn-outline btn-sm" id="btnNext">Berikutnya →</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnPrev">Sebelumnya</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnNext">Berikutnya</button>
         </div>
     </div>
     </div>
@@ -153,8 +144,8 @@
         </div>
         <form id="mergeForm">
             <div class="modal-body">
-                <div class="alert alert-success" style="margin-bottom:12px;">
-                    Penggabungan rekam medis diproses secara atomik oleh <strong>Service Merge Pasien (Dev 1)</strong> tanpa penghapusan fisik (status sumber diubah menjadi <code>MERGED</code> dengan <code>merged_to_id</code>).
+                <div class="alert simrs-alert-warning" style="margin-bottom:14px;">
+                    Penggabungan rekam medis diproses secara atomik tanpa penghapusan fisik. Status No. RM sumber diubah permanen menjadi <strong>Digabung</strong> dengan rujukan ke No. RM utama.
                 </div>
                 <div class="form-field">
                     <label for="mergeSourceQuery">1. Cari Pasien Sumber / Duplikat (mis. pasien darurat tanpa NIK) *</label>
@@ -177,7 +168,7 @@
             </div>
             <div class="modal-footer patient-action-group">
                 <button type="button" class="btn btn-outline" onclick="closeMergeModal()">Batal</button>
-                <button type="submit" class="btn btn-warning">Kirim Permintaan Merge</button>
+                <button type="submit" class="btn btn-primary">Gabungkan No. RM</button>
             </div>
         </form>
     </div>
@@ -275,10 +266,10 @@ if (instantSearchBox && instantSearchResults && searchLatencyBadge) {
         }
 
         instantSearchResults.innerHTML = rows.map((p) => `
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 12px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:6px;background:#f8fafc;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 14px;border:1px solid var(--simrs-border, #E2EFEF);border-radius:12px;margin-bottom:6px;background:var(--simrs-surface-soft, #F2F8F7);">
                 <div>
-                    <strong>${SimrsAjax.esc(p.no_rm)}</strong> - ${SimrsAjax.esc(p.nama_lengkap)}
-                    <span style="font-size:12px;color:#475569;margin-left:8px;">NIK: ${SimrsAjax.esc(p.nik || 'Darurat/Kosong')} | BPJS: ${SimrsAjax.esc(p.no_bpjs || '-')}</span>
+                    <strong class="simrs-num">${SimrsAjax.esc(p.no_rm)}</strong> - ${SimrsAjax.esc(p.nama_lengkap)}
+                    <span class="simrs-cell-sub simrs-num" style="margin-left:8px;">NIK: ${SimrsAjax.esc(p.nik || 'Darurat/Kosong')} &middot; BPJS: ${SimrsAjax.esc(p.no_bpjs || '-')}</span>
                 </div>
                 <span class="badge badge-info">${SimrsAjax.esc(p.status_pasien)}</span>
             </div>

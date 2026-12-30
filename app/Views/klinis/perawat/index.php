@@ -53,15 +53,78 @@
         grid-template-columns: 1fr;
     }
 }
+/* Skala Visual IMT (BMI Meter) */
+.bmi-meter-wrap {
+    margin: 12px 0 14px;
+    padding: 12px 16px;
+    border-radius: 14px;
+    background: var(--simrs-surface-soft, #F2F8F7);
+    border: 1px solid var(--simrs-border, #E2EFEF);
+}
+.bmi-meter-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-size: 13px;
+}
+.bmi-meter-track {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 4px;
+    height: 10px;
+}
+.bmi-seg {
+    border-radius: 999px;
+    height: 100%;
+}
+.bmi-seg-under { background: #D0D5FA; }
+.bmi-seg-norm  { background: #BCEAE0; }
+.bmi-seg-over  { background: #F9C6CB; }
+.bmi-marker {
+    position: absolute;
+    top: -5px;
+    width: 10px;
+    height: 20px;
+    border-radius: 999px;
+    background: var(--simrs-pine, #0B3536);
+    border: 2px solid #FFFFFF;
+    box-shadow: 0 2px 6px rgba(11, 53, 54, 0.28);
+    transform: translateX(-50%);
+    transition: left 200ms ease;
+    display: none;
+}
+.bmi-meter-labels {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--simrs-muted-aa, #4F6868);
+    text-align: center;
+    font-weight: 500;
+}
+.nurse-actions-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--simrs-border, #E2EFEF);
+}
 </style>
 <div class="perawat-split-grid">
     <!-- PANEL KIRI: ANTREAN NURSE STATION -->
     <div class="card card-panel">
-        <div class="card-header-blue">
-            <span>Antrean Nurse Station (Zero-Page-Reload)</span>
-            <div style="display:flex;gap:8px;flex-shrink:0;">
-                <a href="<?= base_url('display-poli') ?>" target="_blank" class="btn btn-sm" style="background:#ffffff;color:#1e88e5;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;">Display TV Poli <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></a>
-                <button type="button" class="btn btn-sm" style="background:#ffffff;color:#1e88e5;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;" onclick="loadQueue()"><svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg> Segarkan</button>
+        <div class="card-header-clean">
+            <span>Antrean Nurse Station</span>
+            <div class="card-header-actions">
+                <a href="<?= esc(base_url('display-poli')) ?>" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Display TV Poli</a>
+                <button type="button" class="btn btn-outline btn-sm" onclick="loadQueue()">Segarkan</button>
             </div>
         </div>
         <div class="card-panel-body nurse-queue-body">
@@ -96,8 +159,8 @@
 
     <!-- PANEL KANAN: WORKSPACE ASESMEN TTV, ALERGI, IGD & ADDENDUM -->
     <div class="card card-panel">
-        <div class="card-header-blue">
-            <span id="wsHeaderTitle">Asesmen Keperawatan &amp; TTV Berbasis Usia</span>
+        <div class="card-header-clean">
+            <span id="wsHeaderTitle">Asesmen Keperawatan &amp; TTV</span>
             <span id="wsEpisodeBadge" class="badge badge-muted">Pilih Pasien</span>
         </div>
         <div class="card-panel-body" id="workspaceEmpty">
@@ -129,9 +192,22 @@
                     <div class="form-field"><label for="tb_cm">Tinggi Badan (cm)</label><input type="number" id="tb_cm" class="input ttv-watch" step="0.1"></div>
                 </div>
 
-                <div style="margin:8px 0 12px;padding:8px 12px;border-radius:6px;background:#eff6ff;display:flex;justify-content:space-between;align-items:center;">
-                    <span>Kalkulasi IMT Otomatis: <strong id="imtValue">-</strong></span>
-                    <span>Status TTV Usia: <strong id="ttvOverallBadge" class="badge badge-info">-</strong></span>
+                <div class="bmi-meter-wrap">
+                    <div class="bmi-meter-head">
+                        <span>IMT Otomatis: <strong id="imtValue" class="simrs-num">-</strong> <span id="imtCategory" class="simrs-cell-sub"></span></span>
+                        <span>Status TTV Usia: <strong id="ttvOverallBadge" class="badge badge-info">-</strong></span>
+                    </div>
+                    <div class="bmi-meter-track" aria-hidden="true">
+                        <div class="bmi-seg bmi-seg-under"></div>
+                        <div class="bmi-seg bmi-seg-norm"></div>
+                        <div class="bmi-seg bmi-seg-over"></div>
+                        <div class="bmi-marker" id="imtMarker"></div>
+                    </div>
+                    <div class="bmi-meter-labels">
+                        <span>Kurus (&lt; 18.5)</span>
+                        <span>Normal (18.5–24.9)</span>
+                        <span>Berlebih (&ge; 25)</span>
+                    </div>
                 </div>
 
                 <div class="form-grid">
@@ -184,10 +260,12 @@
                     </div>
                 </div>
 
-                <div id="actionButtonsRow" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
-                    <button type="submit" id="btnLockSave" class="btn btn-primary" style="display:inline-flex;align-items:center;gap:6px;"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Siap Periksa Dokter (Kunci Asesmen)</button>
-                    <button type="button" id="btnEscalateIgd" class="btn btn-danger" style="background:#b91c1c;color:#fff;display:inline-flex;align-items:center;gap:6px;" onclick="openIgdModal()"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18v-6a5 5 0 1 1 10 0v6"/><path d="M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2Z"/><path d="M21 12h1"/><path d="M18.5 4.5 18 5"/><path d="M2 12h1"/><path d="M12 2v1"/><path d="m4.929 4.929.707.707"/><path d="M12 12v6"/></svg> Eskalasi IGD Segera</button>
-                    <button type="button" class="btn btn-outline" style="display:inline-flex;align-items:center;gap:6px;" onclick="openFlagAdmisiModal()"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> Flag Koreksi Admisi</button>
+                <div id="actionButtonsRow" class="nurse-actions-bar">
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button type="submit" id="btnLockSave" class="btn btn-primary">Validasi &amp; Siap Periksa Dokter</button>
+                        <button type="button" class="btn btn-outline" onclick="openFlagAdmisiModal()">Flag Koreksi Admisi</button>
+                    </div>
+                    <button type="button" id="btnEscalateIgd" class="btn btn-danger" style="background:#DC2626;border-color:#B91C1C;color:#FFFFFF;" onclick="openIgdModal()">Eskalasi IGD Segera</button>
                 </div>
             </form>
 
@@ -262,6 +340,33 @@ let ttvTimer = null;
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 function openIgdModal() { document.getElementById('igdModal').classList.add('open'); }
 function openFlagAdmisiModal() { document.getElementById('flagAdmisiModal').classList.add('open'); }
+
+function updateBmiMeter(imtVal) {
+    const marker = document.getElementById('imtMarker');
+    const catEl = document.getElementById('imtCategory');
+    const v = parseFloat(String(imtVal ?? '').replace(',', '.'));
+    if (!marker || !catEl) return;
+    if (Number.isNaN(v) || v <= 0) {
+        marker.style.display = 'none';
+        catEl.textContent = '';
+        return;
+    }
+    let pct = 50;
+    let label = 'Normal';
+    if (v < 18.5) {
+        pct = Math.max(4, Math.min(32, (v / 18.5) * 32));
+        label = 'Kurus';
+    } else if (v < 25) {
+        pct = 33.3 + ((v - 18.5) / 6.5) * 33.3;
+        label = 'Normal';
+    } else {
+        pct = Math.min(96, 66.6 + ((v - 25) / 15) * 30);
+        label = 'Berlebih';
+    }
+    marker.style.display = 'block';
+    marker.style.left = `${pct.toFixed(1)}%`;
+    catEl.textContent = `(${label})`;
+}
 
 async function loadQueue() {
     const status = document.getElementById('filterStatus').value;
@@ -380,6 +485,7 @@ window.openEpisode = async (id) => {
             }
         });
         document.getElementById('imtValue').textContent = as.imt || '-';
+        updateBmiMeter(as.imt);
         document.getElementById('ttvOverallBadge').textContent = as.status_ttv_keseluruhan || '-';
     }
 
@@ -450,6 +556,7 @@ document.querySelectorAll('.ttv-watch').forEach(el => {
             const res = await SimrsAdmin.apiRequest(`${BASE_API}/episodes/${currentEpisodeId}/evaluate-ttv`, { method: 'POST', body: payload });
             const d = res.data;
             document.getElementById('imtValue').textContent = d.imt ?? '-';
+            updateBmiMeter(d.imt);
             const ov = document.getElementById('ttvOverallBadge');
             ov.textContent = d.status_ttv_keseluruhan;
             ov.className = `badge ${d.status_ttv_keseluruhan === 'KRITIS' ? 'badge-danger' : (d.status_ttv_keseluruhan === 'ABNORMAL' ? 'badge-warning' : 'badge-success')}`;

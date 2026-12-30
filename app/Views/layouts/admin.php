@@ -1,7 +1,46 @@
 <?php
 $roleCode      = strtoupper((string) ($currentUser['kode_role'] ?? 'USER'));
-$roleLabel     = ucfirst(strtolower($roleCode));
+$roleLabel     = ucwords(strtolower(str_replace('_', ' ', $roleCode)));
 $activeMenuKey = $activeMenu ?? 'dashboard';
+$bodyClasses   = [];
+if ($roleCode === 'PASIEN') {
+    $bodyClasses[] = 'role-pasien';
+}
+if ($roleCode === 'APM_KIOSK') {
+    $bodyClasses[] = 'role-apm_kiosk';
+}
+$fullNameDisplay = (string) ($currentUser['nama_lengkap'] ?? 'Pengguna');
+$usernameDisplay = (string) ($currentUser['username'] ?? '-');
+$avatarInitial   = strtoupper(substr(trim($fullNameDisplay) !== '' ? trim($fullNameDisplay) : 'U', 0, 1));
+$navItems        = \Config\AccessPolicy::navItemsFor($roleCode);
+$iconMap         = [
+    'grid'         => 'dashboard',
+    'file'         => 'laporan',
+    'file_simple'  => 'file-simple',
+    'database'     => 'database',
+    'activity'     => 'monitoring',
+    'settings'     => 'konfigurasi',
+    'user'         => 'user',
+    'user_plus'    => 'mapping-nakes',
+    'users'        => 'users',
+    'clock'        => 'sla-clock',
+    'table'        => 'kartu-stok',
+    'dollar'       => 'billing',
+    'edit'         => 'admisi',
+    'tv'           => 'display-tv',
+    'tablet'       => 'tablet',
+    'ticket'       => 'ticket',
+    'calendar'     => 'calendar',
+    'search'       => 'search',
+    'pulse'        => 'perawat',
+    'doc_plus'     => 'dokter',
+    'pill'         => 'farmasi',
+    'pill_single'  => 'kft',
+    'minus_circle' => 'minus-circle',
+    'book'         => 'book',
+    'alert'        => 'alert',
+];
+$spriteUrl = base_url('assets/icons/simrs-icons.svg?v=1');
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -18,138 +57,115 @@ $activeMenuKey = $activeMenu ?? 'dashboard';
     <link rel="icon" type="image/png" sizes="16x16" href="<?= base_url('assets/img/favicon-16x16.png?v=2') ?>">
     <link rel="shortcut icon" href="<?= base_url('favicon.ico?v=2') ?>">
     <link rel="apple-touch-icon" sizes="180x180" href="<?= base_url('assets/img/apple-touch-icon.png?v=2') ?>">
-    <link rel="stylesheet" href="<?= base_url('assets/css/app.css') ?>">
-    <link rel="stylesheet" href="<?= base_url('assets/css/simrs-dropdown.css?v=1') ?>">
-    <link rel="stylesheet" href="<?= base_url('assets/css/patient-responsive.css?v=3') ?>">
-    <link rel="stylesheet" href="<?= base_url('assets/css/simrs-onboarding.css?v=1') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/simrs-theme.css?v=2') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/app.css?v=3') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/simrs-revision-clean.css?v=1') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/simrs-dropdown.css?v=3') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/simrs-sidebar-hover.css?v=2') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/patient-responsive.css?v=5') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/simrs-onboarding.css?v=3') ?>">
 </head>
-<body class="<?= $roleCode === 'PASIEN' ? 'role-pasien' : '' ?>" data-simrs-role="<?= esc($roleCode, 'attr') ?>">
+<body class="<?= esc(implode(' ', $bodyClasses), 'attr') ?>" data-simrs-role="<?= esc($roleCode, 'attr') ?>">
 <div class="app-shell">
-    <!-- Clean White Sidebar Matching Mockup -->
-    <aside class="sidebar">
-        <div class="sidebar-brand">
-            <div class="brand-logo" style="background:transparent;">
-                <img src="<?= base_url('assets/img/logo-anu-medicine.svg?v=2') ?>" alt="Logo Anu Medicine Internasional" width="34" height="34" style="display:block;width:34px;height:34px;border-radius:8px;">
-            </div>
-            <div>
+    <!-- Clean White & Blue Zero-Scroll Anchor-Lock Hover Mini-Rail Sidebar -->
+    <aside class="sidebar" aria-label="Navigasi utama">
+        <div class="sidebar-brand srail-brand">
+            <span class="srail-icon-box" aria-hidden="true">
+                <span class="sidebar-brand-logo">
+                    <img src="<?= base_url('assets/img/logo-anu-medicine.svg?v=2') ?>" alt="Logo Anu Medicine Internasional" width="28" height="28">
+                </span>
+            </span>
+            <div class="srail-brand-text">
                 <h1>SIMRS-REG</h1>
-                <span>Modul Pendaftaran</span>
+                <span>Layanan Rawat Jalan</span>
             </div>
-        </div>
-
-        <div class="sidebar-role-wrap">
-            <span class="sidebar-role-badge"><?= esc($roleLabel) ?></span>
         </div>
 
         <nav class="sidebar-nav">
-            <?php
-            $navIcons = [
-                'grid'         => '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>',
-                'file'         => '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>',
-                'file_simple'  => '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>',
-                'database'     => '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>',
-                'activity'     => '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
-                'settings'     => '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
-                'user'         => '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
-                'user_plus'    => '<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/>',
-                'users'        => '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/>',
-                'clock'        => '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
-                'table'        => '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/>',
-                'dollar'       => '<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
-                'edit'         => '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
-                'tv'           => '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
-                'tablet'       => '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M12 18h.01"/>',
-                'ticket'       => '<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/>',
-                'calendar'     => '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
-                'search'       => '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
-                'pulse'        => '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
-                'doc_plus'     => '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M12 18v-6"/><path d="M9 15h6"/>',
-                'pill'         => '<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/>',
-                'pill_single'  => '<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/>',
-                'minus_circle' => '<circle cx="12" cy="12" r="9"/><path d="M9 12h6"/>',
-                'book'         => '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
-                'alert'        => '<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>',
-            ];
-            $navItems = \Config\AccessPolicy::navItemsFor($roleCode);
-            ?>
             <?php foreach ($navItems as $item): ?>
                 <?php if (($item['type'] ?? '') === 'section'): ?>
-                    <div class="nav-section"><?= esc($item['label']) ?></div>
+                    <div class="nav-section srail-section-label"><?= esc($item['label']) ?></div>
                 <?php elseif (($item['type'] ?? '') === 'group'): ?>
-                    <?php $isGroupOpen = in_array($activeMenuKey, $item['openKeys'] ?? [], true); ?>
-                    <button type="button" class="nav-group-btn" id="btnMasterGroup" onclick="toggleMasterMenu()">
-                        <span class="nav-link-inner">
-                            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><?= $navIcons[$item['icon'] ?? ''] ?? '' ?></svg>
-                            <?= esc($item['label']) ?>
+                    <?php
+                    $isGroupOpen = in_array($activeMenuKey, $item['openKeys'] ?? [], true);
+                    $sym         = $iconMap[$item['icon'] ?? ''] ?? 'database';
+                    ?>
+                    <button type="button" class="nav-group-btn" id="btnMasterGroup" onclick="toggleMasterMenu()" aria-expanded="<?= $isGroupOpen ? 'true' : 'false' ?>" aria-controls="masterSubmenu" title="<?= esc($item['label'], 'attr') ?>">
+                        <span class="srail-icon-box" aria-hidden="true">
+                            <svg class="nav-icon" width="18" height="18"><use href="<?= esc($spriteUrl . '#icon-' . $sym, 'attr') ?>"></use></svg>
                         </span>
-                        <span id="masterChevron" style="display:inline-flex;align-items:center;" aria-hidden="true">
-                            <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="transition:transform 0.15s;<?= $isGroupOpen ? 'transform:rotate(90deg);' : '' ?>"><path d="m9 18 6-6-6-6"/></svg>
+                        <span class="srail-label"><?= esc($item['label']) ?></span>
+                        <span id="masterChevron" class="srail-chevron" aria-hidden="true">
+                            <svg class="ui-icon ui-icon-sm" width="14" height="14" style="<?= $isGroupOpen ? 'transform:rotate(90deg);' : '' ?>"><use href="<?= esc($spriteUrl . '#icon-chevron-right', 'attr') ?>"></use></svg>
                         </span>
                     </button>
-                    <div class="nav-submenu <?= $isGroupOpen ? 'open' : '' ?>" id="masterSubmenu">
+                    <div class="nav-submenu srail-submenu <?= $isGroupOpen ? 'open' : '' ?>" id="masterSubmenu">
                         <?php foreach ($item['children'] ?? [] as $child): ?>
-                            <a href="<?= esc(base_url(ltrim((string) $child['url'], '/'))) ?>" class="nav-sublink <?= $activeMenuKey === ($child['key'] ?? '') ? 'active' : '' ?>"><?= esc($child['label']) ?></a>
+                            <a href="<?= esc(base_url(ltrim((string) $child['url'], '/'))) ?>"
+                               class="nav-sublink <?= $activeMenuKey === ($child['key'] ?? '') ? 'active' : '' ?>"
+                               title="<?= esc($child['label'], 'attr') ?>">
+                                <?= esc($child['label']) ?>
+                            </a>
                         <?php endforeach; ?>
                     </div>
                 <?php else: ?>
+                    <?php $sym = $iconMap[$item['icon'] ?? ''] ?? 'dashboard'; ?>
                     <a href="<?= esc(base_url(ltrim((string) $item['url'], '/'))) ?>"
                        class="nav-link <?= $activeMenuKey === ($item['key'] ?? '') ? 'active' : '' ?>"
+                       title="<?= esc($item['label'], 'attr') ?>"
+                       <?= $activeMenuKey === ($item['key'] ?? '') ? 'aria-current="page"' : '' ?>
                        <?= ! empty($item['new_tab']) ? 'target="_blank" rel="noopener"' : '' ?>>
-                        <span class="nav-link-inner">
-                            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><?= $navIcons[$item['icon'] ?? ''] ?? '' ?></svg>
+                        <span class="srail-icon-box" aria-hidden="true">
+                            <svg class="nav-icon" width="18" height="18"><use href="<?= esc($spriteUrl . '#icon-' . $sym, 'attr') ?>"></use></svg>
+                        </span>
+                        <span class="srail-label">
                             <?= esc($item['label']) ?>
                             <?php if (! empty($item['new_tab'])): ?>
-                                <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+                                <svg class="ui-icon ui-icon-sm nav-ext-icon" width="13" height="13" aria-hidden="true"><use href="<?= esc($spriteUrl . '#icon-external-link', 'attr') ?>"></use></svg>
                             <?php endif; ?>
                         </span>
                     </a>
                 <?php endif; ?>
             <?php endforeach; ?>
-
         </nav>
 
-        <!-- Slot Logout Permanen (Semua Role & Semua Halaman) -->
+        <!-- Slot Logout Permanen (Merah Solid Kontras Tinggi, Semua 9 Role) -->
         <div class="sidebar-logout-slot">
             <form method="post" action="<?= base_url('logout') ?>" class="sidebar-logout-form" onsubmit="sessionStorage.clear();">
                 <?= csrf_field() ?>
-                <button type="submit" class="sidebar-logout-btn">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                        <polyline points="16 17 21 12 16 7"></polyline>
-                        <line x1="21" y1="12" x2="9" y2="12"></line>
-                    </svg>
-                    <span>Logout</span>
+                <button type="submit" class="sidebar-logout-btn" title="Logout">
+                    <span class="srail-icon-box" aria-hidden="true">
+                        <svg width="18" height="18"><use href="<?= esc($spriteUrl . '#icon-logout', 'attr') ?>"></use></svg>
+                    </span>
+                    <span class="srail-label">Logout</span>
                 </button>
             </form>
-        </div>
-
-        <!-- Bottom Medical Illustration & Info Button (Matches Mockup) -->
-        <div class="sidebar-footer-card">
-            <svg viewBox="0 0 120 90" width="92" height="68" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <circle cx="60" cy="45" r="36" fill="#e0f2fe"/>
-                <rect x="40" y="14" width="40" height="62" rx="6" fill="#0f172a"/>
-                <rect x="43" y="18" width="34" height="54" rx="4" fill="#eff6ff"/>
-                <circle cx="60" cy="34" r="8" fill="#fed7aa"/>
-                <rect x="54" y="34" width="12" height="5" rx="2" fill="#93c5fd"/>
-                <path d="M46 66 C46 50 51 44 60 44 C69 44 74 50 74 66 Z" fill="#ffffff" stroke="#cbd5e1"/>
-                <rect x="20" y="54" width="24" height="18" rx="3" fill="#1e88e5"/>
-                <rect x="30" y="58" width="4" height="10" fill="#ffffff"/>
-                <rect x="27" y="61" width="10" height="4" fill="#ffffff"/>
-            </svg>
-            <p>Sistem Informasi Pendaftaran &amp; Antrean</p>
-            <button type="button" class="btn btn-primary btn-sm" style="width:100%;" onclick="document.getElementById('infoModal').classList.add('open')">Info</button>
         </div>
     </aside>
 
     <div class="main-area">
         <header class="topbar">
-            <div class="topbar-user">
-                <div style="text-align:right;">
-                    <span class="user-name-label"><?= esc($currentUser['nama_lengkap'] ?? 'Pengguna') ?></span>
-                    <span class="user-role-sub"><?= esc($currentUser['kode_role'] ?? '-') ?> | <?= esc($currentUser['username'] ?? '-') ?></span>
+            <div class="topbar-left">
+                <div class="topbar-search-wrap" role="search">
+                    <svg class="topbar-search-icon" width="16" height="16" aria-hidden="true"><use href="<?= esc($spriteUrl . '#icon-search', 'attr') ?>"></use></svg>
+                    <input type="search" id="simrsQuickMenuSearch" class="topbar-search-input" placeholder="Cari menu cepat..." autocomplete="off" aria-label="Cari menu cepat">
+                    <div class="topbar-search-results" id="simrsQuickMenuResults" hidden></div>
                 </div>
-                <div class="avatar-circle" aria-hidden="true">
-                    <?= esc(strtoupper(substr((string) ($currentUser['nama_lengkap'] ?? 'U'), 0, 1))) ?>
+            </div>
+
+            <div class="topbar-right">
+                <button type="button" class="topbar-icon-btn" title="Informasi Sistem" aria-label="Buka informasi sistem" onclick="document.getElementById('infoModal').classList.add('open')">
+                    <svg width="18" height="18" aria-hidden="true"><use href="<?= esc($spriteUrl . '#icon-info', 'attr') ?>"></use></svg>
+                </button>
+
+                <div class="topbar-user">
+                    <div class="avatar-circle" aria-hidden="true">
+                        <?= esc($avatarInitial) ?>
+                    </div>
+                    <div class="topbar-user-meta">
+                        <span class="user-name-label"><?= esc($fullNameDisplay) ?></span>
+                        <span class="user-role-sub"><?= esc($roleLabel) ?> &middot; <?= esc($usernameDisplay) ?></span>
+                    </div>
                 </div>
             </div>
         </header>
@@ -157,42 +173,38 @@ $activeMenuKey = $activeMenu ?? 'dashboard';
         <main class="content">
             <div class="page-header-bar">
                 <div class="page-header-left">
-                    <div class="page-header-icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2">
-                            <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-                            <polyline points="9 22 9 12 15 12 15 22"/>
-                        </svg>
-                    </div>
                     <h2 class="page-header-title"><?= esc($title ?? 'SIMRS-REG') ?></h2>
                 </div>
                 <div class="page-breadcrumb">SIMRS-REG / <?= esc($title ?? 'Dashboard') ?></div>
             </div>
 
             <?php if (session()->getFlashdata('success')): ?>
-                <div class="alert alert-success"><?= esc(session()->getFlashdata('success')) ?></div>
+                <div class="alert alert-success" role="status"><?= esc(session()->getFlashdata('success')) ?></div>
             <?php endif; ?>
             <?php if (session()->getFlashdata('error')): ?>
-                <div class="alert alert-danger"><?= esc(session()->getFlashdata('error')) ?></div>
+                <div class="alert alert-danger" role="alert"><?= esc(session()->getFlashdata('error')) ?></div>
             <?php endif; ?>
 
             <?= $this->renderSection('content') ?>
         </main>
 
         <footer class="app-footer">
-            SIMRS-REG - Modul Pendaftaran Pasien Multi-Channel &amp; Manajemen Antrean (Titik 1)
+            SIMRS-REG &middot; Modul Pendaftaran Pasien Multi-Channel &amp; Manajemen Antrean
         </footer>
     </div>
 </div>
 
 <!-- Info Modal -->
-<div class="modal-backdrop" id="infoModal">
+<div class="modal-backdrop" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
     <div class="modal" style="max-width:460px;">
         <div class="modal-header">
-            <h3>Informasi Sistem SIMRS-REG</h3>
-            <button type="button" class="btn btn-outline btn-sm" aria-label="Tutup" onclick="document.getElementById('infoModal').classList.remove('open')"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+            <h3 id="infoModalTitle">Informasi Sistem SIMRS-REG</h3>
+            <button type="button" class="btn btn-outline btn-sm modal-close-btn" aria-label="Tutup" onclick="document.getElementById('infoModal').classList.remove('open')">
+                <svg class="ui-icon" width="16" height="16" aria-hidden="true"><use href="<?= esc($spriteUrl . '#icon-x', 'attr') ?>"></use></svg>
+            </button>
         </div>
-        <div class="modal-body" style="font-size:13.5px;line-height:1.6;">
-            <p style="margin-top:0;"><strong>SIMRS-REG (Titik 1)</strong> mengelola pendaftaran rawat jalan multi-kanal (E-Pasien, Mobile JKN, Kios APM, dan Loket Admisi) di atas PostgreSQL.</p>
+        <div class="modal-body simrs-prose" style="font-size:13.5px;line-height:1.6;">
+            <p style="margin-top:0;"><strong>SIMRS-REG</strong> mengelola pendaftaran rawat jalan multi-kanal (E-Pasien, Mobile JKN, Kios APM, dan Loket Admisi) di atas PostgreSQL.</p>
             <ul style="padding-left:18px;margin-bottom:0;">
                 <li><strong>Batas Daftar:</strong> BPJS maks H-30 | Umum/Asuransi maks H-5</li>
                 <li><strong>Zona 1:</strong> Mata, THT, Saraf, Gigi, Kebidanan, Onkologi</li>
@@ -206,15 +218,99 @@ $activeMenuKey = $activeMenu ?? 'dashboard';
 <script src="<?= base_url('assets/js/simrs-ajax.js?v=2') ?>"></script>
 <script src="<?= base_url('assets/js/simrs-dropdown.js?v=3') ?>"></script>
 <script src="<?= base_url('assets/js/admin-table.js') ?>"></script>
+<script src="<?= base_url('assets/js/simrs-sidebar-hover.js?v=1') ?>"></script>
 <script>
 function toggleMasterMenu() {
     const sub = document.getElementById('masterSubmenu');
+    const btn = document.getElementById('btnMasterGroup');
     const chev = document.getElementById('masterChevron');
     if (!sub) return;
     const isOpen = sub.classList.toggle('open');
+    if (btn) btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
     const chevSvg = chev ? chev.querySelector('svg') : null;
     if (chevSvg) chevSvg.style.transform = isOpen ? 'rotate(90deg)' : '';
 }
+
+(function () {
+    const modal = document.getElementById('infoModal');
+    if (modal) {
+        modal.addEventListener('click', function (e) {
+            if (e.target === modal) modal.classList.remove('open');
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && modal.classList.contains('open')) {
+                modal.classList.remove('open');
+            }
+        });
+    }
+
+    const input = document.getElementById('simrsQuickMenuSearch');
+    const box = document.getElementById('simrsQuickMenuResults');
+    if (!input || !box) return;
+
+    const links = Array.from(document.querySelectorAll('aside.sidebar a.nav-link, aside.sidebar a.nav-sublink'))
+        .map(function (a) {
+            return {
+                label: (a.textContent || '').trim(),
+                href: a.getAttribute('href') || '#',
+                newTab: a.getAttribute('target') === '_blank'
+            };
+        })
+        .filter(function (item) { return item.label !== ''; });
+
+    function renderResults(q) {
+        const term = q.trim().toLowerCase();
+        if (!term) {
+            box.hidden = true;
+            box.innerHTML = '';
+            return;
+        }
+        const matched = links.filter(function (item) {
+            return item.label.toLowerCase().indexOf(term) !== -1;
+        }).slice(0, 8);
+
+        box.innerHTML = '';
+        if (matched.length === 0) {
+            const empty = document.createElement('div');
+            empty.className = 'topbar-search-empty';
+            empty.textContent = 'Menu tidak ditemukan';
+            box.appendChild(empty);
+        } else {
+            matched.forEach(function (item) {
+                const a = document.createElement('a');
+                a.className = 'topbar-search-item';
+                a.href = item.href;
+                if (item.newTab) {
+                    a.target = '_blank';
+                    a.rel = 'noopener';
+                }
+                a.textContent = item.label;
+                box.appendChild(a);
+            });
+        }
+        box.hidden = false;
+    }
+
+    input.addEventListener('input', function () { renderResults(input.value); });
+    input.addEventListener('focus', function () { if (input.value.trim()) renderResults(input.value); });
+    input.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            box.hidden = true;
+            input.blur();
+        } else if (e.key === 'Enter') {
+            const first = box.querySelector('a.topbar-search-item');
+            if (first) {
+                e.preventDefault();
+                first.click();
+            }
+        }
+    });
+    document.addEventListener('click', function (e) {
+        if (!box.hidden && !input.contains(e.target) && !box.contains(e.target)) {
+            box.hidden = true;
+        }
+    });
+})();
 </script>
 <script src="<?= base_url('assets/js/patient-responsive.js?v=3') ?>"></script>
 <script src="<?= base_url('assets/js/epasien-ticket-live.js?v=5') ?>"></script>

@@ -12,9 +12,9 @@
     <!-- Panel Kiri: Kontrol Pemanggilan Loket + Skrining Visual & Risiko Cepat -->
     <div style="display:flex;flex-direction:column;gap:18px;min-width:0;">
     <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
-            <h3 style="margin:0;">Meja Panggil Petugas Admisi</h3>
-            <a href="<?= base_url('display-tv') ?>" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Buka Display TV <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></a>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
+            <h3 style="margin:0;font-size:16px;font-weight:600;color:var(--simrs-ink, #0E2425);">Meja Panggil Petugas Admisi</h3>
+            <a href="<?= esc(base_url('display-tv')) ?>" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Buka Display TV</a>
         </div>
 
         <div class="form-field">
@@ -28,18 +28,18 @@
             </select>
         </div>
 
-        <div style="padding:16px;border-radius:10px;background:#f8fafc;border:1px solid #cbd5e1;text-align:center;margin:12px 0;">
-            <div style="font-size:12px;color:#64748b;text-transform:uppercase;font-weight:700;">Nomor Sedang Dilayani</div>
-            <div id="currentTicketCode" style="font-size:38px;font-weight:800;color:#0f766e;margin:4px 0;">--</div>
-            <div id="currentTicketMeta" style="font-size:13px;color:#475569;">Belum ada tiket dipanggil</div>
+        <div style="padding:18px;border-radius:16px;background:var(--simrs-surface-soft, #F2F8F7);border:1px solid var(--simrs-border, #E2EFEF);text-align:center;margin:14px 0;">
+            <div style="font-size:11.5px;color:var(--simrs-muted-aa, #4F6868);text-transform:uppercase;letter-spacing:0.06em;font-weight:700;">Nomor Sedang Dilayani</div>
+            <div id="currentTicketCode" class="simrs-num" style="font-size:40px;font-weight:700;color:var(--simrs-pine, #0B3536);margin:4px 0;letter-spacing:-0.02em;">--</div>
+            <div id="currentTicketMeta" style="font-size:13px;color:var(--simrs-body, #3D5455);">Belum ada tiket dipanggil</div>
         </div>
 
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <button type="button" class="btn btn-primary" style="min-height:48px;" id="btnCallNext"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg> Panggil Berikutnya (Task 2)</button>
-            <button type="button" class="btn btn-warning" style="min-height:48px;" id="btnCallPriority"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> Panggil Prioritas (Lansia/Difabel)</button>
-            <button type="button" class="btn btn-info" style="min-height:48px;background:#0284c7;color:#fff;" id="btnRecall" disabled><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg> Panggil Ulang</button>
-            <button type="button" class="btn btn-outline" style="min-height:48px;border-color:#d97706;color:#b45309;" id="btnSkip" disabled><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg> Lewati (LEWAT)</button>
-            <button type="button" class="btn btn-outline" style="min-height:48px;border-color:#0f766e;color:#0f766e;grid-column:1 / -1;" id="btnFinish" disabled><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Selesai Layani</button>
+            <button type="button" class="btn btn-primary" style="min-height:44px;" id="btnCallNext">Panggil Berikutnya</button>
+            <button type="button" class="btn simrs-btn-warning-soft" style="min-height:44px;" id="btnCallPriority">Panggil Prioritas</button>
+            <button type="button" class="btn simrs-btn-teal-outline" style="min-height:44px;" id="btnRecall" disabled>Panggil Ulang</button>
+            <button type="button" class="btn btn-outline" style="min-height:44px;" id="btnSkip" disabled>Lewati</button>
+            <button type="button" class="btn simrs-btn-teal-outline" style="min-height:44px;grid-column:1 / -1;" id="btnFinish" disabled>Selesai Layani</button>
         </div>
     </div>
 
@@ -71,7 +71,7 @@
                 <div class="form-field full">
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
                         <label for="eskPasienSearch" style="margin:0;">Cari Pasien (No. RM / NIK / BPJS / Nama) *</label>
-                        <a href="<?= base_url('pasien') ?>" style="font-size:12px;font-weight:600;color:var(--primary,#1e88e5);">+ Pasien Baru / Mr. X &rarr;</a>
+                        <a href="<?= esc(base_url('pasien')) ?>" class="simrs-action-link">+ Pasien Baru / Mr. X</a>
                     </div>
                     <input type="text" id="eskPasienSearch" class="input" placeholder="Ketik minimal 2 karakter (No. RM, NIK 16 digit, No. BPJS, atau Nama)...">
                     <select id="eskPasienId" name="pasien_id" class="select" required style="margin-top:6px;">
@@ -117,8 +117,8 @@
                 </div>
             </div>
 
-            <!-- Panel Indikator Dinamis sesuai Penjamin (identik kartu lembut kiri) -->
-            <div id="payerDynamicBox" style="margin:6px 0 12px;padding:12px 14px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;">
+            <!-- Panel Indikator Dinamis sesuai Penjamin -->
+            <div id="payerDynamicBox" style="margin:6px 0 12px;padding:14px 16px;border:1px solid var(--simrs-border, #E2EFEF);border-radius:14px;background:var(--simrs-surface-soft, #F2F8F7);">
 
                 <!-- A. PANEL BPJS KESEHATAN & COB -->
                 <div class="payer-section" data-payers="BPJS,COB">
@@ -276,14 +276,13 @@
 
 <!-- Tabel Daftar Antrean Loket Hari Ini -->
 <div class="card card-panel">
-    <div class="card-header-blue">
-        <span>Tabel Antrean Loket Hari Ini</span>
-        <button type="button" id="btnRefreshLoket" class="btn btn-sm" style="background:#ffffff;color:#1e88e5;"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg> Segarkan</button>
+    <div class="card-header-clean">
+        <span>Antrean Loket Hari Ini</span>
+        <button type="button" id="btnRefreshLoket" class="btn btn-outline btn-sm">Segarkan</button>
     </div>
     <div class="card-panel-body">
-    <div class="toolbar">
-        <div class="filter-group">
-            <input type="text" id="searchInput" class="input" placeholder="Cari kode tiket atau catatan...">
+    <div class="simrs-toolbar-inline">
+        <input type="text" id="searchInput" class="input simrs-input-pill" placeholder="Cari kode tiket atau catatan...">
             <select id="filterZona" class="select">
                 <option value="">Semua Zona</option>
                 <option value="ZONA_1">Zona 1</option>
@@ -303,7 +302,6 @@
                 <option value="LEWAT">LEWAT</option>
                 <option value="SELESAI">SELESAI</option>
             </select>
-        </div>
     </div>
 
     <div class="table-wrap">
@@ -326,8 +324,8 @@
     <div class="pagination-bar">
         <span id="metaInfo">Memuat...</span>
         <div class="pagination-controls">
-            <button type="button" class="btn btn-outline btn-sm" id="btnPrev">← Sebelumnya</button>
-            <button type="button" class="btn btn-outline btn-sm" id="btnNext">Berikutnya →</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnPrev">Sebelumnya</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnNext">Berikutnya</button>
         </div>
     </div>
     </div>

@@ -2,14 +2,13 @@
 
 <?= $this->section('content') ?>
 <div class="card card-panel">
-    <div class="card-header-blue">
-        <span>Master Tarif Layanan (Jasa Konsul, Tindakan, BHP, Penunjang)</span>
-        <button type="button" class="btn btn-sm" style="background:#ffffff;color:#1e88e5;" id="btnAdd">+ Tambah Tarif</button>
+    <div class="card-header-clean">
+        <span>Master Tarif Layanan</span>
+        <button type="button" class="btn btn-primary btn-sm" id="btnAdd">+ Tambah Tarif</button>
     </div>
     <div class="card-panel-body">
-        <div class="toolbar">
-            <div class="filter-group">
-                <input type="text" id="searchInput" class="input" placeholder="Cari kode layanan, nama layanan, ICD-9...">
+        <div class="simrs-toolbar-inline">
+            <input type="text" id="searchInput" class="input simrs-input-pill" placeholder="Cari kode layanan, nama layanan, ICD-9...">
                 <select id="filterKat" class="select">
                     <option value="">Semua Kategori</option>
                     <option value="JASA_KONSUL">JASA_KONSUL</option>
@@ -28,7 +27,6 @@
                     <option value="1">Aktif</option>
                     <option value="0">Nonaktif</option>
                 </select>
-            </div>
         </div>
         <div class="table-wrap">
             <table>
@@ -38,7 +36,7 @@
                         <th class="sortable" data-sort="nama_layanan">Nama Layanan ⇅</th>
                         <th class="sortable" data-sort="kategori">Kategori &amp; ICD-9 ⇅</th>
                         <th class="sortable" data-sort="jenis_penjamin">Penjamin &amp; Kelas ⇅</th>
-                        <th class="sortable" data-sort="tarif_total">Total Tarif ⇅</th>
+                        <th class="sortable simrs-num-right" data-sort="tarif_total">Total Tarif ⇅</th>
                         <th class="sortable" data-sort="is_active">Status ⇅</th>
                         <th>Aksi</th>
                     </tr>
@@ -49,8 +47,8 @@
         <div class="pagination-bar">
             <span id="metaInfo">Memuat...</span>
             <div class="pagination-controls">
-                <button type="button" class="btn btn-outline btn-sm" id="btnPrev">← Sebelumnya</button>
-                <button type="button" class="btn btn-outline btn-sm" id="btnNext">Berikutnya →</button>
+                <button type="button" class="btn btn-outline btn-sm" id="btnPrev">Sebelumnya</button>
+                <button type="button" class="btn btn-outline btn-sm" id="btnNext">Berikutnya</button>
             </div>
         </div>
     </div>
@@ -112,7 +110,7 @@ const table = SimrsAdmin.createServerTable({
                 <td>${esc(row.nama_layanan)}</td>
                 <td><span class="badge badge-info">${esc(row.kategori)}</span> <div style="font-size:12px;color:#64748b;">ICD-9: ${esc(row.kode_icd9_ref || '-')}</div></td>
                 <td>${esc(row.jenis_penjamin)} | ${esc(row.kelas_rawat)}</td>
-                <td><strong>Rp ${Number(row.tarif_total || 0).toLocaleString('id-ID')}</strong><div style="font-size:12px;color:#64748b;">RS ${Number(row.tarif_jasa_rs).toLocaleString('id-ID')} + Medis ${Number(row.tarif_jasa_medis).toLocaleString('id-ID')}</div></td>
+                <td class="simrs-num-right"><strong>Rp ${Number(row.tarif_total || 0).toLocaleString('id-ID')}</strong><div class="simrs-cell-sub">RS ${Number(row.tarif_jasa_rs).toLocaleString('id-ID')} + Medis ${Number(row.tarif_jasa_medis).toLocaleString('id-ID')}</div></td>
                 <td><span class="badge ${row.is_active ? 'badge-success' : 'badge-danger'}">${row.is_active ? 'Aktif' : 'Nonaktif'}</span></td>
                 <td>
                     <button class="btn btn-outline btn-sm" onclick="editRow(${Number(row.tarif_id)})">Ubah</button>

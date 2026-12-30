@@ -4,42 +4,42 @@
    ========================================================================== */
 
 :root {
-  --dd-bg: #ffffff;
-  --dd-text: #334155;
-  --dd-text-strong: #0f172a;
-  --dd-placeholder: #94a3b8;
-  --dd-muted-text: #94a3b8;
-  --dd-chevron-color: #475569;
-  --dd-border: #d5dae2;
-  --dd-border-hover: #bfc7d4;
-  --dd-panel-border: #e5e7eb;
-  --dd-divider: #edf0f4;
-  --dd-item-hover: #eef0f4;
-  --dd-item-selected-bg: #f1f5f9;
-  --dd-disabled-bg: #f8fafc;
-  --dd-disabled-border: #e2e8f0;
-  --dd-scrollbar-thumb: #cbd5e1;
+  --dd-bg: #FFFFFF;
+  --dd-trigger-bg: #EDF2F8;
+  --dd-trigger-hover: #E2EAF4;
+  --dd-text: #0F2942;
+  --dd-text-strong: #0F2942;
+  --dd-placeholder: #627D98;
+  --dd-muted-text: #627D98;
+  --dd-chevron-color: #334E68;
+  --dd-border: transparent;
+  --dd-border-hover: transparent;
+  --dd-panel-border: transparent;
+  --dd-divider: #E9F0F8;
+  --dd-item-hover: #EAF3FF;
+  --dd-item-selected-bg: #DCEBFC;
+  --dd-item-selected-tx: #1353A8;
+  --dd-disabled-bg: #E9EFF6;
+  --dd-disabled-border: transparent;
+  --dd-scrollbar-thumb: #C3D3E5;
 
-  /* Mengikuti palet app.css (--primary: #1e88e5).
-     Jika ingin fokus indigo persis gambar pada halaman non-pasien,
-     ganti --dd-accent menjadi #6c6ce5 dan --dd-ring menjadi rgba(108, 108, 229, 0.18). */
-  --dd-accent: var(--primary, #1e88e5);
-  --dd-ring: rgba(30, 136, 229, 0.16);
+  --dd-accent: #1E88E5;
+  --dd-ring: rgba(30, 136, 229, 0.22);
 
-  --dd-radius-trigger: 8px;
-  --dd-radius-panel: 12px;
+  --dd-radius-trigger: 10px;
+  --dd-radius-panel: 14px;
   --dd-radius-item: 8px;
-  --dd-shadow: 0 10px 28px -4px rgba(15, 23, 42, 0.10),
-               0 4px 10px -2px rgba(15, 23, 42, 0.05);
+  --dd-shadow: 0 14px 32px -4px rgba(15, 41, 66, 0.16),
+               0 4px 10px -2px rgba(15, 41, 66, 0.06);
   --dd-height: 40px;
-  --dd-font-size: 14px;
+  --dd-font-size: 13.5px;
   --dd-z-index: 9999;
 }
 
-/* Kunci palet bawaan app.css pada halaman pasien (Zero Color Override) */
+/* Kunci palet Putih & Biru pada halaman pasien */
 body.role-pasien {
-  --dd-accent: var(--primary, #1e88e5);
-  --dd-ring: rgba(30, 136, 229, 0.16);
+  --dd-accent: #1E88E5;
+  --dd-ring: rgba(30, 136, 229, 0.22);
 }
 
 /* Target sentuh >= 48px khusus Kios APM (NFR-06) */
@@ -57,7 +57,7 @@ body.role-apm_kiosk,
   width: 100%;
   min-width: 120px;
   vertical-align: middle;
-  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-family: var(--simrs-font, 'Plus Jakarta Sans', 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif);
 }
 
 /* Jika <select> berada dalam bar filter inline/flex, ikuti ukuran konten/lebar asli */
@@ -93,9 +93,9 @@ body.role-apm_kiosk,
   width: 100%;
   min-height: var(--dd-height);
   padding: 8px 12px 8px 14px;
-  background-color: var(--dd-bg);
+  background-color: var(--dd-trigger-bg);
   color: var(--dd-text);
-  border: 1px solid var(--dd-border);
+  border: 0 !important;
   border-radius: var(--dd-radius-trigger);
   font-family: inherit;
   font-size: var(--dd-font-size);
@@ -110,13 +110,13 @@ body.role-apm_kiosk,
 }
 
 .simrs-dd-trigger:hover:not(:disabled) {
-  border-color: var(--dd-border-hover);
+  background-color: var(--dd-trigger-hover);
 }
 
 .simrs-dd-trigger:focus-visible,
 .simrs-dd.is-open .simrs-dd-trigger {
-  border-color: var(--dd-accent);
-  box-shadow: 0 0 0 1px var(--dd-accent), 0 0 0 3.5px var(--dd-ring);
+  background-color: #FFFFFF;
+  box-shadow: 0 0 0 2.5px var(--dd-accent);
 }
 
 .simrs-dd-trigger:disabled,
@@ -162,16 +162,16 @@ body.role-apm_kiosk,
   position: fixed;
   z-index: var(--dd-z-index);
   background-color: var(--dd-bg);
-  border: 1px solid var(--dd-panel-border);
+  border: 0 !important;
   border-radius: var(--dd-radius-panel);
-  padding: 8px;
+  padding: 6px;
   box-shadow: var(--dd-shadow);
   box-sizing: border-box;
   overflow-y: auto;
   overscroll-behavior: contain;
   max-height: 296px;
   min-width: 170px;
-  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-family: var(--simrs-font, 'Plus Jakarta Sans', 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif);
   opacity: 0;
   transform: translateY(-4px) scale(0.99);
   pointer-events: none;
@@ -228,12 +228,12 @@ body.role-apm_kiosk,
 .simrs-dd-option:hover:not(.is-disabled),
 .simrs-dd-option.is-highlighted:not(.is-disabled) {
   background-color: var(--dd-item-hover);
-  color: var(--dd-text-strong);
+  color: var(--dd-accent);
 }
 
 .simrs-dd-option.is-selected {
-  color: var(--dd-text-strong);
-  font-weight: 600;
+  color: var(--dd-item-selected-tx);
+  font-weight: 700;
   background-color: var(--dd-item-selected-bg);
 }
 
