@@ -180,21 +180,6 @@ Password default seluruh akun demo dari seeder: **`Password123!`**
 | `ADMIN_KFT` | `admin_kft` | `/master-klinis/kft/obat` | Master Zat Aktif/ATC/Alergi Silang, Obat/BHP, Aturan Dosis, Interaksi Obat (`verified_by_kft`), Batch Stok |
 | `ADMIN_TARIF` | `admin_tarif` | `/master-klinis/tarif/layanan` | Master Tarif Layanan, ICD-10 & ICD-9-CM (INA-CBG/iDRG IM), Referensi TTV Berbasis Usia |
 
----
-
-## Peta Modul & Endpoint Utama
-
-| Modul | Halaman Web | Prefix API / Endpoint |
-| :--- | :--- | :--- |
-| **Admin & Laporan (Titik 1)** | `/admin/dashboard`, `/laporan`, `/admin/*` | `/api/admin/*`, `/api/laporan/*` |
-| **Loket, Pasien & Display TV** | `/admisi`, `/pasien`, `/display-tv`, `/cetak/*` | `/api/loket/*` (termasuk `/api/loket/skrining-visual`), `/api/pasien/*`, `/api/display/{status,stream}` |
-| **APM & Portal E-Pasien** | `/apm`, `/antrean-tiket`, `/e-pasien/*` | `/api/apm/*` (termasuk `/api/apm/skrining-visual`), `/api/portal/*`, `/api/e-pasien/tiket-aktif` |
-| **Nurse Station (`PERAWAT`)** | `/perawat`, `/display-poli` | `/perawat/api/*`, `/api/display-poli/status` |
-| **Doctor Workspace (`DOKTER`)** | `/dokter` | `/dokter/api/*` |
-| **Farmasi & Cetak (`APOTEKER`)** | `/farmasi`, `/cetak/farmasi/etiket/{id}`, `/cetak/farmasi/salinan-resep/{id}` | `/farmasi/api/*` |
-| **Master KFT & Tarif** | `/master-klinis/kft/*`, `/master-klinis/tarif/*` | `/master-klinis/kft/api/*`, `/master-klinis/tarif/api/*` |
-| **Monitoring Klinis (`ADMIN`)** | `/admin/user-klinis-mapping`, `/admin/klinis-sla`, `/admin/kartu-stok`, `/admin/billing-staging`, `/admin/bridging-outbox` | `/api/admin/klinis-sla`, `/api/admin/kartu-stok`, `/api/admin/billing-staging`, `/api/admin/bridging-outbox` |
-| **Stateless WS BPJS & Core JWT** | - | `/api/ws-bpjs/*`, `/api/v1/*` |
 
 ---
 
