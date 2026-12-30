@@ -188,7 +188,10 @@ async function loadQueue() {
         ? '<tr><td colspan="3" style="text-align:center;color:#64748b;">Belum ada pasien SIAP_DOKTER hari ini.</td></tr>'
         : items.map(r => `
             <tr data-episode-id="${Number(r.episode_id)}">
-                <td><strong>${esc(r.nomor_antrean_poli)}</strong> | ${esc(r.nama_lengkap)}<div style="font-size:11.5px;color:#64748b;">${esc(r.no_rm)} | ${esc(r.nama_penjamin)}</div></td>
+                <td><strong>${esc(r.nomor_antrean_poli)}</strong> | ${esc(r.nama_lengkap)}<div style="font-size:11.5px;color:#64748b;">${esc(r.no_rm)} | ${esc(r.nama_penjamin)}</div>
+                    ${r.rekomendasi_igd ? '<span class="badge badge-danger" style="margin-top:2px;">MERAH - IGD</span> ' : ''}
+                    ${r.perlu_isolasi_ppi ? '<span class="badge badge-warning" style="margin-top:2px;">Isolasi PPI</span>' : ''}
+                </td>
                 <td>
                     <span class="badge badge-info js-ep-status">${esc(r.status_episode)}</span>
                     ${r.pending_sign ? '<div class="badge badge-warning" style="margin-top:2px;">Pending Sign</div>' : ''}
@@ -213,7 +216,16 @@ window.openEpisode = async (id) => {
     document.getElementById('stickyRiskBanner').style.display = risks.length ? 'block' : 'none';
     document.getElementById('stickyRiskText').textContent = risks.join(' | ');
 
-    document.getElementById('docPatientInfo').innerHTML = `<strong>${esc(ep.nomor_antrean_poli)} - ${esc(ep.nama_lengkap)}</strong> (${esc(ep.no_rm)}) | ${esc(ep.nama_poli)} | Status: <strong>${esc(ep.status_episode)}</strong>`;
+    const sv = d.skrining_visual || null;
+    const svInfo = sv
+        ? `<div style="margin-top:4px;font-size:12px;color:${sv.tingkat_urgensi === 'MERAH' ? '#b91c1c' : (sv.tingkat_urgensi === 'KUNING' ? '#b45309' : '#047857')};">
+            <strong>Skrining Visual Awal (${esc(sv.tingkat_urgensi)} - ${esc(sv.sumber_kanal)}):</strong>
+            ${sv.perlu_isolasi_ppi ? 'Isolasi PPI (Wajib Masker). ' : ''}
+            ${sv.rekomendasi_igd ? 'Rekomendasi IGD. ' : ''}
+            ${sv.catatan_singkat ? esc(sv.catatan_singkat) : 'Read-only, non-diagnostik.'}
+           </div>`
+        : '';
+    document.getElementById('docPatientInfo').innerHTML = `<strong>${esc(ep.nomor_antrean_poli)} - ${esc(ep.nama_lengkap)}</strong> (${esc(ep.no_rm)}) | ${esc(ep.nama_poli)} | Status: <strong>${esc(ep.status_episode)}</strong>${svInfo}`;
     const qRowStatus = document.querySelector(`#docQueueBody tr[data-episode-id="${curEpId}"] .js-ep-status`);
     if (qRowStatus) qRowStatus.textContent = ep.status_episode;
 

@@ -202,6 +202,34 @@
 
             <div id="confirmSummary" class="summary-box"></div>
 
+            <!-- Skrining Visual & Risiko Cepat Mandiri (Non-Klinis, APK/PPI) -->
+            <div id="apmSkriningBox" style="background:#f8fafc;border:2px solid #cbd5e1;border-radius:12px;padding:16px;margin-bottom:20px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+                    <div style="font-size:17px;font-weight:700;color:#0f172a;">Cek Kondisi Cepat Sebelum Check-In (Opsional)</div>
+                    <span id="apmSvBadge" style="padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;">HIJAU - Reguler</span>
+                </div>
+                <div style="font-size:14px;color:#475569;margin-bottom:12px;">Sentuh kotak yang sesuai kondisi Anda saat ini (bukan pemeriksaan dokter):</div>
+                <div class="grid-2" style="gap:10px;">
+                    <label style="display:flex;gap:10px;align-items:flex-start;min-height:56px;padding:12px;border:2px solid #fca5a5;background:#fef2f2;border-radius:10px;cursor:pointer;color:#991b1b;font-size:15px;">
+                        <input type="checkbox" id="apmSvGawat" style="width:22px;height:22px;margin-top:2px;flex-shrink:0;">
+                        <span><strong>Sesak Berat / Nyeri Dada / Pendarahan</strong><br><small>Perlu langsung ke IGD</small></span>
+                    </label>
+                    <label style="display:flex;gap:10px;align-items:flex-start;min-height:56px;padding:12px;border:2px solid #fcd34d;background:#fffbeb;border-radius:10px;cursor:pointer;color:#92400e;font-size:15px;">
+                        <input type="checkbox" id="apmSvInfeksi" style="width:22px;height:22px;margin-top:2px;flex-shrink:0;">
+                        <span><strong>Demam / Batuk / Ruam Menular</strong><br><small>Petugas akan siapkan masker</small></span>
+                    </label>
+                    <label style="display:flex;gap:10px;align-items:flex-start;min-height:56px;padding:12px;border:2px solid #cbd5e1;background:#ffffff;border-radius:10px;cursor:pointer;color:#0f172a;font-size:15px;">
+                        <input type="checkbox" id="apmSvLemah" style="width:22px;height:22px;margin-top:2px;flex-shrink:0;">
+                        <span><strong>Tampak Lemah / Sulit Berjalan</strong><br><small>Prioritas kursi roda / antrean</small></span>
+                    </label>
+                    <label style="display:flex;gap:10px;align-items:flex-start;min-height:56px;padding:12px;border:2px solid #cbd5e1;background:#ffffff;border-radius:10px;cursor:pointer;color:#0f172a;font-size:15px;">
+                        <input type="checkbox" id="apmSvLuka" style="width:22px;height:22px;margin-top:2px;flex-shrink:0;">
+                        <span><strong>Luka / Keseleo Ringan</strong><br><small>Non-gawat darurat</small></span>
+                    </label>
+                </div>
+                <div id="apmSvAlert" class="status-banner banner-422" style="display:none;margin:12px 0 0;font-size:15px;"></div>
+            </div>
+
             <div class="grid-2">
                 <button type="button" class="kiosk-btn kiosk-btn-outline" onclick="goStep(2)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg> Ganti Kode</button>
                 <button type="button" class="kiosk-btn kiosk-btn-primary" id="btnConfirmCheckin" onclick="submitCheckin()">
@@ -231,7 +259,8 @@
 
 <div id="apmConfig" hidden
      data-lookup-url="<?= esc(base_url('api/apm/lookup'), 'attr') ?>"
-     data-checkin-url="<?= esc(base_url('api/apm/checkin'), 'attr') ?>"></div>
+     data-checkin-url="<?= esc(base_url('api/apm/checkin'), 'attr') ?>"
+     data-skrining-url="<?= esc(base_url('api/apm/skrining-visual'), 'attr') ?>"></div>
 <script src="<?= base_url('assets/js/simrs-ajax.js?v=1') ?>"></script>
 <script src="<?= base_url('assets/js/admin-table.js') ?>"></script>
 <script>
@@ -328,8 +357,39 @@ async function lookupReservation() {
     }
 }
 
+function updateApmSvPreview() {
+    const gawat = document.getElementById('apmSvGawat').checked;
+    const inf   = document.getElementById('apmSvInfeksi').checked;
+    const lemah = document.getElementById('apmSvLemah').checked;
+    const luka  = document.getElementById('apmSvLuka').checked;
+    const badge = document.getElementById('apmSvBadge');
+    const alertBox = document.getElementById('apmSvAlert');
+
+    if (gawat) {
+        badge.textContent = 'MERAH - Segera ke IGD';
+        badge.style.cssText = 'padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;';
+        alertBox.style.display = 'block';
+        alertBox.innerHTML = '<strong>PERINGATAN GAWAT DARURAT:</strong> Mohon segera menuju <strong>IGD</strong> atau panggil petugas di lobi. Jangan menunggu di antrean poli reguler.';
+    } else if (inf || lemah || luka) {
+        badge.textContent = inf ? 'KUNING - Isolasi PPI / Prioritas' : 'KUNING - Prioritas';
+        badge.style.cssText = 'padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;background:#fffbeb;color:#b45309;border:1px solid #fde68a;';
+        alertBox.style.display = 'none';
+    } else {
+        badge.textContent = 'HIJAU - Reguler';
+        badge.style.cssText = 'padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;';
+        alertBox.style.display = 'none';
+    }
+}
+['apmSvGawat', 'apmSvInfeksi', 'apmSvLemah', 'apmSvLuka'].forEach((id) => {
+    document.getElementById(id)?.addEventListener('change', updateApmSvPreview);
+});
+
 async function submitCheckin() {
     if (!currentBooking || !currentBooking.kode_booking) return;
+    const gawat = document.getElementById('apmSvGawat').checked;
+    if (gawat && !window.confirm('PERINGATAN MERAH: Kondisi Anda mengarah ke layanan gawat darurat.\n\nSebaiknya segera menuju IGD. Tetap lanjutkan check-in poli dengan flag MERAH ke perawat?')) {
+        return;
+    }
     const banner = document.getElementById('resultBanner');
     const details = document.getElementById('resultDetails');
     const btnPrint = document.getElementById('btnPrintSlip');
@@ -345,6 +405,27 @@ async function submitCheckin() {
             body: { kode_booking: currentBooking.kode_booking }
         });
         const d = res.data || {};
+        const regId = Number(d.registrasi_id || currentBooking.registrasi_id || 0);
+        let svNote = '';
+        if (regId > 0) {
+            try {
+                const svRes = await SimrsAdmin.apiRequest(apmCfg.skriningUrl, {
+                    method: 'POST',
+                    body: {
+                        registrasi_id: regId,
+                        tanda_gawat_darurat: gawat,
+                        gejala_infeksi_ppi: document.getElementById('apmSvInfeksi').checked,
+                        tampak_lemah_risiko_jatuh: document.getElementById('apmSvLemah').checked,
+                        riwayat_luka_trauma: document.getElementById('apmSvLuka').checked,
+                        konfirmasi_tetap_simpan: gawat,
+                    },
+                });
+                const svHasil = svRes.data?.hasil || {};
+                svNote = `<div><strong>Skrining Awal:</strong> ${esc(svHasil.tingkat_urgensi || 'HIJAU')} - ${esc(svHasil.instruksi_petugas || '')}</div>`;
+            } catch (_) {
+                // Skrining mandiri non-blocking agar check-in APM yang sudah sukses tetap tercetak
+            }
+        }
         if (res.http_status === 202) {
             document.getElementById('resultTitle').textContent = 'Check-In Berhasil (SEP Diproses Otomatis)';
             banner.className = 'status-banner banner-202';
@@ -359,6 +440,7 @@ async function submitCheckin() {
             <div><strong>No. Antrean Poli:</strong> ${esc(d.nomor_antrean || '-')}</div>
             <div><strong>No. Rawat:</strong> ${esc(d.no_rawat || '-')}</div>
             <div><strong>Nomor SEP BPJS:</strong> ${esc(d.no_sep || 'Menunggu sinkronisasi otomatis')}</div>
+            ${svNote}
         `;
         btnPrint.style.display = 'inline-flex';
         goStep(4);
@@ -380,6 +462,11 @@ async function submitCheckin() {
 
 function resetKiosk() {
     currentBooking = null;
+    ['apmSvGawat', 'apmSvInfeksi', 'apmSvLemah', 'apmSvLuka'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.checked = false;
+    });
+    updateApmSvPreview();
     clearInput();
     goStep(1);
 }

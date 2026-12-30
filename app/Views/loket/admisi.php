@@ -6,6 +6,7 @@
      data-antrean-url="<?= esc(base_url('api/loket/antrean'), 'attr') ?>"
      data-panggil-url="<?= esc(base_url('api/loket/panggil'), 'attr') ?>"
      data-eskalasi-url="<?= esc(base_url('api/loket/eskalasi-registrasi'), 'attr') ?>"
+     data-skrining-url="<?= esc(base_url('api/loket/skrining-visual'), 'attr') ?>"
      data-pasien-search-url="<?= esc(base_url('api/pasien/search'), 'attr') ?>"></div>
 <div class="form-grid" style="margin-bottom:18px;align-items:start;">
     <!-- Panel Kiri: Kontrol Pemanggilan Loket -->
@@ -266,6 +267,8 @@
                 Daftarkan Pasien &amp; Terbitkan SEP BPJS
             </button>
         </form>
+
+        <?= $this->include('loket/partials/skrining_visual_card') ?>
     </div>
 </div>
 
@@ -620,6 +623,10 @@ document.getElementById('eskalasiForm').addEventListener('submit', async (e) => 
             `<strong>No. Antrean:</strong> ${esc(d.nomor_antrean_poli || '-')} | ` +
             `<strong>Status:</strong> ${esc(d.status_antrean || '-')}${sepInfo}`;
         SimrsAdmin.toast(res.message);
+        if (d.id) {
+            setSkriningTarget(Number(d.id), d.kode_booking || '', d.nomor_antrean_poli || '');
+            await submitSkriningVisual(false, true);
+        }
         if (d.status_antrean === 'CHECKED_IN' || d.status_antrean === 'PENDING_BRIDGING') {
             setActiveTicket(null);
         }
@@ -636,5 +643,91 @@ document.getElementById('eskalasiForm').addEventListener('submit', async (e) => 
         submitAdmisiBtn.textContent = origText;
     }
 });
+
+// Skrining Visual & Risiko Cepat (APK/PPI, non-klinis)
+const svGawat   = document.getElementById('svGawat');
+const svInfeksi = document.getElementById('svInfeksi');
+const svLemah   = document.getElementById('svLemah');
+const svLuka    = document.getElementById('svLuka');
+const svCatatan = document.getElementById('svCatatan');
+const svBadge   = document.getElementById('svBadge');
+const svRegIdEl = document.getElementById('svRegistrasiId');
+const svTarget  = document.getElementById('svTargetMeta');
+const svFb      = document.getElementById('svFeedback');
+
+function setSkriningTarget(regId, kodeBooking, noAntrean) {
+    if (!svRegIdEl) return;
+    svRegIdEl.value = regId ? String(regId) : '';
+    if (svTarget) {
+        svTarget.textContent = regId
+            ? `Target Registrasi #${regId} (${kodeBooking || '-'} | Poli: ${noAntrean || '-'})`
+            : '';
+    }
+}
+
+function updateSvPreviewBadge() {
+    if (!svBadge) return;
+    if (svGawat.checked) {
+        svBadge.textContent = 'MERAH - Rekomendasi IGD';
+        svBadge.style.cssText = 'padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;';
+    } else if (svInfeksi.checked || svLemah.checked || svLuka.checked) {
+        svBadge.textContent = svInfeksi.checked ? 'KUNING - Isolasi PPI / Prioritas' : 'KUNING - Prioritas Perawat';
+        svBadge.style.cssText = 'padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;background:#fffbeb;color:#b45309;border:1px solid #fde68a;';
+    } else {
+        svBadge.textContent = 'HIJAU - Reguler';
+        svBadge.style.cssText = 'padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;';
+    }
+}
+
+[svGawat, svInfeksi, svLemah, svLuka].forEach((el) => el?.addEventListener('change', updateSvPreviewBadge));
+
+async function submitSkriningVisual(confirmOverride = false, autoFromSubmit = false) {
+    const regId = Number(svRegIdEl?.value || 0);
+    if (!regId) {
+        svFb.style.display = 'block';
+        svFb.style.color = '#b91c1c';
+        svFb.textContent = 'Selesaikan registrasi pasien terlebih dahulu agar ID registrasi tertaut.';
+        return;
+    }
+
+    try {
+        const res = await SimrsAdmin.apiRequest(admisiCfg.skriningUrl, {
+            method: 'POST',
+            body: {
+                registrasi_id: regId,
+                tanda_gawat_darurat: Boolean(svGawat.checked),
+                gejala_infeksi_ppi: Boolean(svInfeksi.checked),
+                tampak_lemah_risiko_jatuh: Boolean(svLemah.checked),
+                riwayat_luka_trauma: Boolean(svLuka.checked),
+                catatan_singkat: (svCatatan?.value || '').trim(),
+                konfirmasi_tetap_simpan: Boolean(confirmOverride),
+            },
+        });
+        const d = res.data || {};
+        if (d.igd_alert && !d.saved) {
+            svFb.style.display = 'block';
+            svFb.style.color = '#b91c1c';
+            svFb.textContent = d.hasil?.instruksi_petugas || 'PERINGATAN MERAH: Arahkan pasien langsung ke IGD.';
+            if (window.confirm((d.hasil?.instruksi_petugas || 'Pasien memiliki tanda gawat darurat.') + '\n\nTetap simpan flag MERAH untuk diteruskan ke triase/perawat?')) {
+                return submitSkriningVisual(true, autoFromSubmit);
+            }
+            return;
+        }
+        svFb.style.display = 'block';
+        svFb.style.color = d.hasil?.tingkat_urgensi === 'MERAH' ? '#b91c1c'
+            : (d.hasil?.tingkat_urgensi === 'KUNING' ? '#b45309' : '#047857');
+        svFb.textContent = `Tersimpan (${d.hasil?.tingkat_urgensi || 'HIJAU'}): ${d.hasil?.instruksi_petugas || ''}`;
+        if (!autoFromSubmit) {
+            SimrsAdmin.toast(res.message || 'Skrining visual tersimpan.');
+        }
+    } catch (err) {
+        svFb.style.display = 'block';
+        svFb.style.color = '#b91c1c';
+        svFb.textContent = err.message || 'Gagal menyimpan skrining visual.';
+        SimrsAdmin.toast(err.message || 'Gagal menyimpan skrining visual.', 'error');
+    }
+}
+
+document.getElementById('btnSimpanSkrining')?.addEventListener('click', () => submitSkriningVisual(false, false));
 </script>
 <?= $this->endSection() ?>

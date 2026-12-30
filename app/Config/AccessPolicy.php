@@ -89,6 +89,7 @@ class AccessPolicy extends BaseConfig
         '/api/loket/antrean'             => ['roles' => ['ADMISI'], 'methods' => ['GET', 'HEAD']],
         '/api/loket/panggil'             => ['roles' => ['ADMISI'], 'methods' => ['POST']],
         '/api/loket/eskalasi-registrasi' => ['roles' => ['ADMISI'], 'methods' => ['POST']],
+        '/api/loket/skrining-visual'     => ['roles' => ['ADMISI'], 'methods' => ['GET', 'HEAD', 'POST']],
 
         // --- Titik 1: APM_KIOSK ---
         '/apm'             => ['roles' => ['APM_KIOSK'], 'methods' => ['GET', 'HEAD']],

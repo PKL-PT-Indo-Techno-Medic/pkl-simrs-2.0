@@ -61,7 +61,8 @@ class DoctorWorkspaceService
                 . 'ps.no_rm, ps.nama_lengkap, ps.tgl_lahir, ps.jenis_kelamin, '
                 . 'pl.nama_poli, d.nama_dokter, pj.nama_penjamin, pj.tipe_penjamin, '
                 . 'pd.pemeriksaan_id, pd.status_sign, pd.is_locked AS rme_locked, '
-                . 'ap.status_ttv_keseluruhan, ap.status_konfirmasi_alergi, ap.status_hamil, ap.status_menyusui'
+                . 'ap.status_ttv_keseluruhan, ap.status_konfirmasi_alergi, ap.status_hamil, ap.status_menyusui, '
+                . 'sv.tingkat_urgensi AS skrining_urgensi, sv.perlu_isolasi_ppi, sv.rekomendasi_igd, sv.prioritas_antrean AS skrining_prioritas'
             )
             ->join('registrasi_antrean r', 'r.id = ep.kunjungan_id', 'inner')
             ->join('kuota_harian k', 'k.id = r.kuota_harian_id', 'inner')
@@ -71,6 +72,7 @@ class DoctorWorkspaceService
             ->join('penjamin pj', 'pj.id = r.penjamin_id', 'inner')
             ->join('pemeriksaan_dokter pd', 'pd.episode_id = ep.episode_id', 'left')
             ->join('asesmen_perawat ap', 'ap.episode_id = ep.episode_id', 'left')
+            ->join('skrining_visual_awal sv', 'sv.registrasi_id = r.id', 'left')
             ->where('k.tgl_periksa', $today)
             ->whereIn('ep.status_episode', ['SIAP_DOKTER', 'PERIKSA_DOKTER', 'SELESAI_PERIKSA']);
 
@@ -86,8 +88,12 @@ class DoctorWorkspaceService
         $pendingSignCount = 0;
         $klarifikasiCount = 0;
         foreach ($items as &$it) {
-            $it['rme_locked'] = $this->toBool($it['rme_locked'] ?? false);
-            $it['pending_sign'] = ($it['status_episode'] === 'SELESAI_PERIKSA' && ! $it['rme_locked']);
+            $it['rme_locked']         = $this->toBool($it['rme_locked'] ?? false);
+            $it['skrining_urgensi']   = strtoupper((string) ($it['skrining_urgensi'] ?? 'HIJAU'));
+            $it['perlu_isolasi_ppi']  = $this->toBool($it['perlu_isolasi_ppi'] ?? false);
+            $it['rekomendasi_igd']    = $this->toBool($it['rekomendasi_igd'] ?? false);
+            $it['skrining_prioritas'] = (int) ($it['skrining_prioritas'] ?? 0);
+            $it['pending_sign']       = ($it['status_episode'] === 'SELESAI_PERIKSA' && ! $it['rme_locked']);
             if ($it['pending_sign']) {
                 $pendingSignCount++;
             }
@@ -242,10 +248,25 @@ class DoctorWorkspaceService
         }
         unset($ro);
 
-        // Sticky Red Risk Banner evaluation
+        // Sticky Red Risk Banner evaluation (termasuk flag Skrining Visual Awal read-only)
+        $skriningVisual = (new VisualScreeningService())->findByRegistrationId((int) $ep['kunjungan_id']);
         $riskAlerts = [];
         if ($alergi !== []) {
             $riskAlerts[] = 'ALERGI AKTIF: ' . implode(', ', array_column($alergi, 'deskripsi_alergen'));
+        }
+        if ($skriningVisual) {
+            if ($skriningVisual['rekomendasi_igd']) {
+                $riskAlerts[] = 'SKRINING AWAL MERAH (REKOMENDASI IGD)';
+            }
+            if ($skriningVisual['perlu_isolasi_ppi']) {
+                $riskAlerts[] = 'ISOLASI PPI (RISIKO INFEKSI - WAJIB MASKER)';
+            }
+            if ($skriningVisual['tampak_lemah_risiko_jatuh']) {
+                $riskAlerts[] = 'RISIKO JATUH / TAMPAK LEMAH (SKRINING AWAL)';
+            }
+            if ($skriningVisual['riwayat_luka_trauma']) {
+                $riskAlerts[] = 'LUKA / TRAUMA RINGAN (SKRINING AWAL)';
+            }
         }
         if ($asesmen) {
             if (strtoupper((string) ($asesmen['status_hamil'] ?? '')) === 'YA') {
@@ -263,18 +284,26 @@ class DoctorWorkspaceService
             'ok'          => true,
             'http_status' => 200,
             'data'        => [
-                'episode'     => $ep,
-                'asesmen'     => $asesmen,
-                'alergi'      => $alergi,
-                'risk_alerts' => $riskAlerts,
-                'pemeriksaan' => $pemeriksaan,
-                'diagnosa'    => $diagnosa,
-                'tindakan'    => $tindakan,
-                'bhp'         => $bhp,
+                'episode'         => $ep,
+                'asesmen'         => $asesmen,
+                'alergi'          => $alergi,
+                'risk_alerts'     => $riskAlerts,
+                'skrining_visual' => $skriningVisual,
+                'sticky_banner'   => [
+                    'has_alergi'      => count($alergi) > 0,
+                    'alergi_list'     => $alergi,
+                    'status_hamil'    => $asesmen['status_hamil'] ?? 'TIDAK',
+                    'status_menyusui' => $asesmen['status_menyusui'] ?? 'TIDAK',
+                    'skrining_visual' => $skriningVisual,
+                ],
+                'pemeriksaan'     => $pemeriksaan,
+                'diagnosa'        => $diagnosa,
+                'tindakan'        => $tindakan,
+                'bhp'             => $bhp,
                 'addendums'       => $addendums,
                 'nurse_addendums' => $nurseAddendums,
                 'riwayat'         => $riwayat,
-                'reseps'      => $reseps,
+                'reseps'          => $reseps,
             ],
         ];
     }

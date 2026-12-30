@@ -86,7 +86,10 @@ class NurseStationService
                 'ep.*, r.kode_booking, r.no_rawat, r.nomor_antrean_poli, r.status_antrean, r.waktu_checkin, '
                 . 'ps.id AS pasien_id, ps.no_rm, ps.nama_lengkap, ps.tgl_lahir, ps.jenis_kelamin, '
                 . 'pl.nama_poli, pl.kode_poli_rs, d.nama_dokter, pj.nama_penjamin, '
-                . 'ap.asesmen_id, ap.is_locked AS asesmen_locked, ap.status_ttv_keseluruhan, ap.status_hamil'
+                . 'ap.asesmen_id, ap.is_locked AS asesmen_locked, ap.status_ttv_keseluruhan, ap.status_hamil, '
+                . 'sv.tingkat_urgensi AS skrining_urgensi, sv.prioritas_antrean AS skrining_prioritas, '
+                . 'sv.perlu_isolasi_ppi, sv.rekomendasi_igd, sv.sumber_kanal AS skrining_kanal, '
+                . 'sv.catatan_singkat AS catatan_skrining_awal'
             )
             ->join('registrasi_antrean r', 'r.id = ep.kunjungan_id', 'inner')
             ->join('kuota_harian k', 'k.id = r.kuota_harian_id', 'inner')
@@ -95,6 +98,7 @@ class NurseStationService
             ->join('dokter d', 'd.id = ep.dokter_id', 'inner')
             ->join('penjamin pj', 'pj.id = r.penjamin_id', 'inner')
             ->join('asesmen_perawat ap', 'ap.episode_id = ep.episode_id', 'left')
+            ->join('skrining_visual_awal sv', 'sv.registrasi_id = r.id', 'left')
             ->where('k.tgl_periksa', $today);
 
         if ($mappedPoliId !== null) {
@@ -117,11 +121,15 @@ class NurseStationService
             $row['is_hamil_prioritas'] = strtoupper((string) ($row['status_hamil'] ?? '')) === 'YA';
             $row['asesmen_locked']    = $this->toBool($row['asesmen_locked'] ?? false);
             $row['flag_koreksi_admisi'] = $this->toBool($row['flag_koreksi_admisi'] ?? false);
+            $row['skrining_urgensi']  = strtoupper((string) ($row['skrining_urgensi'] ?? 'HIJAU'));
+            $row['skrining_prioritas'] = (int) ($row['skrining_prioritas'] ?? 0);
+            $row['perlu_isolasi_ppi'] = $this->toBool($row['perlu_isolasi_ppi'] ?? false);
+            $row['rekomendasi_igd']   = $this->toBool($row['rekomendasi_igd'] ?? false);
             $row['can_rollback']      = $this->canRollback($row, $now);
         }
         unset($row);
 
-        // Prioritaskan ASESMEN_PERAWAT / MENUNGGU_PERAWAT, lalu lansia / hamil
+        // Prioritaskan ASESMEN_PERAWAT / MENUNGGU_PERAWAT, lalu urgensi skrining visual (MERAH -> KUNING -> HIJAU), lalu lansia / hamil
         usort($rows, static function (array $a, array $b): int {
             $rank = static fn (string $st): int => match ($st) {
                 'ASESMEN_PERAWAT'  => 0,
@@ -134,6 +142,11 @@ class NurseStationService
             $rb = $rank((string) $b['status_episode']);
             if ($ra !== $rb) {
                 return $ra <=> $rb;
+            }
+            $sa = (int) ($a['skrining_prioritas'] ?? 0);
+            $sb = (int) ($b['skrining_prioritas'] ?? 0);
+            if ($sa !== $sb) {
+                return $sb <=> $sa;
             }
             $pa = ($a['is_lansia'] || $a['is_hamil_prioritas']) ? 0 : 1;
             $pb = ($b['is_lansia'] || $b['is_hamil_prioritas']) ? 0 : 1;
@@ -207,15 +220,18 @@ class NurseStationService
         $row['is_usia_subur'] = ($row['jenis_kelamin'] === 'P') && $ageInfo['usia_tahun'] >= 12 && $ageInfo['usia_tahun'] <= 55;
         $row['can_rollback']  = $this->canRollback($row, $now);
 
+        $skriningVisual = (new VisualScreeningService())->findByRegistrationId((int) $row['kunjungan_id']);
+
         return [
             'ok'          => true,
             'http_status' => 200,
             'data'        => [
-                'episode'   => $row,
-                'asesmen'   => $asesmen ?: null,
-                'alergi'    => $alergi,
-                'history'   => $history,
-                'addendums' => $addendums,
+                'episode'         => $row,
+                'asesmen'         => $asesmen ?: null,
+                'alergi'          => $alergi,
+                'history'         => $history,
+                'addendums'       => $addendums,
+                'skrining_visual' => $skriningVisual,
             ],
         ];
     }

@@ -277,7 +277,10 @@ async function loadQueue() {
             <td>
                 <strong>${esc(r.nomor_antrean_poli)}</strong> | ${esc(r.nama_lengkap)}
                 <div style="font-size:11.5px;color:#64748b;margin-top:2px;">${esc(r.no_rm)} | ${esc(r.usia_tahun)} th | ${esc(r.nama_poli)}</div>
-                ${(r.is_lansia || r.is_hamil_prioritas || r.flag_koreksi_admisi) ? `<div class="nq-badges">
+                ${(r.rekomendasi_igd || r.perlu_isolasi_ppi || Number(r.skrining_prioritas || 0) > 0 || r.is_lansia || r.is_hamil_prioritas || r.flag_koreksi_admisi) ? `<div class="nq-badges">
+                    ${r.rekomendasi_igd ? '<span class="badge badge-danger">MERAH - IGD</span>' : ''}
+                    ${r.perlu_isolasi_ppi ? '<span class="badge badge-warning">Isolasi PPI</span>' : ''}
+                    ${(!r.rekomendasi_igd && !r.perlu_isolasi_ppi && Number(r.skrining_prioritas || 0) > 0) ? '<span class="badge badge-warning">Prioritas Awal</span>' : ''}
                     ${r.is_lansia ? '<span class="badge badge-warning">Lansia</span>' : ''}
                     ${r.is_hamil_prioritas ? '<span class="badge badge-danger">Hamil</span>' : ''}
                     ${r.flag_koreksi_admisi ? '<span class="badge badge-info">Flag Admisi</span>' : ''}
@@ -335,11 +338,28 @@ window.openEpisode = async (id) => {
     document.getElementById('workspaceEmpty').style.display = 'none';
     document.getElementById('workspaceBody').style.display = 'block';
     document.getElementById('wsEpisodeBadge').textContent = ep.status_episode;
+    const sv = d.skrining_visual || null;
+    const svFlags = [];
+    if (sv) {
+        if (sv.tanda_gawat_darurat) svFlags.push('Tanda Gawat Darurat');
+        if (sv.gejala_infeksi_ppi) svFlags.push('Risiko Infeksi PPI (Wajib Masker)');
+        if (sv.tampak_lemah_risiko_jatuh) svFlags.push('Tampak Lemah / Risiko Jatuh');
+        if (sv.riwayat_luka_trauma) svFlags.push('Luka / Trauma Ringan');
+    }
+    const svBanner = sv
+        ? `<div style="margin-top:6px;padding:6px 10px;border-radius:6px;font-size:12px;border:1px solid ${sv.tingkat_urgensi === 'MERAH' ? '#fecaca' : (sv.tingkat_urgensi === 'KUNING' ? '#fde68a' : '#a7f3d0')};background:${sv.tingkat_urgensi === 'MERAH' ? '#fef2f2' : (sv.tingkat_urgensi === 'KUNING' ? '#fffbeb' : '#ecfdf5')};color:${sv.tingkat_urgensi === 'MERAH' ? '#991b1b' : (sv.tingkat_urgensi === 'KUNING' ? '#92400e' : '#065f46')};">
+            <strong>Skrining Visual Awal (${esc(sv.tingkat_urgensi)} - ${esc(sv.sumber_kanal)}):</strong>
+            ${svFlags.length ? esc(svFlags.join(', ')) : 'Stabil / Reguler'}
+            ${sv.catatan_singkat ? ` | Catatan: ${esc(sv.catatan_singkat)}` : ''}
+            <span style="opacity:0.85;"> (Read-Only, bukan TTV/SOAP)</span>
+           </div>`
+        : '';
     document.getElementById('patientBanner').innerHTML = `
         <strong>${esc(ep.nomor_antrean_poli)} - ${esc(ep.nama_lengkap)}</strong> (${esc(ep.no_rm)})
         <div style="font-size:12.5px;color:#475569;margin-top:4px;">
             Usia: <strong>${esc(ep.usia_tahun)} th (${esc(ep.usia_hari)} hari)</strong> | Kelamin: <strong>${esc(ep.jenis_kelamin)}</strong> | Penjamin: ${esc(ep.nama_penjamin)}
         </div>
+        ${svBanner}
     `;
 
     document.getElementById('reproBox').style.display = ep.is_usia_subur ? 'grid' : 'none';

@@ -129,6 +129,8 @@ $routes->group('api/loket', static function (RouteCollection $routes) {
     $routes->patch('(:num)/lewat', 'Api\AntreanLoketController::lewat/$1');
     $routes->patch('(:num)/selesai', 'Api\AntreanLoketController::selesai/$1');
     $routes->post('eskalasi-registrasi', 'Api\AntreanLoketController::eskalasiRegistrasi');
+    $routes->post('skrining-visual', 'Api\VisualScreeningApiController::save');
+    $routes->get('skrining-visual/(:num)', 'Api\VisualScreeningApiController::show/$1');
 });
 
 // Manajemen Pasien (EKSKLUSIF ADMISI)
@@ -148,6 +150,7 @@ $routes->get('apm', 'ApmController::index');
 $routes->group('api/apm', static function (RouteCollection $routes) {
     $routes->post('lookup', 'Api\ApmApiController::lookup');
     $routes->post('checkin', 'Api\ApmApiController::checkin');
+    $routes->post('skrining-visual', 'Api\VisualScreeningApiController::save');
 });
 $routes->get('antrean-tiket', 'LoketPageController::tiket');
 $routes->post('api/loket/tiket', 'Api\AntreanLoketController::ambilTiket');

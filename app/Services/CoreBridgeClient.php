@@ -537,6 +537,7 @@ class CoreBridgeClient
                     'http_status' => 202,
                     'message'     => (string) ($sepRes['message'] ?? 'Check-in tersimpan lokal, SEP sedang diproses otomatis (PENDING_BRIDGING).'),
                     'data'        => [
+                        'registrasi_id'      => (int) $reg['id'],
                         'kode_booking'       => $reg['kode_booking'],
                         'no_rawat'           => $reg['no_rawat'],
                         'nomor_antrean'      => $reg['nomor_antrean_poli'],
@@ -597,6 +598,7 @@ class CoreBridgeClient
             'http_status' => $httpStatus,
             'message'     => $message,
             'data'        => [
+                'registrasi_id'      => (int) $reg['id'],
                 'kode_booking'       => $reg['kode_booking'],
                 'no_rawat'           => $reg['no_rawat'],
                 'nomor_antrean'      => $reg['nomor_antrean_poli'],
