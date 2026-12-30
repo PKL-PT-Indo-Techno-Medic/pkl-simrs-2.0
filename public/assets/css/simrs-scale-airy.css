@@ -53,11 +53,18 @@ body:not(.login-page):not(.display-tv-page) header.topbar {
   padding: 0 var(--space-page-x) !important;
 }
 
+body:not(.login-page):not(.display-tv-page) .topbar-search-icon {
+  left: 14px !important;
+  width: 15px !important;
+  height: 15px !important;
+}
+
+body:not(.login-page):not(.display-tv-page) input.topbar-search-input,
 body:not(.login-page):not(.display-tv-page) .topbar-search-input {
   height: 34px !important;
   min-height: 34px !important;
   font-size: 12px !important;
-  padding: 0 14px 0 34px !important;
+  padding: 0 14px 0 38px !important;
 }
 
 body:not(.login-page):not(.display-tv-page) .topbar-icon-btn {
@@ -192,16 +199,16 @@ body:not(.login-page):not(.display-tv-page) .form-group {
   margin-bottom: 12px;
 }
 
-body:not(.login-page):not(.display-tv-page):not(.role-apm_kiosk) input[type="text"],
-body:not(.login-page):not(.display-tv-page):not(.role-apm_kiosk) input[type="search"],
+body:not(.login-page):not(.display-tv-page):not(.role-apm_kiosk) input[type="text"]:not(.topbar-search-input),
+body:not(.login-page):not(.display-tv-page):not(.role-apm_kiosk) input[type="search"]:not(.topbar-search-input),
 body:not(.login-page):not(.display-tv-page):not(.role-apm_kiosk) input[type="email"],
 body:not(.login-page):not(.display-tv-page):not(.role-apm_kiosk) input[type="number"],
 body:not(.login-page):not(.display-tv-page):not(.role-apm_kiosk) input[type="date"],
 body:not(.login-page):not(.display-tv-page):not(.role-apm_kiosk) input[type="time"],
 body:not(.login-page):not(.display-tv-page):not(.role-apm_kiosk) input[type="password"],
-body:not(.login-page):not(.display-tv-page):not(.role-apm_kiosk) .input,
-body:not(.login-page):not(.display-tv-page):not(.role-apm_kiosk) .form-control,
-body:not(.login-page):not(.display-tv-page):not(.role-apm_kiosk) .simrs-input-pill {
+body:not(.login-page):not(.display-tv-page):not(.role-apm_kiosk) .input:not(.topbar-search-input),
+body:not(.login-page):not(.display-tv-page):not(.role-apm_kiosk) .form-control:not(.topbar-search-input),
+body:not(.login-page):not(.display-tv-page):not(.role-apm_kiosk) .simrs-input-pill:not(.topbar-search-input) {
   height: var(--h-control) !important;
   min-height: var(--h-control) !important;
   padding: 6px 12px !important;
