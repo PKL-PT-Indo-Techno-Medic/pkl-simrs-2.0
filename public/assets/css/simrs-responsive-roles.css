@@ -1,0 +1,283 @@
+/* ==========================================================================
+   SIMRS Per-Role Responsive Layout & Unified Hover-Underline Text Links
+   Menggunakan Container Queries (@container simrs-main) agar setiap halaman
+   di 9 role tetap tertata rapi saat sidebar push (64px <-> 248px).
+   ========================================================================== */
+
+/* ==========================================================================
+   1. STANDAR TIPOGRAFI TEKS LINK GLOBAL (Tanpa Blok / Garis Bawah Hanya Hover)
+   ========================================================================== */
+body:not(.login-page):not(.display-tv-page) .simrs-text-link,
+body:not(.login-page):not(.display-tv-page) .card-header a:not(.btn):not(.btn-primary):not(.btn-secondary):not(.btn-danger):not(.btn-success):not(.badge),
+body:not(.login-page):not(.display-tv-page) .card-header-clean a:not(.btn):not(.btn-primary):not(.btn-secondary):not(.btn-danger):not(.btn-success):not(.badge),
+body:not(.login-page):not(.display-tv-page) .card-header-blue a:not(.btn):not(.btn-primary):not(.btn-secondary):not(.btn-danger):not(.btn-success):not(.badge),
+body:not(.login-page):not(.display-tv-page) .kpi-card a,
+body:not(.login-page):not(.display-tv-page) .stat-card a,
+body:not(.login-page):not(.display-tv-page) .page-header a:not(.btn):not(.btn-primary):not(.btn-secondary),
+body:not(.login-page):not(.display-tv-page) .simrs-action-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 !important;
+  margin: 0;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: var(--simrs-blue, #1E88E5) !important;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.005em;
+  text-decoration: none !important;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 140ms ease;
+}
+
+body:not(.login-page):not(.display-tv-page) .simrs-text-link:hover,
+body:not(.login-page):not(.display-tv-page) .simrs-text-link:focus-visible,
+body:not(.login-page):not(.display-tv-page) .card-header a:not(.btn):not(.btn-primary):not(.btn-secondary):not(.btn-danger):not(.btn-success):not(.badge):hover,
+body:not(.login-page):not(.display-tv-page) .card-header-clean a:not(.btn):not(.btn-primary):not(.btn-secondary):not(.btn-danger):not(.btn-success):not(.badge):hover,
+body:not(.login-page):not(.display-tv-page) .card-header-blue a:not(.btn):not(.btn-primary):not(.btn-secondary):not(.btn-danger):not(.btn-success):not(.badge):hover,
+body:not(.login-page):not(.display-tv-page) .kpi-card a:hover,
+body:not(.login-page):not(.display-tv-page) .stat-card a:hover,
+body:not(.login-page):not(.display-tv-page) .page-header a:not(.btn):not(.btn-primary):not(.btn-secondary):hover,
+body:not(.login-page):not(.display-tv-page) .simrs-action-link:hover {
+  color: var(--simrs-blue-hover, #1565C0) !important;
+  background: transparent !important;
+  text-decoration: underline !important;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1.5px;
+  outline: none;
+}
+
+/* Link di atas kartu biru solid tetap putih polos, garis bawah hanya saat hover */
+body:not(.login-page):not(.display-tv-page) .kpi-card.kpi-blue a,
+body:not(.login-page):not(.display-tv-page) .stat-card.card-blue a,
+body:not(.login-page):not(.display-tv-page) .stat-card.bg-primary a {
+  color: rgba(255, 255, 255, 0.94) !important;
+  background: transparent !important;
+}
+body:not(.login-page):not(.display-tv-page) .kpi-card.kpi-blue a:hover,
+body:not(.login-page):not(.display-tv-page) .stat-card.card-blue a:hover,
+body:not(.login-page):not(.display-tv-page) .stat-card.bg-primary a:hover {
+  color: #FFFFFF !important;
+  text-decoration: underline !important;
+}
+
+/* Link di atas kartu KPI tonal tetap mengikuti warna kontras kartu */
+body:not(.login-page):not(.display-tv-page) .kpi-card.kpi-green a { color: #14532D !important; }
+body:not(.login-page):not(.display-tv-page) .kpi-card.kpi-cyan a { color: #0F2942 !important; }
+body:not(.login-page):not(.display-tv-page) .kpi-card.kpi-indigo a { color: #1E1B4B !important; }
+
+/* Link di dalam tabel data (No. RM, booking, detail) juga hover-underline bersih */
+body:not(.login-page):not(.display-tv-page) table td a:not(.btn):not(.btn-primary):not(.btn-secondary):not(.btn-danger):not(.badge) {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  color: var(--simrs-blue, #1E88E5);
+  font-weight: 600;
+  text-decoration: none !important;
+}
+body:not(.login-page):not(.display-tv-page) table td a:not(.btn):not(.btn-primary):not(.btn-secondary):not(.btn-danger):not(.badge):hover {
+  color: var(--simrs-blue-hover, #1565C0);
+  text-decoration: underline !important;
+  text-underline-offset: 3px;
+}
+
+/* ==========================================================================
+   2. KONTAINER GLOBAL ANTI-OVERFLOW DI SEMUA 9 ROLE
+   ========================================================================== */
+.main-area .topbar,
+.main-area .content,
+.main-area main {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.main-area .topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: nowrap;
+}
+
+.main-area .topbar-search-wrap {
+  flex: 0 1 340px;
+  min-width: 160px;
+}
+
+.main-area .card,
+.main-area .panel,
+.main-area .stat-card {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.main-area .card-header,
+.main-area .card-header-clean,
+.main-area .card-header-blue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.main-area .table-wrap,
+.main-area .table-responsive {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.main-area .simrs-toolbar-inline,
+.main-area .toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.main-area .simrs-toolbar-inline > input[type="search"],
+.main-area .simrs-toolbar-inline > input[type="text"],
+.main-area .simrs-toolbar-inline > .simrs-input-pill {
+  flex: 1 1 200px;
+  min-width: 160px;
+}
+
+/* ==========================================================================
+   3. ROLE ADMIN — Dashboard, Laporan, 10 Master & 4 Monitoring Klinis
+   ========================================================================== */
+.main-area .stats-grid,
+.main-area .stats-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.main-area .sla-split-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+@container simrs-main (max-width: 1020px) {
+  .main-area .sla-split-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container simrs-main (max-width: 960px) {
+  .main-area .stats-grid,
+  .main-area .stats-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container simrs-main (max-width: 580px) {
+  .main-area .stats-grid,
+  .main-area .stats-grid-4 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ==========================================================================
+   4. ROLE ADMISI — Loket Admisi, Skrining Visual & Data Pasien
+   ========================================================================== */
+.main-area .admisi-split-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+@container simrs-main (max-width: 980px) {
+  .main-area .admisi-split-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container simrs-main (max-width: 640px) {
+  .main-area .sv-checklist {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ==========================================================================
+   5. ROLE PERAWAT, DOKTER & APOTEKER — Split Clinical Workspaces
+   (Mapping ke class aktual: .perawat-split-grid, .doc-split-grid, .farmasi-split-grid)
+   ========================================================================== */
+.main-area .perawat-split-grid,
+.main-area .farmasi-split-grid {
+  grid-template-columns: clamp(320px, 38cqi, 460px) minmax(0, 1fr);
+}
+
+.main-area .doc-split-grid {
+  display: grid;
+  grid-template-columns: clamp(300px, 36cqi, 420px) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.main-area .rx-strip-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@container simrs-main (max-width: 1080px) {
+  .main-area .perawat-split-grid,
+  .main-area .doc-split-grid,
+  .main-area .farmasi-split-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container simrs-main (max-width: 820px) {
+  .main-area .rx-strip-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container simrs-main (max-width: 640px) {
+  .main-area .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ==========================================================================
+   6. ROLE PASIEN (E-Pasien) & APM_KIOSK
+   ========================================================================== */
+@container simrs-main (max-width: 900px) {
+  .main-area .patient-layout-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container simrs-main (max-width: 740px) {
+  body.role-pasien .ep-hero-banner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  body.role-pasien .ep-hero-media {
+    display: none;
+  }
+}
+
+@container simrs-main (max-width: 680px) {
+  body.role-apm_kiosk .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ==========================================================================
+   7. POSISI LAUNCHER ? PANDUAN (Jangan Tumpuk Ikon CI4 Debugbar)
+   ========================================================================== */
+.simrs-tour-launcher {
+  right: 54px !important;
+  bottom: 16px !important;
+}

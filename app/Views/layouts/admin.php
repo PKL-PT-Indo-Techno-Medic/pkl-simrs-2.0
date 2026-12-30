@@ -61,7 +61,8 @@ $spriteUrl = base_url('assets/icons/simrs-icons.svg?v=1');
     <link rel="stylesheet" href="<?= base_url('assets/css/app.css?v=3') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/simrs-revision-clean.css?v=1') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/simrs-dropdown.css?v=3') ?>">
-    <link rel="stylesheet" href="<?= base_url('assets/css/simrs-sidebar-hover.css?v=2') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/simrs-sidebar-hover.css?v=3') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/simrs-responsive-roles.css?v=1') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/patient-responsive.css?v=5') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/simrs-onboarding.css?v=3') ?>">
 </head>
@@ -218,7 +219,7 @@ $spriteUrl = base_url('assets/icons/simrs-icons.svg?v=1');
 <script src="<?= base_url('assets/js/simrs-ajax.js?v=2') ?>"></script>
 <script src="<?= base_url('assets/js/simrs-dropdown.js?v=3') ?>"></script>
 <script src="<?= base_url('assets/js/admin-table.js') ?>"></script>
-<script src="<?= base_url('assets/js/simrs-sidebar-hover.js?v=1') ?>"></script>
+<script src="<?= base_url('assets/js/simrs-sidebar-hover.js?v=2') ?>"></script>
 <script>
 function toggleMasterMenu() {
     const sub = document.getElementById('masterSubmenu');
@@ -314,7 +315,7 @@ function toggleMasterMenu() {
 </script>
 <script src="<?= base_url('assets/js/patient-responsive.js?v=3') ?>"></script>
 <script src="<?= base_url('assets/js/epasien-ticket-live.js?v=5') ?>"></script>
-<script src="<?= base_url('assets/js/simrs-onboarding.js?v=1') ?>"></script>
+<script src="<?= base_url('assets/js/simrs-onboarding.js?v=2') ?>"></script>
 <?= $this->renderSection('scripts') ?>
 </body>
 </html>

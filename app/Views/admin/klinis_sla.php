@@ -3,7 +3,7 @@
 <?= $this->section('content') ?>
 <div class="stats-grid" id="slaCards" style="grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));"></div>
 
-<div class="form-grid" style="margin-top:16px;gap:16px;grid-template-columns: repeat(2, minmax(0, 1fr));">
+<div class="sla-split-grid" style="margin-top:16px;">
     <div class="card card-panel" style="min-width:0;">
         <div class="card-header-blue"><span>Resep KLARIFIKASI Tertunda</span></div>
         <div class="card-panel-body">
@@ -47,7 +47,7 @@
 <div class="card card-panel" style="margin-top:16px;">
     <div class="card-header-blue">
         <span>Ringkasan Antrean Bridging Outbox</span>
-        <a href="<?= base_url('admin/bridging-outbox') ?>" class="btn btn-sm" style="background:#fff;color:#1e88e5;">Buka Monitor Outbox →</a>
+        <a href="<?= esc(base_url('admin/bridging-outbox')) ?>" class="simrs-text-link">Buka Monitor Outbox &rarr;</a>
     </div>
     <div class="card-panel-body" id="outboxSummaryBox">Memuat...</div>
 </div>

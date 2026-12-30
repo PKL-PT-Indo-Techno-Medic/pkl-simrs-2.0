@@ -15,7 +15,7 @@
                 <span class="kpi-number"><?= esc((string) ($stats['pasien'] ?? 0)) ?></span>
                 <span class="kpi-unit">Orang</span>
             </div>
-            <a href="<?= base_url($role === 'ADMIN' ? 'laporan' : 'pasien') ?>" class="kpi-link"><?= $role === 'ADMIN' ? 'Lihat Laporan →' : 'Kelola Pasien →' ?></a>
+            <a href="<?= base_url($role === 'ADMIN' ? 'laporan' : 'pasien') ?>" class="simrs-text-link"><?= $role === 'ADMIN' ? 'Lihat Laporan →' : 'Kelola Pasien →' ?></a>
         </div>
 
         <div class="kpi-card kpi-green">
@@ -27,7 +27,7 @@
                 <span class="kpi-number"><?= esc((string) ($stats['kuota_buka'] ?? 0)) ?></span>
                 <span class="kpi-unit">Slot</span>
             </div>
-            <a href="<?= base_url($role === 'ADMIN' ? 'admin/kuota-harian' : 'e-pasien') ?>" class="kpi-link">Lihat Kuota →</a>
+            <a href="<?= base_url($role === 'ADMIN' ? 'admin/kuota-harian' : 'e-pasien') ?>" class="simrs-text-link">Lihat Kuota →</a>
         </div>
 
         <div class="kpi-card kpi-cyan">
@@ -39,7 +39,7 @@
                 <span class="kpi-number"><?= esc((string) ($stats['antrean_hari'] ?? 0)) ?></span>
                 <span class="kpi-unit">Tiket</span>
             </div>
-            <a href="<?= base_url($role === 'ADMIN' ? 'admin/monitoring' : 'admisi') ?>" class="kpi-link"><?= $role === 'ADMIN' ? 'Monitoring Log →' : 'Buka Meja Admisi →' ?></a>
+            <a href="<?= base_url($role === 'ADMIN' ? 'admin/monitoring' : 'admisi') ?>" class="simrs-text-link"><?= $role === 'ADMIN' ? 'Monitoring Log →' : 'Buka Meja Admisi →' ?></a>
         </div>
 
         <?php if ($role === 'ADMIN'): ?>
@@ -52,7 +52,7 @@
                     <span class="kpi-number"><?= esc((string) ($stats['poliklinik'] ?? 0)) ?></span>
                     <span class="kpi-unit">Poli | <?= esc((string) ($stats['dokter'] ?? 0)) ?> Dokter</span>
                 </div>
-                <a href="<?= base_url('admin/jadwal-dokter') ?>" class="kpi-link">Jadwal &amp; Master →</a>
+                <a href="<?= base_url('admin/jadwal-dokter') ?>" class="simrs-text-link">Jadwal &amp; Master →</a>
             </div>
         <?php endif; ?>
     </div>
@@ -61,7 +61,7 @@
     <div class="card card-panel">
         <div class="card-header-blue">
             <span>Tabel Pasien Terbaru</span>
-            <a href="<?= base_url($role === 'ADMIN' ? 'laporan' : 'pasien') ?>" style="color:#ffffff;font-size:12.5px;text-decoration:underline;"><?= $role === 'ADMIN' ? 'Lihat Riwayat & Laporan →' : 'Lihat Semua Pasien →' ?></a>
+            <a href="<?= base_url($role === 'ADMIN' ? 'laporan' : 'pasien') ?>" class="simrs-text-link"><?= $role === 'ADMIN' ? 'Lihat Riwayat &amp; Laporan &rarr;' : 'Lihat Semua Pasien &rarr;' ?></a>
         </div>
         <div class="card-panel-body" style="padding:0;">
             <div class="table-wrap">

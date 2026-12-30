@@ -466,9 +466,11 @@
       if (!sidebar) return;
       if (hold) {
         sidebar.classList.add('is-rail-open');
+        document.body.classList.add('srail-expanded');
         this.forcedSidebar = true;
       } else if (this.forcedSidebar) {
         sidebar.classList.remove('is-rail-open');
+        document.body.classList.remove('srail-expanded');
         this.forcedSidebar = false;
       }
     }

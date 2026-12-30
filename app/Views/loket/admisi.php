@@ -8,7 +8,7 @@
      data-eskalasi-url="<?= esc(base_url('api/loket/eskalasi-registrasi'), 'attr') ?>"
      data-skrining-url="<?= esc(base_url('api/loket/skrining-visual'), 'attr') ?>"
      data-pasien-search-url="<?= esc(base_url('api/pasien/search'), 'attr') ?>"></div>
-<div class="form-grid" style="margin-bottom:18px;align-items:start;">
+<div class="admisi-split-grid" style="margin-bottom:18px;">
     <!-- Panel Kiri: Kontrol Pemanggilan Loket + Skrining Visual & Risiko Cepat -->
     <div style="display:flex;flex-direction:column;gap:18px;min-width:0;">
     <div class="card">

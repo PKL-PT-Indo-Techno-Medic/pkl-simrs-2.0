@@ -147,14 +147,32 @@
     let leaveTimer = null;
     let pointerInside = false;
 
+    // Hilangkan tooltip abu-abu bawaan browser saat sidebar terbuka agar teks menu bersih
+    const toggleNativeTitles = (expanded) => {
+      sidebar.querySelectorAll('a, button').forEach((el) => {
+        if (expanded) {
+          if (el.hasAttribute('title')) {
+            el.dataset.srailTitle = el.getAttribute('title') || '';
+            el.removeAttribute('title');
+          }
+        } else if (el.dataset.srailTitle) {
+          el.setAttribute('title', el.dataset.srailTitle);
+        }
+      });
+    };
+
     const openRail = () => {
       clearTimeout(leaveTimer);
       sidebar.classList.add('is-rail-open');
+      document.body.classList.add('srail-expanded');
+      toggleNativeTitles(true);
     };
 
     const closeRail = () => {
       clearTimeout(enterTimer);
       sidebar.classList.remove('is-rail-open');
+      document.body.classList.remove('srail-expanded');
+      toggleNativeTitles(false);
     };
 
     sidebar.addEventListener('mouseenter', () => {
@@ -194,6 +212,8 @@
         clearTimeout(enterTimer);
         clearTimeout(leaveTimer);
         sidebar.classList.remove('is-rail-open');
+        document.body.classList.remove('srail-expanded');
+        toggleNativeTitles(false);
       }
     };
 

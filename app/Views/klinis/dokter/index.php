@@ -6,7 +6,7 @@
     <span>PERINGATAN RISIKO KLINIS: <strong id="stickyRiskText"></strong></span>
 </div>
 
-<div class="form-grid" style="grid-template-columns: 0.95fr 1.65fr; align-items:start; gap:20px;">
+<div class="doc-split-grid">
     <!-- PANEL KIRI: ANTREAN PASIEN & PERINGATAN PENDING SIGN -->
     <div class="card card-panel">
         <div class="card-header-clean">
