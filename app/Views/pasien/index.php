@@ -6,11 +6,11 @@
      data-search-url="<?= esc(base_url('api/pasien/search'), 'attr') ?>"
      data-next-norm-url="<?= esc(base_url('api/pasien/next-no-rm'), 'attr') ?>"
      data-merge-url="<?= esc(base_url('api/core/pasien/merge'), 'attr') ?>">
-<!-- Pencarian Instan (<500 ms) -->
+<!-- Pencarian Instan -->
 <div class="card patient-card-pad" style="margin-bottom:18px;">
     <div class="patient-header-row" style="margin-bottom:10px;">
         <div>
-            <h3 style="margin:0;">Pencarian Instan Pasien (&lt;500 ms)</h3>
+            <h3 style="margin:0;">Pencarian Instan Pasien</h3>
             <span style="font-size:12px;color:#64748b;">Ketik No. RM, NIK, No. BPJS, atau Nama Lengkap</span>
         </div>
         <div class="patient-action-group">
@@ -235,7 +235,7 @@ const table = SimrsAdmin.createServerTable({
     }
 });
 
-// Pencarian Instan (<500 ms) via SimrsAjax (debounce + AbortController cancelKey)
+// Pencarian Instan via SimrsAjax (debounce + AbortController cancelKey)
 const instantSearchBox = document.getElementById('instantSearchBox');
 const instantSearchResults = document.getElementById('instantSearchResults');
 const searchLatencyBadge = document.getElementById('searchLatencyBadge');
