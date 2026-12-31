@@ -11,7 +11,7 @@
   --srail-expanded: 236px;
   --srail-pad-x: 12px;
   --srail-icon-box: 40px;
-  --srail-item-h: clamp(31px, 4vh, 34px);
+  --srail-item-h: clamp(32px, 4.2vh, 38px);
   --srail-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --srail-dur: 200ms;
 }
@@ -22,7 +22,7 @@ aside.sidebar {
   flex-direction: column !important;
   background: var(--simrs-sidebar-bg, #FFFFFF) !important;
   border: 0 !important;
-  box-shadow: var(--shadow-sidebar, 4px 0 20px rgba(15, 41, 66, 0.06)) !important;
+  box-shadow: none !important;
   padding: 0 !important;
   box-sizing: border-box !important;
 }
@@ -111,8 +111,8 @@ aside.sidebar .sidebar-nav {
   min-height: 0 !important;
   display: flex !important;
   flex-direction: column !important;
-  gap: 3px !important;
-  padding: 6px var(--srail-pad-x) 8px !important;
+  gap: clamp(4px, 0.7vh, 7px) !important;
+  padding: clamp(22px, 3.6vh, 38px) var(--srail-pad-x) 14px !important;
   margin: 0 !important;
   overflow-x: hidden !important;
   overflow-y: hidden !important;
@@ -177,7 +177,7 @@ aside.sidebar .sidebar-nav button {
   overflow: hidden;
   cursor: pointer;
   box-sizing: border-box !important;
-  transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+  transition: background-color 140ms ease, color 140ms ease;
 }
 
 aside.sidebar nav a:hover,
@@ -197,7 +197,7 @@ aside.sidebar .nav-link.active {
   background: var(--simrs-blue, #1E88E5) !important;
   color: #FFFFFF !important;
   font-weight: 600 !important;
-  box-shadow: 0 3px 10px rgba(30, 136, 229, 0.28) !important;
+  box-shadow: none !important;
 }
 
 aside.sidebar nav a.active:not(.nav-sublink) svg,
@@ -237,9 +237,9 @@ aside.sidebar .srail-section-label,
 aside.sidebar .nav-section,
 aside.sidebar .nav-group-title {
   flex: 0 0 auto;
-  height: 20px !important;
-  line-height: 20px !important;
-  margin: 4px 0 1px !important;
+  height: 22px !important;
+  line-height: 22px !important;
+  margin: clamp(10px, 1.6vh, 16px) 0 2px !important;
   padding: 0 10px !important;
   font-size: 10px !important;
   font-weight: 700 !important;
@@ -297,7 +297,7 @@ aside.sidebar .srail-submenu a.active {
 aside.sidebar .sidebar-logout-slot {
   flex: 0 0 auto !important;
   margin-top: auto !important;
-  padding: 10px var(--srail-pad-x) 12px !important;
+  padding: 12px var(--srail-pad-x) 16px !important;
   border: 0 !important;
   background: var(--simrs-sidebar-bg, #FFFFFF) !important;
   box-sizing: border-box !important;
@@ -327,13 +327,13 @@ aside.sidebar .sidebar-logout-btn {
   white-space: nowrap;
   overflow: hidden;
   cursor: pointer;
-  box-shadow: 0 3px 10px rgba(220, 38, 38, 0.28) !important;
-  transition: background-color 140ms ease, box-shadow 140ms ease;
+  box-shadow: none !important;
+  transition: background-color 140ms ease;
 }
 
 aside.sidebar .sidebar-logout-btn:hover {
   background: var(--simrs-logout-hover, #B91C1C) !important;
-  box-shadow: 0 4px 12px rgba(185, 28, 28, 0.36) !important;
+  box-shadow: none !important;
 }
 
 aside.sidebar .sidebar-logout-btn:active {
@@ -374,8 +374,7 @@ aside.sidebar .sidebar-info-card {
     z-index: 1030 !important;
     overflow: hidden !important;
     will-change: width;
-    transition: width var(--srail-dur) var(--srail-ease),
-                box-shadow var(--srail-dur) ease !important;
+    transition: width var(--srail-dur) var(--srail-ease) !important;
   }
 
   /* Main area menyisakan 64px saat collapsed dan otomatis menyesuaikan ke 248px saat expanded */
@@ -397,7 +396,7 @@ aside.sidebar .sidebar-info-card {
   aside.sidebar.is-rail-open,
   body.srail-expanded aside.sidebar {
     width: var(--srail-expanded) !important;
-    box-shadow: 6px 0 24px -6px rgba(15, 41, 66, 0.10) !important;
+    box-shadow: none !important;
   }
 
   html:not(.srail-js) aside.sidebar:hover ~ .main-area,
@@ -433,12 +432,12 @@ aside.sidebar .sidebar-info-card {
     transition: opacity 150ms ease 45ms, transform 180ms var(--srail-ease) 35ms;
   }
 
-  /* Label grup menyusut jadi garis tonal 2px di tengah rail saat collapsed */
+  /* Label grup menyusut jadi garis tonal 2px di tengah rail saat collapsed (tinggi tetap agar ikon tidak lompat) */
   aside.sidebar .srail-section-label {
     position: relative;
     color: transparent !important;
-    height: 12px !important;
-    transition: color 120ms ease, height var(--srail-dur) var(--srail-ease);
+    height: 22px !important;
+    transition: color 120ms ease;
   }
 
   aside.sidebar .srail-section-label::after {
@@ -458,7 +457,7 @@ aside.sidebar .sidebar-info-card {
   aside.sidebar.is-rail-open .srail-section-label,
   body.srail-expanded aside.sidebar .srail-section-label {
     color: var(--simrs-muted, #627D98) !important;
-    height: 20px !important;
+    height: 22px !important;
   }
 
   html:not(.srail-js) aside.sidebar:hover .srail-section-label::after,

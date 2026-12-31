@@ -135,7 +135,8 @@ body.role-pasien .content > * {
     -webkit-overflow-scrolling: touch;
     transform: translateX(-105%);
     transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-    box-shadow: 4px 0 24px rgba(15, 23, 42, 0.14);
+    border-right: 1px solid #CBD5E1;
+    box-shadow: none;
   }
 
   body.role-pasien.patient-drawer-open .app-shell > aside.sidebar {
@@ -206,8 +207,8 @@ body.role-pasien .content > * {
     gap: 10px;
     padding: 12px 16px;
     background: #FFFFFF;
-    border: 0;
-    box-shadow: 0 2px 10px rgba(15, 41, 66, 0.05);
+    border-bottom: 1px solid #D8E2EE;
+    box-shadow: none;
   }
 
   body.role-pasien .app-shell > .main-area > header.topbar .topbar-left {
@@ -556,7 +557,7 @@ body.role-pasien:not(.patient-drawer-open) .patient-drawer-backdrop {
   padding: 26px 30px;
   margin-bottom: 20px;
   overflow: hidden;
-  box-shadow: var(--shadow-card, 0 2px 6px rgba(11, 53, 54, 0.03), 0 12px 28px -8px rgba(11, 53, 54, 0.06));
+  box-shadow: none;
 }
 
 .ep-hero-copy {
@@ -605,13 +606,12 @@ body.role-pasien:not(.patient-drawer-open) .patient-drawer-backdrop {
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(11, 53, 54, 0.14);
-  transition: transform 140ms ease, background-color 140ms ease;
+  box-shadow: none;
+  transition: background-color 140ms ease;
 }
 
 .ep-hero-cta:hover {
-  background: #F2F8F7;
-  transform: translateY(-1px);
+  background: #E2EAF4;
 }
 
 .ep-hero-link {

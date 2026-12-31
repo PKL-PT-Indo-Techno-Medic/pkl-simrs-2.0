@@ -16,7 +16,7 @@ body:not(.login-page):not(.display-tv-page) .topbar,
 body:not(.login-page):not(.display-tv-page) header.topbar {
   background: var(--simrs-surface, #FFFFFF) !important;
   border: 0 !important;
-  box-shadow: 0 2px 10px rgba(15, 41, 66, 0.04) !important;
+  box-shadow: none !important;
   padding: 10px 24px !important;
 }
 
@@ -42,8 +42,8 @@ body:not(.login-page):not(.display-tv-page) .topbar-icon-btn:hover {
 }
 
 body:not(.login-page):not(.display-tv-page) .topbar-search-results {
-  border: 0 !important;
-  box-shadow: var(--shadow-float) !important;
+  border: 1px solid #CBD5E1 !important;
+  box-shadow: none !important;
 }
 
 body:not(.login-page):not(.display-tv-page) .topbar-search-item:hover {
@@ -67,7 +67,7 @@ body:not(.login-page):not(.display-tv-page) .modal-dialog-box {
   background: var(--simrs-surface, #FFFFFF) !important;
   border: 0 !important;
   border-radius: var(--radius-card, 16px) !important;
-  box-shadow: var(--shadow-card, 0 2px 10px rgba(15, 41, 66, 0.05)) !important;
+  box-shadow: none !important;
 }
 
 /* Header Kartu: Bersih Putih dengan Pemisah Ruang (Bukan Border Samar / Bar Biru) */
@@ -105,7 +105,7 @@ body:not(.login-page):not(.display-tv-page) .card-header-blue .card-title {
 body:not(.login-page):not(.display-tv-page) .kpi-card {
   border: 0 !important;
   border-radius: var(--radius-kpi, 16px) !important;
-  box-shadow: var(--shadow-card) !important;
+  box-shadow: none !important;
 }
 body:not(.login-page):not(.display-tv-page) .kpi-card.kpi-blue {
   background: #1E88E5 !important;
@@ -141,7 +141,7 @@ body:not(.login-page):not(.display-tv-page) a.btn-outline {
   border-radius: var(--radius-btn, 10px) !important;
   font-family: var(--simrs-font) !important;
   font-weight: 600 !important;
-  transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease !important;
+  transition: background-color 140ms ease, color 140ms ease !important;
 }
 
 /* Primary: Biru Solid Kuat */
@@ -149,13 +149,13 @@ body:not(.login-page):not(.display-tv-page) .btn-primary,
 body:not(.login-page):not(.display-tv-page) button[type="submit"]:not(.sidebar-logout-btn):not(.btn-danger):not(.btn-warning):not(.btn-success):not(.btn-secondary):not(.btn-outline):not(.simrs-btn-danger-outline):not(.simrs-btn-warning-soft):not(.simrs-dd-option) {
   background: var(--simrs-blue, #1E88E5) !important;
   color: #FFFFFF !important;
-  box-shadow: 0 3px 10px rgba(30, 136, 229, 0.26) !important;
+  box-shadow: none !important;
 }
 
 body:not(.login-page):not(.display-tv-page) .btn-primary:hover {
   background: var(--simrs-blue-hover, #1565C0) !important;
   color: #FFFFFF !important;
-  box-shadow: 0 4px 12px rgba(21, 101, 192, 0.34) !important;
+  box-shadow: none !important;
 }
 
 /* Secondary / Outline / Soft -> Ubah Menjadi Solid Tonal Kuat (Zero Border) */
@@ -181,7 +181,7 @@ body:not(.login-page):not(.display-tv-page) .btn-danger,
 body:not(.login-page):not(.display-tv-page) .simrs-btn-danger-outline {
   background: var(--simrs-danger, #DC2626) !important;
   color: #FFFFFF !important;
-  box-shadow: 0 3px 10px rgba(220, 38, 38, 0.24) !important;
+  box-shadow: none !important;
 }
 
 body:not(.login-page):not(.display-tv-page) .btn-danger:hover,
@@ -194,7 +194,7 @@ body:not(.login-page):not(.display-tv-page) .simrs-btn-danger-outline:hover {
 body:not(.login-page):not(.display-tv-page) .btn-success {
   background: var(--simrs-success, #16A34A) !important;
   color: #FFFFFF !important;
-  box-shadow: 0 3px 10px rgba(22, 163, 74, 0.22) !important;
+  box-shadow: none !important;
 }
 body:not(.login-page):not(.display-tv-page) .btn-success:hover {
   background: var(--simrs-success-hover, #15803D) !important;
@@ -229,7 +229,7 @@ body:not(.login-page):not(.display-tv-page) .topbar-search-input {
   border: 0 !important;
   border-radius: var(--radius-input, 10px) !important;
   box-shadow: none !important;
-  transition: background-color 140ms ease, box-shadow 140ms ease !important;
+  transition: background-color 140ms ease !important;
 }
 
 body:not(.login-page):not(.display-tv-page) input:hover:not(:disabled):not([type="checkbox"]):not([type="radio"]),
@@ -242,8 +242,9 @@ body:not(.login-page):not(.display-tv-page) input:focus:not([type="checkbox"]):n
 body:not(.login-page):not(.display-tv-page) textarea:focus,
 body:not(.login-page):not(.display-tv-page) .form-control:focus {
   background: #FFFFFF !important;
-  outline: none !important;
-  box-shadow: 0 0 0 2.5px var(--simrs-blue, #1E88E5) !important;
+  outline: 2px solid var(--simrs-blue, #1E88E5) !important;
+  outline-offset: 0 !important;
+  box-shadow: none !important;
 }
 
 body:not(.login-page):not(.display-tv-page) input:disabled,
@@ -343,15 +344,11 @@ body.role-pasien .patient-hero,
 body.role-pasien .epasien-hero,
 body.role-pasien .hero-banner {
   background-color: #1565C0 !important;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px),
-    linear-gradient(135deg, #1565C0 0%, #1E88E5 100%) !important;
-  background-size: 28px 28px, 28px 28px, 100% 100% !important;
+  background-image: none !important;
   color: #FFFFFF !important;
   border: 0 !important;
   border-radius: 18px !important;
-  box-shadow: 0 10px 26px -6px rgba(21, 101, 192, 0.35) !important;
+  box-shadow: none !important;
 }
 
 body.role-pasien .ep-hero-cta,

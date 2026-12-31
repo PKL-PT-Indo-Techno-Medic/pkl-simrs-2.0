@@ -57,15 +57,15 @@ $spriteUrl = base_url('assets/icons/simrs-icons.svg?v=1');
     <link rel="icon" type="image/png" sizes="16x16" href="<?= base_url('assets/img/favicon-16x16.png?v=2') ?>">
     <link rel="shortcut icon" href="<?= base_url('favicon.ico?v=2') ?>">
     <link rel="apple-touch-icon" sizes="180x180" href="<?= base_url('assets/img/apple-touch-icon.png?v=2') ?>">
-    <link rel="stylesheet" href="<?= base_url('assets/css/simrs-theme.css?v=2') ?>">
-    <link rel="stylesheet" href="<?= base_url('assets/css/app.css?v=3') ?>">
-    <link rel="stylesheet" href="<?= base_url('assets/css/simrs-revision-clean.css?v=1') ?>">
-    <link rel="stylesheet" href="<?= base_url('assets/css/simrs-dropdown.css?v=4') ?>">
-    <link rel="stylesheet" href="<?= base_url('assets/css/simrs-sidebar-hover.css?v=4') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/simrs-theme.css?v=3') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/app.css?v=4') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/simrs-revision-clean.css?v=2') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/simrs-dropdown.css?v=5') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/simrs-sidebar-hover.css?v=6') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/simrs-responsive-roles.css?v=1') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/simrs-scale-airy.css?v=2') ?>">
-    <link rel="stylesheet" href="<?= base_url('assets/css/patient-responsive.css?v=5') ?>">
-    <link rel="stylesheet" href="<?= base_url('assets/css/simrs-onboarding.css?v=4') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/patient-responsive.css?v=6') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/simrs-onboarding.css?v=6') ?>">
 </head>
 <body class="<?= esc(implode(' ', $bodyClasses), 'attr') ?>" data-simrs-role="<?= esc($roleCode, 'attr') ?>">
 <div class="app-shell">
@@ -316,7 +316,7 @@ function toggleMasterMenu() {
 </script>
 <script src="<?= base_url('assets/js/patient-responsive.js?v=3') ?>"></script>
 <script src="<?= base_url('assets/js/epasien-ticket-live.js?v=5') ?>"></script>
-<script src="<?= base_url('assets/js/simrs-onboarding.js?v=2') ?>"></script>
+<script src="<?= base_url('assets/js/simrs-onboarding.js?v=4') ?>"></script>
 <?= $this->renderSection('scripts') ?>
 </body>
 </html>

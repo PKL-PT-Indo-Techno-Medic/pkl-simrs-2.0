@@ -1,6 +1,8 @@
 /* ==========================================================================
-   SIMRS Coach Marks + Feature Tour Onboarding
-   - Ringan, halus, selaras palet app.css, aman untuk 9 role & mobile/APM.
+   SIMRS Coach Marks & Feature Tour — Borderless Blur-Cutout Edition
+   - Zero border pada area sorotan (clean rounded cutout).
+   - Deep frosted backdrop (blur + desaturasi) meredam total distraksi latar.
+   - Tombol "Akhiri" eksplisit selalu hadir di setiap langkah (all 9 roles).
    ========================================================================== */
 
 :root {
@@ -8,66 +10,73 @@
   --tour-ink: #0F2942;
   --tour-body: #334E68;
   --tour-muted: #627D98;
-  --tour-border: transparent;
-  --tour-accent: #1E88E5;
-  --tour-accent-hover: #1565C0;
-  --tour-teal: #1E88E5;
-  --tour-backdrop: rgba(15, 41, 66, 0.56);
+  --tour-accent: var(--simrs-blue, #1E88E5);
+  --tour-accent-hover: var(--simrs-blue-hover, #1565C0);
+  --tour-scrim: rgba(9, 23, 41, 0.82);
   --tour-warn-bg: #FEF3C7;
-  --tour-warn-bd: transparent;
   --tour-warn-tx: #92400E;
   --tour-danger-bg: #FEE2E2;
-  --tour-danger-bd: transparent;
   --tour-danger-tx: #991B1B;
   --tour-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Lapisan penahan klik agar user tidak tidak sengaja menekan tombol kritis saat tur */
-.simrs-tour-shield {
+/* 1. Backdrop Gelap Pekat + Blur + Desaturasi (Dipahat via clip-path evenodd) */
+.simrs-tour-backdrop {
   position: fixed;
   inset: 0;
   z-index: 10010;
-  background: transparent;
+  background: var(--tour-scrim);
+  backdrop-filter: blur(8px) saturate(0.45);
+  -webkit-backdrop-filter: blur(8px) saturate(0.45);
   pointer-events: auto;
-  display: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 200ms ease, visibility 200ms ease;
 }
 
-.simrs-tour-shield.is-visible {
+.simrs-tour-backdrop.is-visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* 2. Penahan Klik Transparan Tepat di Area Lubang Sorotan (Zero Border, Zero Ring) */
+.simrs-tour-hole-shield {
+  position: fixed;
+  z-index: 10011;
+  background: transparent;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  pointer-events: auto;
+  display: none;
+  cursor: default;
+}
+
+.simrs-tour-hole-shield.is-visible {
   display: block;
 }
 
-/* Kotak sorotan cahaya + layar gelap samar di sekelilingnya */
-.simrs-tour-spotlight {
-  position: fixed;
-  z-index: 10011;
-  border-radius: 12px;
-  box-shadow: 0 0 0 9999px var(--tour-backdrop),
-              0 0 0 3px #1E88E5;
-  pointer-events: none;
-  opacity: 0;
-  transition: top 240ms var(--tour-ease),
-              left 240ms var(--tour-ease),
-              width 240ms var(--tour-ease),
-              height 240ms var(--tour-ease),
-              opacity 180ms ease;
+/* Fallback untuk browser tanpa clip-path: path(evenodd, ...) — tetap ZERO border */
+.simrs-tour-hole-shield.is-fallback {
+  box-shadow: 0 0 0 9999px rgba(9, 23, 41, 0.88) !important;
+  transition: top 220ms var(--tour-ease),
+              left 220ms var(--tour-ease),
+              width 220ms var(--tour-ease),
+              height 220ms var(--tour-ease);
 }
 
-.simrs-tour-spotlight.is-visible {
-  opacity: 1;
-}
-
-/* Bubble mengambang */
+/* 3. Bubble Popover Mengambang (Putih Bersih 2D Kontras Murni, Zero Border) */
 .simrs-tour-popover {
   position: fixed;
   z-index: 10020;
-  width: 288px;
+  width: 304px;
   max-width: calc(100vw - 24px);
   background: var(--tour-bg);
   border: 0 !important;
-  border-radius: 13px;
-  padding: 13px 15px 12px;
-  box-shadow: 0 18px 42px -6px rgba(15, 41, 66, 0.28);
-  font-family: var(--simrs-font, 'Plus Jakarta Sans', 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif);
+  border-radius: 14px;
+  padding: 14px 16px 13px;
+  box-shadow: none;
+  font-family: var(--simrs-font, 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif);
   color: var(--tour-body);
   opacity: 0;
   transform: translateY(6px) scale(0.98);
@@ -84,83 +93,90 @@
   pointer-events: auto;
 }
 
+/* Header Bubble: Kicker Langkah + Tombol Eksplisit "Akhiri" (Hadir di Semua Langkah) */
 .simrs-tour-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
 .simrs-tour-kicker {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: #1353A8;
   background: #DCEBFC;
   border: 0;
-  padding: 3px 10px;
+  padding: 4px 10px;
   border-radius: 999px;
 }
 
-.simrs-tour-close {
-  width: 26px;
-  height: 26px;
-  border: 0;
-  border-radius: 7px;
-  background: transparent;
-  color: var(--tour-muted);
-  font-size: 18px;
-  line-height: 1;
-  cursor: pointer;
+.simrs-tour-end-btn {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 10px;
+  border: 0 !important;
+  border-radius: 8px;
+  background: #EDF2F8;
+  color: #334E68;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
   transition: background-color 140ms ease, color 140ms ease;
 }
 
-.simrs-tour-close:hover {
-  background: #f1f5f9;
-  color: var(--tour-ink);
+.simrs-tour-end-btn:hover,
+.simrs-tour-end-btn:focus-visible {
+  background: #FEE2E2;
+  color: #991B1B;
+  outline: 2px solid #DC2626;
+  outline-offset: 1px;
 }
 
+/* Judul & Deskripsi Ringkas 5-6 Kata */
 .simrs-tour-title {
   margin: 0 0 4px;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--tour-ink);
   line-height: 1.3;
+  letter-spacing: -0.01em;
 }
 
 .simrs-tour-desc {
   margin: 0;
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 500;
   color: var(--tour-body);
-  line-height: 1.45;
+  line-height: 1.48;
 }
 
+/* Catatan Dampak / Izin Penting (Strong Tonal Fill, Zero Border) */
 .simrs-tour-note {
   margin-top: 10px;
-  padding: 7px 9px;
+  padding: 8px 10px;
+  border: 0;
   border-radius: 9px;
   font-size: 11.5px;
-  line-height: 1.4;
+  font-weight: 500;
+  line-height: 1.42;
   display: flex;
   align-items: flex-start;
   gap: 7px;
   background: var(--tour-warn-bg);
-  border: 1px solid var(--tour-warn-bd);
   color: var(--tour-warn-tx);
 }
 
 .simrs-tour-note.is-danger {
   background: var(--tour-danger-bg);
-  border-color: var(--tour-danger-bd);
   color: var(--tour-danger-tx);
 }
 
@@ -169,10 +185,10 @@
   margin-top: 1px;
 }
 
+/* Footer: Progress Dots + Tombol Navigasi Solid */
 .simrs-tour-foot {
   margin-top: 14px;
   padding-top: 10px;
-  border-top: 1px solid #f1f5f9;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -189,13 +205,13 @@
   width: 6px;
   height: 6px;
   border-radius: 999px;
-  background: #cbd5e1;
+  background: #D1DFEE;
   transition: width 180ms ease, background-color 180ms ease;
 }
 
 .simrs-tour-dot.is-current {
   width: 16px;
-  background: var(--tour-teal);
+  background: var(--tour-accent);
 }
 
 .simrs-tour-actions {
@@ -205,77 +221,75 @@
 }
 
 .simrs-tour-btn {
-  padding: 5px 11px;
-  border-radius: 999px;
+  height: 30px;
+  padding: 0 12px;
+  border: 0 !important;
+  border-radius: 8px;
   font-family: inherit;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-  border: 1px solid transparent;
-  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  transition: background-color 140ms ease, color 140ms ease;
 }
 
 .simrs-tour-btn-ghost {
   background: #E2EAF4;
-  color: #0F2942;
-  border: 0;
+  color: var(--tour-ink);
 }
 
 .simrs-tour-btn-ghost:hover {
-  background: #DCEBFC;
-  color: #1353A8;
+  background: #D1DFEE;
 }
 
 .simrs-tour-btn-primary {
-  background: #1E88E5;
+  background: var(--tour-accent);
   color: #FFFFFF;
-  border: 0;
 }
 
 .simrs-tour-btn-primary:hover {
-  background: #1565C0;
+  background: var(--tour-accent-hover);
 }
 
-/* Tombol pemutar ulang panduan di pojok kanan bawah */
+/* Launcher Putar Ulang Panduan (Pojok Kanan Bawah, Solid 2D Kontras Murni) */
 .simrs-tour-launcher {
   position: fixed;
-  right: 54px;
-  bottom: 14px;
+  right: 54px !important;
+  bottom: 14px !important;
   z-index: 9900;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 6px 12px;
+  gap: 6px;
+  padding: 7px 13px;
+  border: 0 !important;
   border-radius: 999px;
-  border: 0;
-  background: #1E88E5;
+  background: var(--tour-accent);
   color: #FFFFFF;
-  font-family: var(--simrs-font, 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif);
-  font-size: 11.5px;
+  font-family: var(--simrs-font, 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif);
+  font-size: 12px;
   font-weight: 600;
-  box-shadow: 0 6px 18px rgba(30, 136, 229, 0.34);
+  box-shadow: none;
   cursor: pointer;
-  transition: background-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+  transition: background-color 140ms ease;
 }
 
 .simrs-tour-launcher:hover {
-  background: #1565C0;
-  transform: translateY(-1px);
-  box-shadow: 0 8px 22px rgba(21, 101, 192, 0.42);
+  background: var(--tour-accent-hover);
+  box-shadow: none;
 }
 
-/* Target sentuh >= 44-48px khusus APM Kiosk */
+/* Target sentuh >= 44px khusus APM Kiosk */
 body.role-apm_kiosk .simrs-tour-btn,
+body.role-apm_kiosk .simrs-tour-end-btn,
 body.role-apm_kiosk .simrs-tour-launcher {
   min-height: 44px;
-  padding: 10px 16px;
+  padding: 0 16px;
   font-size: 14px;
 }
 
-/* Jangan pernah muncul di hasil cetak Thermal / A5 */
+/* Jangan pernah muncul saat cetak Thermal / A5 */
 @media print {
-  .simrs-tour-shield,
-  .simrs-tour-spotlight,
+  .simrs-tour-backdrop,
+  .simrs-tour-hole-shield,
   .simrs-tour-popover,
   .simrs-tour-launcher {
     display: none !important;
@@ -283,7 +297,8 @@ body.role-apm_kiosk .simrs-tour-launcher {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .simrs-tour-spotlight,
+  .simrs-tour-backdrop,
+  .simrs-tour-hole-shield,
   .simrs-tour-popover,
   .simrs-tour-launcher {
     transition-duration: 0.01ms !important;

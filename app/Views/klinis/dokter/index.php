@@ -2,7 +2,7 @@
 
 <?= $this->section('content') ?>
 <!-- Sticky Risk Banner (FR-DOC-01: Soft Rose & Amber Clinical Safety) -->
-<div id="stickyRiskBanner" style="display:none;position:sticky;top:8px;z-index:40;background:var(--simrs-danger-bg, #FEF2F2);color:var(--simrs-danger-tx, #991B1B);border:1.5px solid var(--simrs-danger-bd, #FCA5A5);padding:12px 18px;border-radius:14px;margin-bottom:16px;font-weight:600;box-shadow:var(--shadow-card);">
+<div id="stickyRiskBanner" style="display:none;position:sticky;top:8px;z-index:40;background:var(--simrs-danger-bg, #FEF2F2);color:var(--simrs-danger-tx, #991B1B);border:1.5px solid var(--simrs-danger-bd, #FCA5A5);padding:12px 18px;border-radius:14px;margin-bottom:16px;font-weight:600;box-shadow:none;">
     <span>PERINGATAN RISIKO KLINIS: <strong id="stickyRiskText"></strong></span>
 </div>
 

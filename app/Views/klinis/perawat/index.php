@@ -92,7 +92,7 @@
     border-radius: 999px;
     background: var(--simrs-pine, #0B3536);
     border: 2px solid #FFFFFF;
-    box-shadow: 0 2px 6px rgba(11, 53, 54, 0.28);
+    box-shadow: none;
     transform: translateX(-50%);
     transition: left 200ms ease;
     display: none;

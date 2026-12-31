@@ -15,7 +15,7 @@
         body {
             margin: 0;
             font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-            background: radial-gradient(circle at top center, #0c1f3d 0%, #06101f 65%, #040a14 100%);
+            background: #081426;
             color: #f8fafc;
             min-height: 100vh;
             display: flex;
@@ -93,14 +93,14 @@
             background: rgba(29, 78, 216, 0.35);
             border-color: #38bdf8;
             color: #ffffff;
-            box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+            box-shadow: none;
         }
         .dot-live {
             width: 8px;
             height: 8px;
             border-radius: 999px;
             background: #22d3ee;
-            box-shadow: 0 0 8px #22d3ee;
+            box-shadow: none;
         }
 
         .clock-box {
@@ -141,8 +141,8 @@
             flex: 1;
             min-height: 320px;
             border-radius: 18px;
-            background: linear-gradient(125deg, #1d4ed8 0%, #0284c7 58%, #0ea5e9 100%);
-            box-shadow: 0 24px 55px rgba(2, 132, 199, 0.28);
+            background: #1565C0;
+            box-shadow: none;
             display: grid;
             grid-template-columns: 1.05fr 1fr;
             align-items: center;
@@ -190,7 +190,7 @@
             letter-spacing: 2px;
             color: #ffffff;
             line-height: 1;
-            text-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+            text-shadow: none;
         }
         .wave-badge {
             width: 52px;
@@ -201,7 +201,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 0 24px rgba(34, 211, 238, 0.55);
+            box-shadow: none;
             flex-shrink: 0;
         }
 
@@ -295,7 +295,7 @@
             padding: 8px 12px;
             text-align: center;
             min-width: 98px;
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+            box-shadow: none;
         }
         .active-ticket-pill strong {
             display: block;
@@ -358,7 +358,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+            box-shadow: none;
         }
         .wait-sub {
             font-size: 11.5px;

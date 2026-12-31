@@ -1,14 +1,20 @@
 /**
- * SIMRS Universal Coach Marks & Feature Tour
- * - Aktif di seluruh 9 role & halaman, KECUALI /login, /auth/*, /display-tv, /display-poli, /cetak/*.
- * - Microcopy ringkas 5-6 kata + catatan dampak/izin penting (anti salah pencet).
- * - Click-shield aktif selama tur agar aksi klinis/stok/BPJS tidak terpicu tak sengaja.
+ * SIMRS Universal Coach Marks & Feature Tour — Borderless Blur-Cutout
+ * - Aktif di seluruh 9 role & semua halaman, KECUALI /login, /auth/*, /display-tv, /display-poli, /cetak/*.
+ * - Menggunakan clip-path: path(evenodd, ...) + backdrop-filter: blur(8px) agar area di luar
+ *   sorotan benar-benar kabur/gelap dan kotak sorotan bebas border 100%.
+ * - Tombol "Akhiri" eksplisit selalu tampil di setiap langkah (User Control & Freedom).
+ * - Click-shield aktif pada seluruh layar & lubang agar aksi klinis/stok/BPJS aman.
  */
 (function (window, document) {
   'use strict';
 
   const STORAGE_PREFIX = 'simrs_tour_done_v1';
   const EXCLUDED_PREFIXES = ['/login', '/auth', '/display-tv', '/display-poli', '/cetak'];
+  const SUPPORTS_EVENODD_PATH =
+    typeof CSS !== 'undefined' &&
+    typeof CSS.supports === 'function' &&
+    CSS.supports('clip-path', 'path(evenodd, "M 0 0 H 10 V 10 H 0 Z")');
 
   function normalizePath(raw) {
     let p = (raw || '/').replace(/^\/index\.php(?=\/|$)/, '').replace(/\/+$/, '');
@@ -184,7 +190,7 @@
       match: (p) => p.startsWith('/e-pasien'),
       steps: [
         {
-          selector: 'form, .card, main',
+          selector: '.patient-hero, .epasien-hero, .hero-banner, form, .card, main',
           title: 'Mari ulik Portal E-Pasien',
           desc: 'Pilih poli, dokter, lalu pantau tiket.',
           note: 'Membatalkan reservasi langsung melepas kuota (Task 99).',
@@ -196,19 +202,19 @@
       match: (p) => p.startsWith('/admin/klinis-sla'),
       steps: [
         {
-          selector: '#slaCards',
+          selector: '#slaCards, .sla-kpi-grid',
           title: 'Mari ulik 4 Segmen SLA',
           desc: 'Pantau rata-rata waktu tunggu layanan.',
         },
         {
-          selector: '#klarBody, #signBody, .form-grid',
+          selector: '#klarBody, #signBody, .sla-split-grid, .form-grid',
           title: 'Pantauan Bottleneck Klinis',
           desc: 'Cek resep tertahan dan RME terlambat.',
           note: 'RME melewati 24 jam melanggar target PMK 24/2022.',
           level: 'warn',
         },
         {
-          selector: '#outboxSummaryBox',
+          selector: '#outboxSummaryBox, .sla-outbox-grid',
           title: 'Status Antrean Bridging',
           desc: 'Pantau antrean BPJS dan SatuSehat.',
         },
@@ -239,7 +245,7 @@
       ],
     },
     {
-      match: (p) => p.startsWith('/master-klinis/kft'),
+      match: (p) => p.startsWith('/kft') || p.startsWith('/master-klinis/kft'),
       steps: [
         {
           selector: 'table, .card, main',
@@ -251,7 +257,7 @@
       ],
     },
     {
-      match: (p) => p.startsWith('/master-klinis/tarif'),
+      match: (p) => p.startsWith('/tarif') || p.startsWith('/master-klinis/tarif'),
       steps: [
         {
           selector: 'table, .card, main',
@@ -266,7 +272,7 @@
       match: (p) => p.startsWith('/laporan'),
       steps: [
         {
-          selector: 'form, .toolbar, .card',
+          selector: 'form, .filter-bar, .simrs-toolbar-inline, .toolbar, .card',
           title: 'Mari ulik Filter Laporan',
           desc: 'Saring kunjungan menurut tanggal dan poli.',
         },
@@ -281,7 +287,7 @@
       match: (p) => p.startsWith('/admin'),
       steps: [
         {
-          selector: '.stats-grid, .kpi-grid, main .card',
+          selector: '.stats-grid, .stats-grid-4, .kpi-grid, main .card',
           title: 'Mari ulik Ringkasan Admin',
           desc: 'Pantau statistik pasien dan kuota aktif.',
         },
@@ -329,7 +335,7 @@
         el: sidebarNav,
         inSidebar: true,
         title: 'Mari ulik Menu Navigasi',
-        desc: 'Pindah halaman cepat lewat sidebar ini.',
+        desc: 'Arahkan kursor untuk buka daftar menu.',
         note: 'Hanya menampilkan menu sesuai izin role akunmu.',
         level: 'warn',
       });
@@ -391,6 +397,31 @@
     return steps;
   }
 
+  /**
+   * Buat SVG path aturan evenodd untuk memotong lubang rounded bersih tanpa border.
+   */
+  function buildCutoutPath(vw, vh, box) {
+    const x = Math.max(0, box.left);
+    const y = Math.max(0, box.top);
+    const w = Math.max(0, Math.min(vw - x, box.width));
+    const h = Math.max(0, Math.min(vh - y, box.height));
+    const r = Math.max(0, Math.min(box.radius, w / 2, h / 2));
+
+    return (
+      `path(evenodd, "` +
+      `M 0 0 H ${vw} V ${vh} H 0 Z ` +
+      `M ${x + r} ${y} ` +
+      `H ${x + w - r} ` +
+      `A ${r} ${r} 0 0 1 ${x + w} ${y + r} ` +
+      `V ${y + h - r} ` +
+      `A ${r} ${r} 0 0 1 ${x + w - r} ${y + h} ` +
+      `H ${x + r} ` +
+      `A ${r} ${r} 0 0 1 ${x} ${y + h - r} ` +
+      `V ${y + r} ` +
+      `A ${r} ${r} 0 0 1 ${x + r} ${y} Z")`
+    );
+  }
+
   class SimrsTourEngine {
     constructor(path, role) {
       this.path = path;
@@ -400,18 +431,24 @@
       this.index = 0;
       this.active = false;
       this.forcedSidebar = false;
+      this.currentBox = null;
+      this.rafId = null;
 
       this._buildDom();
       this._bindGlobal();
     }
 
     _buildDom() {
-      this.shield = document.createElement('div');
-      this.shield.className = 'simrs-tour-shield';
-      this.shield.setAttribute('aria-hidden', 'true');
+      this.backdrop = document.createElement('div');
+      this.backdrop.className = 'simrs-tour-backdrop';
+      this.backdrop.setAttribute('aria-hidden', 'true');
 
-      this.spotlight = document.createElement('div');
-      this.spotlight.className = 'simrs-tour-spotlight';
+      this.holeShield = document.createElement('div');
+      this.holeShield.className = 'simrs-tour-hole-shield';
+      this.holeShield.setAttribute('aria-hidden', 'true');
+      if (!SUPPORTS_EVENODD_PATH) {
+        this.holeShield.classList.add('is-fallback');
+      }
 
       this.popover = document.createElement('div');
       this.popover.className = 'simrs-tour-popover';
@@ -423,14 +460,14 @@
       this.launcher.className = 'simrs-tour-launcher';
       this.launcher.setAttribute('aria-label', 'Buka panduan fitur halaman ini');
       this.launcher.innerHTML =
-        '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
         '<circle cx="12" cy="12" r="10"></circle>' +
         '<path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>' +
         '<line x1="12" y1="17" x2="12.01" y2="17"></line></svg>' +
         '<span>Panduan</span>';
 
-      document.body.appendChild(this.shield);
-      document.body.appendChild(this.spotlight);
+      document.body.appendChild(this.backdrop);
+      document.body.appendChild(this.holeShield);
       document.body.appendChild(this.popover);
       document.body.appendChild(this.launcher);
     }
@@ -439,11 +476,11 @@
       this.launcher.addEventListener('click', () => this.start(true));
 
       window.addEventListener('resize', () => {
-        if (this.active) this._positionCurrent();
+        if (this.active) this._positionCurrent(false);
       });
 
       window.addEventListener('scroll', () => {
-        if (this.active) this._positionCurrent();
+        if (this.active) this._positionCurrent(false);
       }, true);
 
       document.addEventListener('keydown', (e) => {
@@ -489,17 +526,25 @@
 
       this.active = true;
       this.index = 0;
-      this.shield.classList.add('is-visible');
+      this.currentBox = null;
       this.launcher.style.display = 'none';
+      this.holeShield.classList.add('is-visible');
+      if (SUPPORTS_EVENODD_PATH) {
+        this.backdrop.classList.add('is-visible');
+      }
       this._showStep(0);
     }
 
     stop(markDone) {
       if (!this.active) return;
       this.active = false;
+      if (this.rafId) {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+      }
       this._setSidebarHold(false);
-      this.shield.classList.remove('is-visible');
-      this.spotlight.classList.remove('is-visible');
+      this.backdrop.classList.remove('is-visible');
+      this.holeShield.classList.remove('is-visible');
       this.popover.classList.remove('is-visible');
       this.launcher.style.display = 'inline-flex';
       if (markDone) {
@@ -536,11 +581,10 @@
 
       this._renderPopover(step);
 
-      const delay = step.inSidebar ? 220 : 120;
+      const delay = step.inSidebar ? 230 : 120;
       setTimeout(() => {
         if (this.active && this.index === idx) {
-          this._positionCurrent();
-          this.spotlight.classList.add('is-visible');
+          this._positionCurrent(true);
           this.popover.classList.add('is-visible');
         }
       }, delay);
@@ -561,7 +605,7 @@
         const isDanger = step.level === 'danger';
         noteHtml =
           `<div class="simrs-tour-note ${isDanger ? 'is-danger' : ''}">` +
-          '<svg class="simrs-tour-note-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+          '<svg class="simrs-tour-note-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
           '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>' +
           '<line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>' +
           `<span>${esc(step.note)}</span></div>`;
@@ -574,7 +618,7 @@
       this.popover.innerHTML =
         `<div class="simrs-tour-head">` +
           `<span class="simrs-tour-kicker">Langkah ${this.index + 1}/${total}</span>` +
-          `<button type="button" class="simrs-tour-close" data-tour-act="skip" aria-label="Tutup panduan">&times;</button>` +
+          `<button type="button" class="simrs-tour-end-btn" data-tour-act="end" aria-label="Akhiri panduan fitur">Akhiri</button>` +
         `</div>` +
         `<h3 class="simrs-tour-title">${esc(step.title)}</h3>` +
         `<p class="simrs-tour-desc">${esc(step.desc)}</p>` +
@@ -584,19 +628,74 @@
           `<div class="simrs-tour-actions">` +
             (this.index > 0
               ? '<button type="button" class="simrs-tour-btn simrs-tour-btn-ghost" data-tour-act="prev">Kembali</button>'
-              : '<button type="button" class="simrs-tour-btn simrs-tour-btn-ghost" data-tour-act="skip">Lewati</button>') +
+              : '') +
             `<button type="button" class="simrs-tour-btn simrs-tour-btn-primary" data-tour-act="next">${isLast ? 'Selesai' : 'Lanjut'}</button>` +
           `</div>` +
         `</div>`;
 
       this.popover.querySelector('[data-tour-act="next"]')?.addEventListener('click', () => this.next());
       this.popover.querySelector('[data-tour-act="prev"]')?.addEventListener('click', () => this.prev());
-      this.popover.querySelectorAll('[data-tour-act="skip"]').forEach((b) =>
-        b.addEventListener('click', () => this.stop(true))
-      );
+      this.popover.querySelector('[data-tour-act="end"]')?.addEventListener('click', () => this.stop(true));
     }
 
-    _positionCurrent() {
+    _applyCutoutBox(box) {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+
+      this.holeShield.style.top = Math.round(box.top) + 'px';
+      this.holeShield.style.left = Math.round(box.left) + 'px';
+      this.holeShield.style.width = Math.round(box.width) + 'px';
+      this.holeShield.style.height = Math.round(box.height) + 'px';
+      this.holeShield.style.borderRadius = Math.round(box.radius) + 'px';
+
+      if (SUPPORTS_EVENODD_PATH) {
+        const pathVal = buildCutoutPath(vw, vh, box);
+        this.backdrop.style.clipPath = pathVal;
+        this.backdrop.style.webkitClipPath = pathVal;
+      }
+    }
+
+    _animateCutoutTo(targetBox) {
+      if (this.rafId) {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+      }
+
+      const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      if (!this.currentBox || !SUPPORTS_EVENODD_PATH || prefersReduced) {
+        this.currentBox = targetBox;
+        this._applyCutoutBox(targetBox);
+        return;
+      }
+
+      const from = { ...this.currentBox };
+      const startTime = performance.now();
+      const duration = 220;
+
+      const tick = (now) => {
+        const t = Math.min(1, (now - startTime) / duration);
+        const ease = 1 - Math.pow(1 - t, 3); // easeOutCubic
+        const interp = {
+          top: from.top + (targetBox.top - from.top) * ease,
+          left: from.left + (targetBox.left - from.left) * ease,
+          width: from.width + (targetBox.width - from.width) * ease,
+          height: from.height + (targetBox.height - from.height) * ease,
+          radius: from.radius + (targetBox.radius - from.radius) * ease,
+        };
+        this.currentBox = interp;
+        this._applyCutoutBox(interp);
+
+        if (t < 1 && this.active) {
+          this.rafId = requestAnimationFrame(tick);
+        } else {
+          this.rafId = null;
+        }
+      };
+
+      this.rafId = requestAnimationFrame(tick);
+    }
+
+    _positionCurrent(animate) {
       const step = this.steps[this.index];
       if (!step || !step.el) return;
 
@@ -605,32 +704,40 @@
       const vh = window.innerHeight;
       const r = step.el.getBoundingClientRect();
 
-      const spotTop = Math.max(8, r.top - pad);
-      const spotLeft = Math.max(8, r.left - pad);
-      const spotWidth = Math.min(vw - 16, r.width + pad * 2);
-      const spotHeight = Math.min(vh - 24, Math.min(r.height + pad * 2, vh * 0.65));
+      // Ikuti sudut melengkung alami elemen target (tanpa border tambahan)
+      const computedRad = parseFloat(window.getComputedStyle(step.el).borderRadius) || 14;
+      const targetBox = {
+        top: Math.max(8, r.top - pad),
+        left: Math.max(8, r.left - pad),
+        width: Math.min(vw - 16, r.width + pad * 2),
+        height: Math.min(vh - 24, Math.min(r.height + pad * 2, vh * 0.65)),
+        radius: Math.min(20, Math.max(10, computedRad + 2)),
+      };
 
-      this.spotlight.style.top = Math.round(spotTop) + 'px';
-      this.spotlight.style.left = Math.round(spotLeft) + 'px';
-      this.spotlight.style.width = Math.round(spotWidth) + 'px';
-      this.spotlight.style.height = Math.round(spotHeight) + 'px';
+      if (animate) {
+        this._animateCutoutTo(targetBox);
+      } else {
+        this.currentBox = targetBox;
+        this._applyCutoutBox(targetBox);
+      }
 
-      const popW = this.popover.offsetWidth || 312;
-      const popH = this.popover.offsetHeight || 190;
+      // Posisikan bubble popover rapi di luar area tersorot
+      const popW = this.popover.offsetWidth || 304;
+      const popH = this.popover.offsetHeight || 180;
       const gap = 14;
 
       let top;
       let left;
 
-      if (step.inSidebar && spotLeft + spotWidth + gap + popW <= vw - 12) {
-        left = spotLeft + spotWidth + gap;
-        top = Math.min(vh - popH - 12, Math.max(12, spotTop));
-      } else if (spotTop + spotHeight + gap + popH <= vh - 12) {
-        top = spotTop + spotHeight + gap;
-        left = Math.min(vw - popW - 12, Math.max(12, spotLeft));
-      } else if (spotTop - gap - popH >= 12) {
-        top = spotTop - gap - popH;
-        left = Math.min(vw - popW - 12, Math.max(12, spotLeft));
+      if (step.inSidebar && targetBox.left + targetBox.width + gap + popW <= vw - 12) {
+        left = targetBox.left + targetBox.width + gap;
+        top = Math.min(vh - popH - 12, Math.max(12, targetBox.top));
+      } else if (targetBox.top + targetBox.height + gap + popH <= vh - 12) {
+        top = targetBox.top + targetBox.height + gap;
+        left = Math.min(vw - popW - 12, Math.max(12, targetBox.left));
+      } else if (targetBox.top - gap - popH >= 12) {
+        top = targetBox.top - gap - popH;
+        left = Math.min(vw - popW - 12, Math.max(12, targetBox.left));
       } else {
         top = Math.max(12, vh - popH - 16);
         left = Math.max(12, (vw - popW) / 2);
@@ -650,6 +757,7 @@
 
     window.SimrsTour = {
       start: () => engine.start(true),
+      end: () => engine.stop(true),
       resetAll: () => {
         try {
           Object.keys(localStorage)

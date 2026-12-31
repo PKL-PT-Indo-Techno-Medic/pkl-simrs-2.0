@@ -29,8 +29,7 @@
   --dd-radius-trigger: 9px;
   --dd-radius-panel: 12px;
   --dd-radius-item: 7px;
-  --dd-shadow: 0 14px 32px -4px rgba(15, 41, 66, 0.16),
-               0 4px 10px -2px rgba(15, 41, 66, 0.06);
+  --dd-shadow: none;
   --dd-height: 35px;
   --dd-font-size: 12.5px;
   --dd-z-index: 9999;
@@ -105,7 +104,7 @@ body.role-apm_kiosk,
   cursor: pointer;
   outline: none;
   box-shadow: none;
-  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+  transition: border-color 150ms ease, background-color 150ms ease;
   user-select: none;
 }
 
@@ -116,7 +115,9 @@ body.role-apm_kiosk,
 .simrs-dd-trigger:focus-visible,
 .simrs-dd.is-open .simrs-dd-trigger {
   background-color: #FFFFFF;
-  box-shadow: 0 0 0 2.5px var(--dd-accent);
+  outline: 2px solid var(--dd-accent);
+  outline-offset: 0;
+  box-shadow: none;
 }
 
 .simrs-dd-trigger:disabled,
@@ -162,10 +163,10 @@ body.role-apm_kiosk,
   position: fixed;
   z-index: var(--dd-z-index);
   background-color: var(--dd-bg);
-  border: 0 !important;
+  border: 1px solid #CBD5E1 !important;
   border-radius: var(--dd-radius-panel);
   padding: 6px;
-  box-shadow: var(--dd-shadow);
+  box-shadow: none;
   box-sizing: border-box;
   overflow-y: auto;
   overscroll-behavior: contain;

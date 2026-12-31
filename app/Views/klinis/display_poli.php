@@ -25,12 +25,12 @@
             --dd-ring: rgba(56, 189, 248, 0.22);
         }
         * { box-sizing: border-box; }
-        body { margin: 0; font-family: 'Segoe UI', system-ui, sans-serif; background: radial-gradient(circle at top, #0c1f3d 0%, #040a14 100%); color: #f8fafc; min-height: 100vh; display: flex; flex-direction: column; }
+        body { margin: 0; font-family: 'Segoe UI', system-ui, sans-serif; background: #081426; color: #f8fafc; min-height: 100vh; display: flex; flex-direction: column; }
         header { background: rgba(11, 24, 46, 0.94); border-bottom: 1px solid rgba(148,163,184,.16); padding: 14px 32px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
         header h1 { margin: 0; font-size: 20px; color: #fff; }
         .sub { font-size: 12.5px; color: #94a3b8; }
         main { flex: 1; padding: 24px 32px; display: flex; flex-direction: column; gap: 20px; }
-        .hero { border-radius: 18px; background: linear-gradient(125deg, #1d4ed8 0%, #0284c7 60%, #0ea5e9 100%); padding: 36px 44px; display: grid; grid-template-columns: 1fr 1fr; align-items: center; min-height: 280px; }
+        .hero { border-radius: 18px; background: #1565C0; padding: 36px 44px; display: grid; grid-template-columns: 1fr 1fr; align-items: center; min-height: 280px; }
         .hero-num { font-family: Georgia, serif; font-size: clamp(58px, 7vw, 108px); font-weight: 800; color: #fff; text-align: center; border-right: 1px solid rgba(255,255,255,.25); }
         .hero-info { padding-left: 38px; }
         .hero-poli { font-family: Georgia, serif; font-size: clamp(26px, 2.8vw, 40px); font-weight: 700; margin: 8px 0; }

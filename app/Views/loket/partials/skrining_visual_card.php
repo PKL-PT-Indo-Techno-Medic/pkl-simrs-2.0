@@ -74,8 +74,9 @@
     transition: border-color 140ms ease, background-color 140ms ease;
 }
 .sv-check-input:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 3px var(--simrs-teal-ring, rgba(34, 124, 118, 0.22));
+    outline: 2px solid var(--simrs-blue, #1E88E5);
+    outline-offset: 2px;
+    box-shadow: none;
 }
 .sv-check-input:checked {
     background: var(--simrs-pine, #0B3536);

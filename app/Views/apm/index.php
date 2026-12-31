@@ -13,15 +13,15 @@
     <link rel="icon" type="image/png" sizes="16x16" href="<?= base_url('assets/img/favicon-16x16.png?v=2') ?>">
     <link rel="shortcut icon" href="<?= base_url('favicon.ico?v=2') ?>">
     <link rel="apple-touch-icon" sizes="180x180" href="<?= base_url('assets/img/apple-touch-icon.png?v=2') ?>">
-    <link rel="stylesheet" href="<?= base_url('assets/css/simrs-theme.css?v=1') ?>">
-    <link rel="stylesheet" href="<?= base_url('assets/css/simrs-dropdown.css?v=4') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/simrs-theme.css?v=3') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/simrs-dropdown.css?v=5') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/simrs-scale-airy.css?v=1') ?>">
     <style>
         * { box-sizing: border-box; }
         body {
             margin: 0;
             font-family: var(--simrs-font, 'Plus Jakarta Sans', 'Inter', 'Segoe UI', system-ui, sans-serif);
-            background: var(--simrs-canvas, linear-gradient(145deg, #F6FBFA 0%, #ECF6F5 55%, #E8F4F3 100%));
+            background: var(--simrs-canvas, #EEF3F9);
             color: var(--simrs-ink, #0E2425);
             min-height: 100vh;
             display: flex;
@@ -63,7 +63,7 @@
             border-radius: var(--radius-card, 20px);
             border: 1px solid var(--simrs-border, #E2EFEF);
             padding: 32px;
-            box-shadow: var(--shadow-float, 0 14px 32px -6px rgba(11, 53, 54, 0.14));
+            box-shadow: none;
         }
         .kiosk-title { margin: 0 0 8px; font-size: 26px; font-weight: 700; color: var(--simrs-ink, #0E2425); letter-spacing: -0.02em; }
         .kiosk-sub { margin: 0 0 24px; font-size: 16px; color: var(--simrs-body, #3D5455); }
@@ -108,10 +108,11 @@
             background: var(--simrs-surface-soft, #F2F8F7);
         }
         .kiosk-input:focus {
-            outline: none;
+            outline: 3px solid var(--simrs-blue, #1E88E5);
+            outline-offset: 0;
             background: #FFFFFF;
-            border-color: var(--simrs-teal, #227C76);
-            box-shadow: 0 0 0 4px var(--simrs-teal-ring, rgba(34, 124, 118, 0.22));
+            border-color: var(--simrs-blue, #1E88E5);
+            box-shadow: none;
         }
         .keypad {
             display: grid;
@@ -163,7 +164,7 @@
         .banner-422 { background: var(--simrs-danger-bg, #FEF2F2); border-color: var(--simrs-danger-bd, #FCA5A5); color: var(--simrs-danger-tx, #991B1B); }
         @media (max-width: 680px) { .grid-2 { grid-template-columns: 1fr; } }
     </style>
-    <link rel="stylesheet" href="<?= base_url('assets/css/simrs-onboarding.css?v=4') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/simrs-onboarding.css?v=6') ?>">
 </head>
 <body class="role-apm_kiosk" data-simrs-role="APM_KIOSK">
 <header>
@@ -290,7 +291,7 @@
      data-skrining-url="<?= esc(base_url('api/apm/skrining-visual'), 'attr') ?>"></div>
 <script src="<?= base_url('assets/js/simrs-ajax.js?v=1') ?>"></script>
 <script src="<?= base_url('assets/js/admin-table.js') ?>"></script>
-<script src="<?= base_url('assets/js/simrs-onboarding.js?v=1') ?>"></script>
+<script src="<?= base_url('assets/js/simrs-onboarding.js?v=4') ?>"></script>
 <script>
 const esc = SimrsAdmin.escapeHtml;
 const apmCfg = document.getElementById('apmConfig').dataset;

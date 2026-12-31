@@ -221,7 +221,7 @@ a:hover {
     background: var(--simrs-pine, #0B3536);
     color: #FFFFFF;
     font-weight: 600;
-    box-shadow: var(--shadow-pill, 0 4px 12px -2px rgba(11, 53, 54, 0.18));
+    box-shadow: none;
 }
 
 .nav-link.active:hover {
@@ -318,8 +318,8 @@ a:hover {
     font-size: 13.5px;
     font-weight: 600;
     cursor: pointer;
-    box-shadow: 0 2px 6px rgba(185, 28, 28, 0.22);
-    transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+    box-shadow: none;
+    transition: background-color 150ms ease, border-color 150ms ease;
 }
 
 .sidebar-logout-btn svg {
@@ -332,7 +332,7 @@ a:hover {
     background: var(--simrs-logout-hover, #B91C1C);
     border-color: #991B1B;
     color: #FFFFFF;
-    box-shadow: 0 4px 10px rgba(153, 27, 27, 0.28);
+    box-shadow: none;
 }
 
 .sidebar-logout-btn:active {
@@ -342,8 +342,9 @@ a:hover {
 }
 
 .sidebar-logout-btn:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.35);
+    outline: 2px solid #991B1B;
+    outline-offset: 2px;
+    box-shadow: none;
 }
 
 /* Ringkasan Sistem Soft Mint Card (Seimbang di Bawah Logout) */
@@ -367,7 +368,7 @@ a:hover {
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 2px 6px rgba(11, 53, 54, 0.06);
+    box-shadow: none;
 }
 
 .sidebar-info-text {
@@ -434,7 +435,7 @@ a:hover {
     color: var(--text-main);
     font-family: inherit;
     font-size: 13.5px;
-    box-shadow: 0 1px 3px rgba(11, 53, 54, 0.03);
+    box-shadow: none;
     transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
@@ -443,9 +444,10 @@ a:hover {
 }
 
 .topbar-search-input:focus {
-    outline: none;
-    border-color: var(--simrs-teal, #227C76);
-    box-shadow: 0 0 0 3px var(--simrs-teal-ring, rgba(34, 124, 118, 0.20));
+    outline: 2px solid var(--simrs-blue, #1E88E5);
+    outline-offset: 0;
+    border-color: var(--simrs-blue, #1E88E5);
+    box-shadow: none;
 }
 
 .topbar-search-results {
@@ -458,7 +460,7 @@ a:hover {
     border: 1px solid var(--border);
     border-radius: 14px;
     padding: 6px;
-    box-shadow: var(--shadow-float, 0 14px 32px -6px rgba(11, 53, 54, 0.16));
+    box-shadow: none;
 }
 
 .topbar-search-item {
@@ -499,7 +501,7 @@ a:hover {
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    box-shadow: 0 1px 3px rgba(11, 53, 54, 0.03);
+    box-shadow: none;
     transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
 }
 
@@ -606,7 +608,7 @@ a:hover {
     background: var(--bg-card);
     border: 1px solid var(--border);
     border-radius: var(--radius-card, 20px);
-    box-shadow: var(--shadow);
+    box-shadow: none;
     padding: 20px 24px;
 }
 
@@ -645,7 +647,7 @@ a:hover {
     border-radius: var(--radius-kpi, 18px);
     padding: 18px 20px;
     border: 1px solid rgba(11, 53, 54, 0.05);
-    box-shadow: 0 2px 6px rgba(11, 53, 54, 0.03);
+    box-shadow: none;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -707,7 +709,7 @@ a:hover {
     border: 1px solid var(--border);
     border-radius: var(--radius-kpi, 18px);
     padding: 18px 20px;
-    box-shadow: var(--shadow);
+    box-shadow: none;
 }
 
 .stat-card .stat-label {
@@ -762,9 +764,10 @@ a:hover {
 .input:focus,
 .select:focus,
 .textarea:focus {
-    outline: none;
-    border-color: var(--simrs-teal, #227C76);
-    box-shadow: 0 0 0 3px var(--simrs-teal-ring, rgba(34, 124, 118, 0.20));
+    outline: 2px solid var(--simrs-blue, #1E88E5);
+    outline-offset: 0;
+    border-color: var(--simrs-blue, #1E88E5);
+    box-shadow: none;
 }
 
 .textarea {
@@ -963,7 +966,7 @@ tbody tr:hover {
     border-radius: 12px;
     color: #FFFFFF;
     font-weight: 600;
-    box-shadow: var(--shadow-float, 0 14px 32px -6px rgba(11, 53, 54, 0.16));
+    box-shadow: none;
 }
 
 .toast.success { background: var(--simrs-teal, #227C76); }
@@ -995,7 +998,7 @@ tbody tr:hover {
     max-height: 90vh;
     overflow-y: auto;
     border: 1px solid var(--border);
-    box-shadow: var(--shadow-float, 0 14px 32px -6px rgba(11, 53, 54, 0.16));
+    box-shadow: none;
 }
 
 .modal-header {
@@ -1373,9 +1376,10 @@ body.role-apm_kiosk .sidebar-logout-btn {
 
 .simrs-input-pill:focus {
     background: #FFFFFF;
-    border-color: var(--simrs-teal, #227C76);
-    box-shadow: 0 0 0 3px var(--simrs-teal-ring, rgba(34, 124, 118, 0.20));
-    outline: none;
+    border-color: var(--simrs-blue, #1E88E5);
+    outline: 2px solid var(--simrs-blue, #1E88E5);
+    outline-offset: 0;
+    box-shadow: none;
 }
 
 .simrs-toolbar-inline .simrs-dd {
