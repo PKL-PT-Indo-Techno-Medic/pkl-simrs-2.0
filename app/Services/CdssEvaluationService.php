@@ -58,6 +58,30 @@ class CdssEvaluationService
             ->get()
             ->getResultArray();
 
+        $expandedItems = [];
+        foreach ($items as $it) {
+            if (strtoupper((string) ($it['jenis_item'] ?? 'NON_RACIKAN')) === 'RACIKAN' && is_array($it['komposisi'] ?? null) && $it['komposisi'] !== []) {
+                $frek = max(1, (int) ($it['frekuensi_per_hari'] ?? 1));
+                foreach ($it['komposisi'] as $k) {
+                    $kObatId = (int) ($k['obat_id'] ?? 0);
+                    if ($kObatId <= 0) {
+                        continue;
+                    }
+                    $expandedItems[] = [
+                        'obat_id'            => $kObatId,
+                        'dosis_per_pakai_mg' => (float) ($k['dosis_per_bungkus_mg'] ?? 0),
+                        'frekuensi_per_hari' => $frek,
+                        'signa_terstruktur'  => (string) ($it['signa_terstruktur'] ?? ''),
+                        'is_racikan_member'  => true,
+                        'nama_racikan'       => (string) ($it['nama_racikan'] ?? 'Racikan'),
+                    ];
+                }
+            } else {
+                $expandedItems[] = $it;
+            }
+        }
+        $items = $expandedItems;
+
         $alerts      = [];
         $unchecked   = [];
         $atcSeen     = [];

@@ -2,10 +2,14 @@
 
 namespace App\Services;
 
+use App\Services\Clinical\AncillaryOrderService;
+use App\Services\Clinical\ClinicalBranchingService;
+use App\Services\Clinical\ClinicalStateMachine;
 use CodeIgniter\Database\BaseConnection;
 use Config\Database;
 use DateTimeImmutable;
 use DateTimeZone;
+use DomainException;
 use Throwable;
 
 class DoctorWorkspaceService
@@ -74,7 +78,14 @@ class DoctorWorkspaceService
             ->join('asesmen_perawat ap', 'ap.episode_id = ep.episode_id', 'left')
             ->join('skrining_visual_awal sv', 'sv.registrasi_id = r.id', 'left')
             ->where('k.tgl_periksa', $today)
-            ->whereIn('ep.status_episode', ['SIAP_DOKTER', 'PERIKSA_DOKTER', 'SELESAI_PERIKSA']);
+            ->whereIn('ep.status_episode', [
+                'SIAP_DOKTER',
+                'PERIKSA_DOKTER',
+                'MENUNGGU_PENUNJANG',
+                'HASIL_PENUNJANG_SIAP',
+                'DIRUJUK_RANAP',
+                'SELESAI_PERIKSA',
+            ]);
 
         if ($mapping['poliklinik_id'] !== null) {
             $builder->where('ep.poli_id', $mapping['poliklinik_id']);
@@ -131,21 +142,32 @@ class DoctorWorkspaceService
         $ep     = $epRes['data'];
         $nowSql = (new DateTimeImmutable('now', $this->tz))->format('Y-m-d H:i:s');
 
-        // Jika masih SIAP_DOKTER -> mulai PERIKSA_DOKTER & auto-post JASA_KONSUL (idempoten)
-        if ($ep['status_episode'] === 'SIAP_DOKTER') {
+        // Jika masih SIAP_DOKTER atau HASIL_PENUNJANG_SIAP (re-visit hari sama) -> mulai PERIKSA_DOKTER & auto-post JASA_KONSUL (idempoten)
+        if (in_array($ep['status_episode'], ['SIAP_DOKTER', 'HASIL_PENUNJANG_SIAP'], true)) {
+            $fromOpen = (string) $ep['status_episode'];
+            ClinicalStateMachine::assertTransition($fromOpen, 'PERIKSA_DOKTER');
             $this->db->table('episode_poli')->where('episode_id', $episodeId)->update([
                 'status_episode' => 'PERIKSA_DOKTER',
             ]);
-            $this->recordHistory('EPISODE', $episodeId, 'SIAP_DOKTER', 'PERIKSA_DOKTER', $actorUser, 'Dokter memulai pemeriksaan poli');
+            $reasonOpen = $fromOpen === 'HASIL_PENUNJANG_SIAP'
+                ? 'Re-visit dokter membaca hasil penunjang siap'
+                : 'Dokter memulai pemeriksaan poli';
+            $this->recordHistory('EPISODE', $episodeId, $fromOpen, 'PERIKSA_DOKTER', $actorUser, $reasonOpen);
             $ep['status_episode'] = 'PERIKSA_DOKTER';
 
             $this->ensureJasaKonsulCharge($ep);
         }
 
         $asesmen = $this->db->table('asesmen_perawat')->where('episode_id', $episodeId)->get()->getRowArray();
+        $asesmenLanjut = null;
         $nurseAddendums = [];
         if ($asesmen) {
             $asesmen['is_locked'] = $this->toBool($asesmen['is_locked'] ?? false);
+            if ($this->db->tableExists('asesmen_keperawatan_lanjutan')) {
+                $asesmenLanjut = $this->db->table('asesmen_keperawatan_lanjutan')
+                    ->where('asesmen_id', (int) $asesmen['asesmen_id'])
+                    ->get()->getRowArray();
+            }
             $nurseAddendums = $this->db->table('rme_addendum a')
                 ->select('a.*, u.nama_lengkap AS user_nama')
                 ->join('users u', 'u.id = a.user_id', 'left')
@@ -227,8 +249,9 @@ class DoctorWorkspaceService
             ->getResultArray();
 
         foreach ($reseps as &$ro) {
-            $ro['is_locked'] = $this->toBool($ro['is_locked'] ?? false);
-            $ro['items']     = $this->db->table('resep_order_item roi')
+            $ro['is_locked']     = $this->toBool($ro['is_locked'] ?? false);
+            $ro['is_kronis_prb'] = $this->toBool($ro['is_kronis_prb'] ?? false);
+            $ro['items']         = $this->db->table('resep_order_item roi')
                 ->select('roi.*, mo.nama_dagang, mo.nama_generik, mo.satuan, mo.is_fornas')
                 ->join('master_obat mo', 'mo.obat_id = roi.obat_id', 'inner')
                 ->where('roi.resep_id', (int) $ro['resep_id'])
@@ -236,6 +259,13 @@ class DoctorWorkspaceService
                 ->getResultArray();
             foreach ($ro['items'] as &$roi) {
                 $roi['is_fornas'] = $this->toBool($roi['is_fornas'] ?? false);
+                if ($this->db->tableExists('resep_racikan_komposisi') && ($roi['jenis_item'] ?? '') === 'RACIKAN') {
+                    $roi['komposisi'] = $this->db->table('resep_racikan_komposisi rrk')
+                        ->select('rrk.*, mo.nama_dagang, mo.satuan')
+                        ->join('master_obat mo', 'mo.obat_id = rrk.obat_id', 'inner')
+                        ->where('rrk.item_id', (int) $roi['item_id'])
+                        ->get()->getResultArray();
+                }
             }
             unset($roi);
             $ro['klarifikasi'] = $this->db->table('resep_klarifikasi rk')
@@ -280,30 +310,92 @@ class DoctorWorkspaceService
             }
         }
 
+        // Longitudinal RME & Percabangan Non-Linier
+        $longTtv = $this->db->table('asesmen_perawat ap2')
+            ->select('ap2.sistol, ap2.diastol, ap2.nadi, ap2.suhu, ap2.spo2, ap2.bb_kg, ap2.tb_cm, ap2.imt, ep2.created_at, pl.nama_poli')
+            ->join('episode_poli ep2', 'ep2.episode_id = ap2.episode_id', 'inner')
+            ->join('registrasi_antrean r2', 'r2.id = ep2.kunjungan_id', 'inner')
+            ->join('poliklinik pl', 'pl.id = ep2.poli_id', 'inner')
+            ->where('r2.pasien_id', (int) $ep['pasien_id'])
+            ->orderBy('ap2.asesmen_id', 'DESC')
+            ->limit(10)
+            ->get()->getResultArray();
+
+        $longPenunjang = $this->db->tableExists('penunjang_order')
+            ? $this->db->table('penunjang_order po')
+                ->select('po.no_order, po.unit_penunjang, po.status_order, po.waktu_tervalidasi, m.nama_pemeriksaan, poi.hasil_nilai, poi.satuan, poi.flag_abnormal, poi.kesan_expertise')
+                ->join('penunjang_order_item poi', 'poi.order_penunjang_id = po.order_penunjang_id', 'inner')
+                ->join('master_pemeriksaan_penunjang m', 'm.pemeriksaan_id = poi.pemeriksaan_id', 'inner')
+                ->where('po.pasien_id', (int) $ep['pasien_id'])
+                ->where('po.status_order', 'TERVALIDASI')
+                ->orderBy('po.waktu_tervalidasi', 'DESC')
+                ->limit(20)
+                ->get()->getResultArray()
+            : [];
+
+        $longObat = $this->db->table('resep_order_item roi2')
+            ->select('ro2.no_resep, ro2.created_at, ro2.is_kronis_prb, mo2.nama_dagang, roi2.jenis_item, roi2.nama_racikan, roi2.signa_terstruktur, roi2.qty_diminta')
+            ->join('resep_order ro2', 'ro2.resep_id = roi2.resep_id', 'inner')
+            ->join('episode_poli ep3', 'ep3.episode_id = ro2.episode_id', 'inner')
+            ->join('registrasi_antrean r3', 'r3.id = ep3.kunjungan_id', 'inner')
+            ->join('master_obat mo2', 'mo2.obat_id = roi2.obat_id', 'inner')
+            ->where('r3.pasien_id', (int) $ep['pasien_id'])
+            ->whereNotIn('ro2.status_order', ['BATAL', 'DIREVISI'])
+            ->orderBy('ro2.resep_id', 'DESC')
+            ->limit(20)
+            ->get()->getResultArray();
+
+        $templates = $this->listTemplates((int) $ep['dokter_id']);
+        $ancillarySvc = new AncillaryOrderService();
+        $branchSvc    = new ClinicalBranchingService();
+        $penunjangOrders = $this->db->tableExists('penunjang_order') ? $ancillarySvc->listOrdersForEpisode($episodeId) : [];
+        $konsulData      = $this->db->tableExists('konsul_internal') ? $branchSvc->listConsultsForEpisode($episodeId) : ['sent' => [], 'incoming' => []];
+        $spriRow         = $this->db->tableExists('surat_pengantar_ranap')
+            ? $this->db->table('surat_pengantar_ranap')->where('episode_id', $episodeId)->get()->getRowArray()
+            : null;
+        $skdpRows        = $this->db->tableExists('surat_rencana_kontrol')
+            ? $this->db->table('surat_rencana_kontrol s')
+                ->select('s.*, pl.nama_poli, d.nama_dokter')
+                ->join('poliklinik pl', 'pl.id = s.poli_tujuan_id', 'inner')
+                ->join('dokter d', 'd.id = s.dokter_tujuan_id', 'inner')
+                ->where('s.episode_id', $episodeId)
+                ->orderBy('s.skdp_id', 'DESC')
+                ->get()->getResultArray()
+            : [];
+
         return [
             'ok'          => true,
             'http_status' => 200,
             'data'        => [
-                'episode'         => $ep,
-                'asesmen'         => $asesmen,
-                'alergi'          => $alergi,
-                'risk_alerts'     => $riskAlerts,
-                'skrining_visual' => $skriningVisual,
-                'sticky_banner'   => [
+                'episode'                => $ep,
+                'asesmen'                => $asesmen,
+                'asesmen_lanjut'         => $asesmenLanjut,
+                'alergi'                 => $alergi,
+                'risk_alerts'            => $riskAlerts,
+                'skrining_visual'        => $skriningVisual,
+                'sticky_banner'          => [
                     'has_alergi'      => count($alergi) > 0,
                     'alergi_list'     => $alergi,
                     'status_hamil'    => $asesmen['status_hamil'] ?? 'TIDAK',
                     'status_menyusui' => $asesmen['status_menyusui'] ?? 'TIDAK',
                     'skrining_visual' => $skriningVisual,
                 ],
-                'pemeriksaan'     => $pemeriksaan,
-                'diagnosa'        => $diagnosa,
-                'tindakan'        => $tindakan,
-                'bhp'             => $bhp,
-                'addendums'       => $addendums,
-                'nurse_addendums' => $nurseAddendums,
-                'riwayat'         => $riwayat,
-                'reseps'          => $reseps,
+                'pemeriksaan'            => $pemeriksaan,
+                'diagnosa'               => $diagnosa,
+                'tindakan'               => $tindakan,
+                'bhp'                    => $bhp,
+                'addendums'              => $addendums,
+                'nurse_addendums'        => $nurseAddendums,
+                'riwayat'                => $riwayat,
+                'reseps'                 => $reseps,
+                'templates'              => $templates,
+                'penunjang_orders'       => $penunjangOrders,
+                'konsul'                 => $konsulData,
+                'spri'                   => $spriRow,
+                'skdp'                   => $skdpRows,
+                'longitudinal_ttv'       => $longTtv,
+                'longitudinal_penunjang' => $longPenunjang,
+                'longitudinal_obat'      => $longObat,
             ],
         ];
     }
@@ -331,11 +423,12 @@ class DoctorWorkspaceService
         $this->db->transBegin();
         try {
             $soapFields = [
-                'subjektif'  => trim((string) ($payload['subjektif'] ?? '')),
-                'objektif'   => trim((string) ($payload['objektif'] ?? '')),
-                'asesmen'    => trim((string) ($payload['asesmen'] ?? '')),
-                'plan'       => trim((string) ($payload['plan'] ?? '')),
-                'updated_at' => $nowSql,
+                'subjektif'      => trim((string) ($payload['subjektif'] ?? '')),
+                'objektif'       => trim((string) ($payload['objektif'] ?? '')),
+                'status_lokalis' => trim((string) ($payload['status_lokalis'] ?? '')) ?: null,
+                'asesmen'        => trim((string) ($payload['asesmen'] ?? '')),
+                'plan'           => trim((string) ($payload['plan'] ?? '')),
+                'updated_at'     => $nowSql,
             ];
 
             if (! $pemeriksaan) {
@@ -489,7 +582,7 @@ class DoctorWorkspaceService
      *
      * @return array<string, mixed>
      */
-    public function finishService(int $episodeId, array $actorUser, string $ipAddress): array
+    public function finishService(int $episodeId, array $actorUser, string $ipAddress, bool $confirmReadLater = false): array
     {
         $epRes = $this->fetchEpisodeForDoctor($episodeId, $actorUser);
         if (! $epRes['ok']) {
@@ -499,6 +592,33 @@ class DoctorWorkspaceService
 
         if ($ep['status_episode'] === 'SELESAI_PERIKSA') {
             return ['ok' => true, 'http_status' => 200, 'message' => 'Layanan poli sudah berstatus SELESAI_PERIKSA.'];
+        }
+
+        // Pengaman State Machine: dilarang SELESAI_PERIKSA bila masih ada E-Order penunjang DITERIMA/DIPROSES tanpa konfirmasi eksplisit
+        if ($this->db->tableExists('penunjang_order')) {
+            $openOrders = $this->db->table('penunjang_order')
+                ->where('episode_id', $episodeId)
+                ->whereIn('status_order', ['DITERIMA', 'DIPROSES'])
+                ->countAllResults();
+            if ($openOrders > 0 && ! $confirmReadLater) {
+                return [
+                    'ok'          => false,
+                    'http_status' => 422,
+                    'message'     => "Masih terdapat {$openOrders} order penunjang yang sedang diproses. Centang konfirmasi 'Hasil dibaca pada kunjungan kontrol berikutnya' jika ingin menyelesaikan poli sekarang.",
+                ];
+            }
+            if ($openOrders > 0 && $confirmReadLater) {
+                $this->db->table('penunjang_order')
+                    ->where('episode_id', $episodeId)
+                    ->whereIn('status_order', ['DITERIMA', 'DIPROSES'])
+                    ->update(['catatan_hasil_baca_nanti' => true]);
+            }
+        }
+
+        try {
+            ClinicalStateMachine::assertTransition((string) $ep['status_episode'], 'SELESAI_PERIKSA');
+        } catch (DomainException $e) {
+            return ['ok' => false, 'http_status' => 422, 'message' => $e->getMessage()];
         }
 
         $nowSql = (new DateTimeImmutable('now', $this->tz))->format('Y-m-d H:i:s');
@@ -661,8 +781,18 @@ class DoctorWorkspaceService
         $ep    = $epRes['data'];
         $items = is_array($payload['items'] ?? null) ? $payload['items'] : [];
         if ($items === []) {
-            return ['ok' => false, 'http_status' => 422, 'message' => 'Resep minimal harus memiliki 1 item obat non-racikan.'];
+            return ['ok' => false, 'http_status' => 422, 'message' => 'Resep minimal harus memiliki 1 item obat (non-racikan atau racikan).'];
         }
+
+        $isKronisPrb = ! empty($payload['is_kronis_prb']);
+        $hasRacikan  = false;
+        foreach ($items as $itCheck) {
+            if (strtoupper((string) ($itCheck['jenis_item'] ?? 'NON_RACIKAN')) === 'RACIKAN') {
+                $hasRacikan = true;
+                break;
+            }
+        }
+        $tipeAntreanBpjs = $hasRacikan ? 'RACIKAN' : 'NON_RACIKAN';
 
         $cdssRes        = $this->cdss->evaluate($episodeId, $items);
         $overrideReason = trim((string) ($payload['alasan_override'] ?? ''));
@@ -731,8 +861,9 @@ class DoctorWorkspaceService
                 'versi_ke'           => $versi,
                 'parent_resep_id'    => $parentId,
                 'status_order'       => 'DIKIRIM',
-                'tipe_antrean_bpjs'  => 'NON_RACIKAN',
+                'tipe_antrean_bpjs'  => $tipeAntreanBpjs,
                 'no_antrean_farmasi' => 'F-' . str_pad((string) $episodeId, 3, '0', STR_PAD_LEFT),
+                'is_kronis_prb'      => $isKronisPrb,
                 'is_locked'          => false,
                 'signed_at'          => $nowSql,
                 'integrity_hash'     => $hash,
@@ -741,19 +872,59 @@ class DoctorWorkspaceService
             $resepId = (int) $this->db->insertID();
 
             foreach ($items as $it) {
+                $jenisItem   = strtoupper(trim((string) ($it['jenis_item'] ?? 'NON_RACIKAN')));
+                if (! in_array($jenisItem, ['NON_RACIKAN', 'RACIKAN'], true)) {
+                    $jenisItem = 'NON_RACIKAN';
+                }
+                $durasiHari  = max(1, (int) ($it['durasi_hari'] ?? 3));
+                $qtyDiminta  = max(1, (int) ($it['qty_diminta'] ?? 1));
+                $qtyHari7    = null;
+                $qtyHari23   = null;
+                if ($isKronisPrb && $tipePenjamin === 'BPJS' && $durasiHari >= 30) {
+                    $qtyHari7  = (float) ceil($qtyDiminta * 7 / 30);
+                    $qtyHari23 = (float) max(0, $qtyDiminta - $qtyHari7);
+                }
+                $komposisi   = is_array($it['komposisi'] ?? null) ? $it['komposisi'] : [];
+                $primaryObatId = (int) ($it['obat_id'] ?? 0);
+                if ($jenisItem === 'RACIKAN' && $primaryObatId <= 0 && ! empty($komposisi[0]['obat_id'])) {
+                    $primaryObatId = (int) $komposisi[0]['obat_id'];
+                }
+
                 $this->db->table('resep_order_item')->insert([
                     'resep_id'               => $resepId,
-                    'jenis_item'             => 'NON_RACIKAN',
-                    'group_racikan'          => null,
-                    'obat_id'                => (int) $it['obat_id'],
+                    'jenis_item'             => $jenisItem,
+                    'group_racikan'          => $jenisItem === 'RACIKAN' ? (trim((string) ($it['group_racikan'] ?? 'R1')) ?: 'R1') : null,
+                    'nama_racikan'           => $jenisItem === 'RACIKAN' ? (trim((string) ($it['nama_racikan'] ?? 'Racikan')) ?: 'Racikan') : null,
+                    'metode_racik'           => $jenisItem === 'RACIKAN' ? (trim((string) ($it['metode_racik'] ?? 'PUYER')) ?: 'PUYER') : null,
+                    'jumlah_bungkus'         => $jenisItem === 'RACIKAN' ? max(1, (int) ($it['jumlah_bungkus'] ?? $qtyDiminta)) : null,
+                    'obat_id'                => $primaryObatId,
                     'dosis_per_pakai_mg'     => (float) ($it['dosis_per_pakai_mg'] ?? 0),
                     'frekuensi_per_hari'     => max(1, (int) ($it['frekuensi_per_hari'] ?? 1)),
                     'signa_terstruktur'      => trim((string) ($it['signa_terstruktur'] ?? '3x1 sesudah makan')),
-                    'durasi_hari'            => max(1, (int) ($it['durasi_hari'] ?? 3)),
-                    'qty_diminta'            => max(1, (int) ($it['qty_diminta'] ?? 1)),
+                    'durasi_hari'            => $durasiHari,
+                    'qty_diminta'            => $qtyDiminta,
+                    'qty_hari_7'             => $qtyHari7,
+                    'qty_hari_23'            => $qtyHari23,
                     'is_fornas_override'     => ! empty($it['is_fornas_override']),
                     'alasan_fornas_override' => trim((string) ($it['alasan_fornas_override'] ?? '')) ?: null,
                 ]);
+                $resepItemId = (int) $this->db->insertID();
+
+                if ($jenisItem === 'RACIKAN' && $this->db->tableExists('resep_racikan_komposisi')) {
+                    foreach ($komposisi as $k) {
+                        $kObatId = (int) ($k['obat_id'] ?? 0);
+                        $kTotal  = (float) ($k['total_qty_obat'] ?? 0);
+                        if ($kObatId <= 0 || $kTotal <= 0) {
+                            continue;
+                        }
+                        $this->db->table('resep_racikan_komposisi')->insert([
+                            'item_id'              => $resepItemId,
+                            'obat_id'              => $kObatId,
+                            'dosis_per_bungkus_mg' => (float) ($k['dosis_per_bungkus_mg'] ?? 0),
+                            'total_qty_obat'       => $kTotal,
+                        ]);
+                    }
+                }
             }
 
             // Kunci resep setelah seluruh item selesai di-insert (trigger fn_block_locked_resep_item)
@@ -798,7 +969,7 @@ class DoctorWorkspaceService
             'ANTREAN_FARMASI_ADD',
             [
                 'kodebooking'  => $ep['kode_booking'],
-                'jenisresep'   => 'non racikan',
+                'jenisresep'   => $hasRacikan ? 'racikan' : 'non racikan',
                 'nomorantrean' => $episodeId,
                 'keterangan'   => $noResep,
             ],
@@ -889,6 +1060,43 @@ class DoctorWorkspaceService
             'status'         => 'DRAFT',
             'created_at'     => (new DateTimeImmutable('now', $this->tz))->format('Y-m-d H:i:s'),
         ]);
+    }
+
+    public function listTemplates(?int $dokterId): array
+    {
+        if (! $this->db->tableExists('template_soap_dokter') || ! $dokterId) {
+            return [];
+        }
+
+        return $this->db->table('template_soap_dokter')
+            ->where('dokter_id', $dokterId)
+            ->where('status_aktif', true)
+            ->orderBy('nama_template', 'ASC')
+            ->get()->getResultArray();
+    }
+
+    public function saveTemplate(array $payload, array $actorUser): array
+    {
+        $mapping  = $this->resolveDoctorMapping((int) ($actorUser['id'] ?? 0));
+        $dokterId = $mapping['dokter_id'] ?? (int) ($payload['dokter_id'] ?? 0);
+        $nama     = trim((string) ($payload['nama_template'] ?? ''));
+        if ($dokterId <= 0 || $nama === '') {
+            return ['ok' => false, 'http_status' => 422, 'message' => 'Nama template dan mapping dokter wajib tersedia.'];
+        }
+
+        $this->db->table('template_soap_dokter')->insert([
+            'dokter_id'          => $dokterId,
+            'nama_template'      => $nama,
+            'kode_icd10_default' => trim((string) ($payload['kode_icd10_default'] ?? '')) ?: null,
+            'subjective_tpl'     => trim((string) ($payload['subjective_tpl'] ?? '')) ?: null,
+            'objective_tpl'      => trim((string) ($payload['objective_tpl'] ?? '')) ?: null,
+            'status_lokalis_tpl' => trim((string) ($payload['status_lokalis_tpl'] ?? '')) ?: null,
+            'assessment_tpl'     => trim((string) ($payload['assessment_tpl'] ?? '')) ?: null,
+            'plan_tpl'           => trim((string) ($payload['plan_tpl'] ?? '')) ?: null,
+            'status_aktif'       => true,
+        ]);
+
+        return ['ok' => true, 'http_status' => 201, 'message' => 'Template SOAP tersimpan.', 'data' => ['template_id' => (int) $this->db->insertID()]];
     }
 
     public function verifyEpisodeAccess(int $episodeId, array $actorUser): array

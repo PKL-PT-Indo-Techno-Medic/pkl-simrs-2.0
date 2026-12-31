@@ -183,6 +183,8 @@ async function loadQueue() {
                     <div class="rx-code-row">
                         <strong style="white-space:nowrap;">${esc(r.no_resep)}</strong>
                         <span class="badge badge-info" style="padding:2px 7px;font-size:10.5px;">v${esc(r.versi_ke)}</span>
+                        ${r.tipe_antrean_bpjs === 'RACIKAN' ? '<span class="badge badge-warning" style="padding:2px 7px;font-size:10.5px;">RACIKAN</span>' : ''}
+                        ${SimrsAjax.toBool(r.is_kronis_prb) ? '<span class="badge badge-success" style="padding:2px 7px;font-size:10.5px;">PRB 7+23</span>' : ''}
                     </div>
                     <div class="rx-patient-name">${esc(r.nama_lengkap)}</div>
                     <div class="rx-patient-meta">${esc(r.no_rm)} | ${esc(r.nama_poli)}</div>
@@ -226,8 +228,13 @@ window.openResep = async (resepId) => {
     document.getElementById('rxInfo').innerHTML = `<strong>${esc(dp.no_resep)} (v${esc(dp.versi_ke)})</strong> | <span class="badge badge-info">${esc(dp.status_dispensing)}</span> | ${esc(dp.nama_lengkap)} (${esc(dp.no_rm)}) | Dokter: ${esc(dp.nama_dokter)}<div style="font-size:12px;color:#475569;margin-top:4px;">Order: ${esc(dp.status_order)} | Obat Siap: ${esc(dp.obat_siap_at || '-')} | Diserahkan: ${esc(dp.diserahkan_at || '-')}</div>`;
     applyPharmacyStepButtons(dp.status_dispensing);
 
-    document.getElementById('rxItemsTable').innerHTML = `<table><thead><tr><th>Obat</th><th>Signa</th><th>Qty Diminta</th><th>Stok Depo</th></tr></thead><tbody>${
-        (d.items || []).map(it => `<tr><td>${esc(it.nama_dagang)}</td><td>${esc(it.signa_terstruktur)}</td><td>${esc(it.qty_diminta)} ${esc(it.satuan)}</td><td><strong>${esc(it.stok_tersedia)}</strong></td></tr>`).join('')
+    document.getElementById('rxItemsTable').innerHTML = `<table><thead><tr><th>Obat / Racikan</th><th>Signa</th><th>Qty Diminta</th><th>Stok Depo</th></tr></thead><tbody>${
+        (d.items || []).map(it => {
+            const isRacik = it.jenis_item === 'RACIKAN';
+            const compHtml = isRacik && (it.komposisi || []).length ? `<div style="font-size:11px;color:#475569;">Komposisi: ${it.komposisi.map(k => `${esc(k.nama_dagang)} (${esc(k.total_qty_obat)})`).join(' + ')}</div>` : '';
+            const kronisHtml = Number(it.qty_hari_23 || 0) > 0 ? `<div style="font-size:11px;color:#0f766e;"><strong>PRB:</strong> 7hr=${esc(it.qty_hari_7)} | 23hr=${esc(it.qty_hari_23)}</div>` : '';
+            return `<tr><td>${isRacik ? `<span class="badge badge-warning">RACIKAN ${esc(it.metode_racik || '')}</span> <strong>${esc(it.nama_racikan || it.nama_dagang)}</strong>` : esc(it.nama_dagang)}${compHtml}${kronisHtml}</td><td>${esc(it.signa_terstruktur)}</td><td>${esc(it.qty_diminta)} ${esc(it.satuan)}</td><td><strong>${esc(it.stok_tersedia)}</strong></td></tr>`;
+        }).join('')
     }</tbody></table>`;
 
     const dets = d.details || [];

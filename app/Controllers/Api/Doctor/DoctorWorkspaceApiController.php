@@ -4,9 +4,12 @@ namespace App\Controllers\Api\Doctor;
 
 use App\Controllers\Api\Admin\BaseAdminApiController;
 use App\Services\CdssEvaluationService;
+use App\Services\Clinical\AncillaryOrderService;
+use App\Services\Clinical\ClinicalBranchingService;
 use App\Services\DoctorWorkspaceService;
 use CodeIgniter\HTTP\ResponseInterface;
 use Config\Database;
+use DomainException;
 
 class DoctorWorkspaceApiController extends BaseAdminApiController
 {
@@ -44,7 +47,9 @@ class DoctorWorkspaceApiController extends BaseAdminApiController
 
     public function finish(int $episodeId): ResponseInterface
     {
-        $res = $this->service->finishService($episodeId, session()->get('user') ?? [], $this->request->getIPAddress());
+        $raw = $this->getPayload();
+        $confirmReadLater = $this->toBool($raw['konfirmasi_hasil_baca_nanti'] ?? false);
+        $res = $this->service->finishService($episodeId, session()->get('user') ?? [], $this->request->getIPAddress(), $confirmReadLater);
         if (! $res['ok']) {
             return $this->jsonError((string) $res['message'], (int) $res['http_status']);
         }
@@ -172,5 +177,134 @@ class DoctorWorkspaceApiController extends BaseAdminApiController
         unset($r);
 
         return $this->jsonSuccess(['data' => $rows]);
+    }
+
+    public function listTemplates(): ResponseInterface
+    {
+        $map = $this->service->resolveDoctorMapping((int) (session()->get('user')['id'] ?? 0));
+        return $this->jsonSuccess(['data' => $this->service->listTemplates($map['dokter_id'])]);
+    }
+
+    public function saveTemplate(): ResponseInterface
+    {
+        $res = $this->service->saveTemplate($this->getPayload(), session()->get('user') ?? []);
+        if (! $res['ok']) {
+            return $this->jsonError((string) $res['message'], (int) $res['http_status']);
+        }
+        return $this->jsonSuccess(['message' => $res['message'], 'data' => $res['data']], (int) $res['http_status']);
+    }
+
+    public function listPenunjangCatalog(): ResponseInterface
+    {
+        $unit = $this->request->getGet('unit');
+        return $this->jsonSuccess(['data' => (new AncillaryOrderService())->listCatalog(is_string($unit) ? $unit : null)]);
+    }
+
+    public function createPenunjangOrder(int $episodeId): ResponseInterface
+    {
+        $access = $this->service->verifyEpisodeAccess($episodeId, session()->get('user') ?? []);
+        if (! $access['ok']) {
+            return $this->jsonError((string) $access['message'], (int) $access['http_status']);
+        }
+        $raw = $this->getPayload();
+        try {
+            $res = (new AncillaryOrderService())->createOrder(
+                $episodeId,
+                (string) ($raw['unit_penunjang'] ?? 'LAB'),
+                is_array($raw['pemeriksaan_ids'] ?? null) ? $raw['pemeriksaan_ids'] : [],
+                (string) ($raw['indikasi_klinis'] ?? ''),
+                (string) ($raw['prioritas'] ?? 'RUTIN'),
+                session()->get('user') ?? [],
+                $this->request->getIPAddress()
+            );
+            return $this->jsonSuccess(['message' => "E-Order {$res['no_order']} terkirim ({$res['status_episode']}).", 'data' => $res], 201);
+        } catch (DomainException $e) {
+            return $this->jsonError($e->getMessage(), 422);
+        }
+    }
+
+    public function createKonsulInternal(int $episodeId): ResponseInterface
+    {
+        $access = $this->service->verifyEpisodeAccess($episodeId, session()->get('user') ?? []);
+        if (! $access['ok']) {
+            return $this->jsonError((string) $access['message'], (int) $access['http_status']);
+        }
+        $raw = $this->getPayload();
+        try {
+            $res = (new ClinicalBranchingService())->createInternalConsult(
+                $episodeId,
+                (int) ($raw['poli_tujuan_id'] ?? 0),
+                (int) ($raw['dokter_tujuan_id'] ?? 0),
+                (string) ($raw['alasan_konsul'] ?? ''),
+                isset($raw['ringkasan_klinis']) ? (string) $raw['ringkasan_klinis'] : null,
+                session()->get('user') ?? [],
+                $this->request->getIPAddress()
+            );
+            return $this->jsonSuccess(['message' => 'Konsul internal berhasil dibuat.', 'data' => $res], 201);
+        } catch (DomainException $e) {
+            return $this->jsonError($e->getMessage(), 422);
+        }
+    }
+
+    public function answerKonsulInternal(int $konsulId): ResponseInterface
+    {
+        $raw = $this->getPayload();
+        try {
+            $res = (new ClinicalBranchingService())->answerInternalConsult(
+                $konsulId,
+                (string) ($raw['jawaban_konsul'] ?? ''),
+                session()->get('user') ?? [],
+                $this->request->getIPAddress()
+            );
+            return $this->jsonSuccess(['message' => 'Jawaban konsul internal tersimpan.', 'data' => $res]);
+        } catch (DomainException $e) {
+            return $this->jsonError($e->getMessage(), 422);
+        }
+    }
+
+    public function issueSpri(int $episodeId): ResponseInterface
+    {
+        $access = $this->service->verifyEpisodeAccess($episodeId, session()->get('user') ?? []);
+        if (! $access['ok']) {
+            return $this->jsonError((string) $access['message'], (int) $access['http_status']);
+        }
+        try {
+            $res = (new ClinicalBranchingService())->issueSpri(
+                $episodeId,
+                $this->getPayload(),
+                session()->get('user') ?? [],
+                $this->request->getIPAddress()
+            );
+            return $this->jsonSuccess(['message' => "SPRI {$res['no_spri_lokal']} diterbitkan & masuk antrean TPPRI.", 'data' => $res], 201);
+        } catch (DomainException $e) {
+            return $this->jsonError($e->getMessage(), 422);
+        }
+    }
+
+    public function issueSkdp(int $episodeId): ResponseInterface
+    {
+        $access = $this->service->verifyEpisodeAccess($episodeId, session()->get('user') ?? []);
+        if (! $access['ok']) {
+            return $this->jsonError((string) $access['message'], (int) $access['http_status']);
+        }
+        try {
+            $res = (new ClinicalBranchingService())->issueSkdp(
+                $episodeId,
+                $this->getPayload(),
+                session()->get('user') ?? [],
+                $this->request->getIPAddress()
+            );
+            return $this->jsonSuccess(['message' => "SKDP {$res['no_skdp_lokal']} diterbitkan.", 'data' => $res], 201);
+        } catch (DomainException $e) {
+            return $this->jsonError($e->getMessage(), 422);
+        }
+    }
+
+    public function metaPolisDokters(): ResponseInterface
+    {
+        $db = Database::connect();
+        $polis = $db->table('poliklinik')->select('id, nama_poli, zona_layanan')->where('status_aktif', true)->orderBy('nama_poli', 'ASC')->get()->getResultArray();
+        $dokters = $db->table('dokter')->select('id, nama_dokter, spesialisasi')->where('status_aktif', true)->orderBy('nama_dokter', 'ASC')->get()->getResultArray();
+        return $this->jsonSuccess(['data' => ['polis' => $polis, 'dokters' => $dokters]]);
     }
 }

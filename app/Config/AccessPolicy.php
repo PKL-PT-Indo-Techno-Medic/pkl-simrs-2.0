@@ -25,6 +25,7 @@ class AccessPolicy extends BaseConfig
         'APOTEKER',
         'ADMIN_KFT',
         'ADMIN_TARIF',
+        'PENUNJANG_MEDIS',
     ];
 
     /**
@@ -40,8 +41,9 @@ class AccessPolicy extends BaseConfig
         'PERAWAT'     => '/perawat',
         'DOKTER'      => '/dokter',
         'APOTEKER'    => '/farmasi',
-        'ADMIN_KFT'   => '/master-klinis/kft/obat',
-        'ADMIN_TARIF' => '/master-klinis/tarif/layanan',
+        'ADMIN_KFT'       => '/master-klinis/kft/obat',
+        'ADMIN_TARIF'     => '/master-klinis/tarif/layanan',
+        'PENUNJANG_MEDIS' => '/penunjang',
     ];
 
     /**
@@ -90,6 +92,7 @@ class AccessPolicy extends BaseConfig
         '/api/loket/panggil'             => ['roles' => ['ADMISI'], 'methods' => ['POST']],
         '/api/loket/eskalasi-registrasi' => ['roles' => ['ADMISI'], 'methods' => ['POST']],
         '/api/loket/skrining-visual'     => ['roles' => ['ADMISI'], 'methods' => ['GET', 'HEAD', 'POST']],
+        '/api/admisi/tppri'              => ['roles' => ['ADMISI'], 'methods' => ['GET', 'HEAD', 'POST', 'PATCH']],
 
         // --- Titik 1: APM_KIOSK ---
         '/apm'             => ['roles' => ['APM_KIOSK'], 'methods' => ['GET', 'HEAD']],
@@ -105,6 +108,10 @@ class AccessPolicy extends BaseConfig
         '/display-poli'     => ['roles' => ['PERAWAT', 'DOKTER', 'ADMISI', 'ADMIN'], 'methods' => ['GET', 'HEAD']],
         '/api/display-poli' => ['roles' => ['PERAWAT', 'DOKTER', 'ADMISI', 'ADMIN'], 'methods' => ['GET', 'HEAD']],
 
+        // --- Cetak SKDP & SPRI (Non-Linier) ---
+        '/cetak/skdp' => ['roles' => ['DOKTER', 'ADMISI', 'ADMIN', 'PASIEN'], 'methods' => ['GET', 'HEAD']],
+        '/cetak/spri' => ['roles' => ['DOKTER', 'ADMISI', 'ADMIN'], 'methods' => ['GET', 'HEAD']],
+
         // --- Titik 2C Cetak Farmasi (lebih spesifik dari /cetak) ---
         '/cetak/farmasi' => ['roles' => ['APOTEKER', 'ADMIN'], 'methods' => ['GET', 'HEAD']],
 
@@ -116,6 +123,10 @@ class AccessPolicy extends BaseConfig
         '/e-pasien'     => ['roles' => ['PASIEN'], 'methods' => ['GET', 'HEAD']],
         '/api/e-pasien' => ['roles' => ['PASIEN'], 'methods' => ['GET', 'HEAD']],
         '/api/portal'   => ['roles' => ['PASIEN'], 'methods' => ['GET', 'HEAD', 'POST']],
+
+        // --- Penunjang Medis (Lab / Radiologi / Rehab Medik) ---
+        '/penunjang/api' => ['roles' => ['PENUNJANG_MEDIS'], 'methods' => ['GET', 'HEAD', 'POST']],
+        '/penunjang'     => ['roles' => ['PENUNJANG_MEDIS'], 'methods' => ['GET', 'HEAD']],
 
         // --- Titik 2A: PERAWAT ---
         '/perawat/api'  => ['roles' => ['PERAWAT'], 'methods' => ['GET', 'HEAD', 'POST']],
@@ -218,6 +229,10 @@ class AccessPolicy extends BaseConfig
             'APOTEKER' => [
                 ['type' => 'section', 'label' => 'Instalasi Farmasi'],
                 ['type' => 'link', 'key' => 'pharmacy_dispense', 'label' => 'Telaah & Dispensing FEFO', 'url' => 'farmasi', 'icon' => 'pill'],
+            ],
+            'PENUNJANG_MEDIS' => [
+                ['type' => 'section', 'label' => 'Penunjang Medis'],
+                ['type' => 'link', 'key' => 'penunjang_queue', 'label' => 'Lab, Radiologi & Rehab', 'url' => 'penunjang', 'icon' => 'activity'],
             ],
             'ADMIN_KFT' => [
                 ['type' => 'section', 'label' => 'Master KFT & CDSS'],

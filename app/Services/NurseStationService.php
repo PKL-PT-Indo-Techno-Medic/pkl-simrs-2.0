@@ -2,10 +2,12 @@
 
 namespace App\Services;
 
+use App\Services\Clinical\ClinicalStateMachine;
 use CodeIgniter\Database\BaseConnection;
 use Config\Database;
 use DateTimeImmutable;
 use DateTimeZone;
+use DomainException;
 use Throwable;
 
 class NurseStationService
@@ -179,9 +181,15 @@ class NurseStationService
         $ageInfo = $this->computeAgeInfo($row['tgl_lahir'] ?? null, $now);
 
         $asesmen = $this->db->table('asesmen_perawat')->where('episode_id', $episodeId)->get()->getRowArray();
+        $lanjutan = null;
         if ($asesmen) {
             $asesmen['is_locked'] = $this->toBool($asesmen['is_locked'] ?? false);
             $asesmen['evaluasi_ttv'] = json_decode((string) ($asesmen['evaluasi_ttv_json'] ?? '[]'), true) ?: [];
+            if ($this->db->tableExists('asesmen_keperawatan_lanjutan')) {
+                $lanjutan = $this->db->table('asesmen_keperawatan_lanjutan')
+                    ->where('asesmen_id', (int) $asesmen['asesmen_id'])
+                    ->get()->getRowArray();
+            }
         }
 
         $alergi = $this->db->table('pasien_alergi pa')
@@ -228,6 +236,7 @@ class NurseStationService
             'data'        => [
                 'episode'         => $row,
                 'asesmen'         => $asesmen ?: null,
+                'asesmen_lanjut'  => $lanjutan ?: null,
                 'alergi'          => $alergi,
                 'history'         => $history,
                 'addendums'       => $addendums,
@@ -249,7 +258,7 @@ class NurseStationService
         }
 
         $row = $ep['data'];
-        if (! in_array($row['status_episode'], ['MENUNGGU_PERAWAT', 'ASESMEN_PERAWAT', 'TIDAK_HADIR'], true)) {
+        if (! ClinicalStateMachine::canTransition((string) $row['status_episode'], 'ASESMEN_PERAWAT')) {
             return ['ok' => false, 'http_status' => 422, 'message' => "Episode berstatus {$row['status_episode']} tidak dapat dipanggil."];
         }
 
@@ -490,7 +499,7 @@ class NurseStationService
         }
 
         $row = $ep['data'];
-        if (! in_array($row['status_episode'], ['ASESMEN_PERAWAT', 'MENUNGGU_PERAWAT'], true)) {
+        if (! ClinicalStateMachine::canTransition((string) $row['status_episode'], 'SIAP_DOKTER')) {
             return ['ok' => false, 'http_status' => 422, 'message' => "Status episode {$row['status_episode']} tidak dapat dikunci asesmennya."];
         }
 
@@ -584,7 +593,47 @@ class NurseStationService
             $this->db->table('asesmen_perawat')->insert($asesmenData);
             $asesmenId = (int) $this->db->insertID();
 
+            // Simpan pengkajian keperawatan lanjutan (Morse Fall, Nyeri, Psikologis, Fungsional, LK/LILA, PPI)
+            if ($this->db->tableExists('asesmen_keperawatan_lanjutan')) {
+                $skorJatuh = max(0, min(125, (int) ($payload['skor_risiko_jatuh'] ?? 0)));
+                $katJatuh  = $skorJatuh >= 45 ? 'TINGGI' : ($skorJatuh >= 25 ? 'SEDANG' : 'RENDAH');
+                if (! empty($payload['kategori_risiko_jatuh']) && in_array(strtoupper((string) $payload['kategori_risiko_jatuh']), ['RENDAH', 'SEDANG', 'TINGGI'], true) && ! isset($payload['skor_risiko_jatuh'])) {
+                    $katJatuh = strtoupper((string) $payload['kategori_risiko_jatuh']);
+                }
+                $skorNyeri = max(0, min(10, (int) ($payload['skala_nyeri'] ?? ($payload['skor_nyeri'] ?? 0))));
+                $psiAllowed = ['TENANG', 'CEMAS', 'TAKUT', 'MARAH', 'SEDIH', 'LAINNYA'];
+                $psi = strtoupper(trim((string) ($payload['status_psikologis'] ?? 'TENANG')));
+                if (! in_array($psi, $psiAllowed, true)) {
+                    $psi = 'TENANG';
+                }
+                $fungAllowed = ['MANDIRI', 'PERLU_BANTUAN', 'KETERGANTUNGAN_TOTAL'];
+                $fung = strtoupper(trim((string) ($payload['status_fungsional'] ?? 'MANDIRI')));
+                if (! in_array($fung, $fungAllowed, true)) {
+                    $fung = 'MANDIRI';
+                }
+                $ppiAllowed = ['STANDAR', 'DROPLET', 'AIRBORNE', 'KONTAK'];
+                $ppi = strtoupper(trim((string) ($payload['kewaspadaan_ppi'] ?? '')));
+                if (! in_array($ppi, $ppiAllowed, true)) {
+                    $sv = (new VisualScreeningService())->findByRegistrationId((int) $row['kunjungan_id']);
+                    $ppi = ($sv && ! empty($sv['perlu_isolasi_ppi'])) ? 'DROPLET' : 'STANDAR';
+                }
+                $this->db->table('asesmen_keperawatan_lanjutan')->insert([
+                    'asesmen_id'            => $asesmenId,
+                    'skor_risiko_jatuh'     => $skorJatuh,
+                    'kategori_risiko_jatuh' => $katJatuh,
+                    'skor_nyeri'            => $skorNyeri,
+                    'lokasi_nyeri'          => trim((string) ($payload['lokasi_nyeri'] ?? '')) ?: null,
+                    'status_psikologis'     => $psi,
+                    'status_fungsional'     => $fung,
+                    'lingkar_kepala_cm'     => isset($payload['lingkar_kepala_cm']) && $payload['lingkar_kepala_cm'] !== '' ? (float) $payload['lingkar_kepala_cm'] : null,
+                    'lingkar_lengan_cm'     => isset($payload['lingkar_lengan_cm']) && $payload['lingkar_lengan_cm'] !== '' ? (float) $payload['lingkar_lengan_cm'] : null,
+                    'kewaspadaan_ppi'       => $ppi,
+                    'catatan_keperawatan'   => trim((string) ($payload['catatan_keperawatan'] ?? '')) ?: null,
+                ]);
+            }
+
             $from = (string) $row['status_episode'];
+            ClinicalStateMachine::assertTransition($from, 'SIAP_DOKTER');
             $this->db->table('episode_poli')->where('episode_id', $episodeId)->update([
                 'status_episode' => 'SIAP_DOKTER',
             ]);
@@ -634,7 +683,7 @@ class NurseStationService
         }
 
         $row = $ep['data'];
-        if (in_array($row['status_episode'], ['ESKALASI_IGD', 'SELESAI_PERIKSA'], true)) {
+        if (! ClinicalStateMachine::canTransition((string) $row['status_episode'], 'ESKALASI_IGD')) {
             return ['ok' => false, 'http_status' => 409, 'message' => "Episode sudah berada pada status terminal {$row['status_episode']}."];
         }
 

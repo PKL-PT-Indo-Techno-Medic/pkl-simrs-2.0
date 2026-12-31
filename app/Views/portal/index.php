@@ -43,6 +43,13 @@ $isPasienRole = strtoupper((string) ($currentUser['kode_role'] ?? '')) === 'PASI
             </div>
 
             <div id="slotsGrid" class="stats-grid patient-card-grid"></div>
+
+            <?php if ($isPasienRole): ?>
+                <div class="card patient-card-pad" style="margin-top:16px;">
+                    <h4 style="margin:0 0 8px;">Surat Rencana Kontrol (SKDP) Aktif Anda</h4>
+                    <div id="skdpPatientBox" style="font-size:13px;color:#475569;">Memuat jadwal kontrol...</div>
+                </div>
+            <?php endif; ?>
         </div>
 
         <div class="card patient-card-pad patient-priority-1 patient-sticky-panel">
@@ -309,5 +316,21 @@ window.bookSlot = async (btnEl, jadwalId) => {
 
 syncDateLimit();
 loadSlots();
+<?php if ($isPasienRole): ?>
+(async () => {
+    try {
+        const req = await SimrsAjax.request('<?= base_url('api/e-pasien/skdp') ?>');
+        const rows = req.json?.data || [];
+        document.getElementById('skdpPatientBox').innerHTML = rows.length
+            ? rows.map(s => `<div style="padding:8px;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <div><strong>${esc(s.no_skdp_lokal)}</strong> — ${esc(s.nama_poli)} (${esc(s.nama_dokter)})<div style="font-size:12px;">Tgl Kontrol: <strong>${esc(s.tgl_rencana_kontrol)}</strong> | ${esc(s.alasan_kontrol)}</div></div>
+                <a href="<?= base_url('cetak/skdp') ?>/${Number(s.skdp_id)}" target="_blank" class="btn btn-outline btn-sm">Cetak SKDP</a>
+            </div>`).join('')
+            : 'Belum ada surat rencana kontrol (SKDP) aktif.';
+    } catch (_) {
+        document.getElementById('skdpPatientBox').textContent = 'Gagal memuat SKDP.';
+    }
+})();
+<?php endif; ?>
 </script>
 <?= $this->endSection() ?>

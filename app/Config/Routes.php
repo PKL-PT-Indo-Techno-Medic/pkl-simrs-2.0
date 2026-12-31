@@ -132,6 +132,8 @@ $routes->group('api/loket', static function (RouteCollection $routes) {
     $routes->post('skrining-visual', 'Api\VisualScreeningApiController::save');
     $routes->get('skrining-visual/(:num)', 'Api\VisualScreeningApiController::show/$1');
 });
+$routes->get('api/admisi/tppri', 'Api\TppriApiController::index');
+$routes->patch('api/admisi/tppri/(:num)', 'Api\TppriApiController::updateStatus/$1');
 
 // Manajemen Pasien (EKSKLUSIF ADMISI)
 $routes->get('pasien', 'PasienPageController::index');
@@ -160,6 +162,7 @@ $routes->get('e-pasien/dashboard', 'DashboardController::index');
 $routes->get('e-pasien', 'PortalController::index');
 $routes->get('e-pasien/status', 'PortalController::status');
 $routes->get('api/e-pasien/tiket-aktif', 'Api\EPasienTicketController::activeTicket');
+$routes->get('api/e-pasien/skdp', 'Api\EPasienSkdpApiController::index');
 $routes->group('api/portal', static function (RouteCollection $routes) {
     $routes->get('slots', 'Api\PortalApiController::slots');
     $routes->post('booking', 'Api\PortalApiController::booking');
@@ -216,7 +219,29 @@ $routes->group('dokter/api', static function (RouteCollection $routes) {
     $routes->get('icd10/search', 'Api\Doctor\DoctorWorkspaceApiController::searchIcd10');
     $routes->get('tarif/search', 'Api\Doctor\DoctorWorkspaceApiController::searchTarif');
     $routes->get('obat/search', 'Api\Doctor\DoctorWorkspaceApiController::searchObat');
+    // Ekstensi Non-Linier: Template SOAP, Penunjang, Konsul Internal, SPRI & SKDP
+    $routes->get('templates', 'Api\Doctor\DoctorWorkspaceApiController::listTemplates');
+    $routes->post('templates', 'Api\Doctor\DoctorWorkspaceApiController::saveTemplate');
+    $routes->get('penunjang/catalog', 'Api\Doctor\DoctorWorkspaceApiController::listPenunjangCatalog');
+    $routes->post('episodes/(:num)/penunjang', 'Api\Doctor\DoctorWorkspaceApiController::createPenunjangOrder/$1');
+    $routes->post('episodes/(:num)/konsul', 'Api\Doctor\DoctorWorkspaceApiController::createKonsulInternal/$1');
+    $routes->post('konsul/(:num)/answer', 'Api\Doctor\DoctorWorkspaceApiController::answerKonsulInternal/$1');
+    $routes->post('episodes/(:num)/spri', 'Api\Doctor\DoctorWorkspaceApiController::issueSpri/$1');
+    $routes->post('episodes/(:num)/skdp', 'Api\Doctor\DoctorWorkspaceApiController::issueSkdp/$1');
+    $routes->get('meta/polis-dokters', 'Api\Doctor\DoctorWorkspaceApiController::metaPolisDokters');
 });
+
+// === ROLE PENUNJANG_MEDIS (LAB, RADIOLOGI & REHAB MEDIK) ===
+$routes->get('penunjang', 'Klinis\PenunjangController::index');
+$routes->group('penunjang/api', static function (RouteCollection $routes) {
+    $routes->get('queue', 'Api\Penunjang\PenunjangApiController::queue');
+    $routes->get('orders/(:num)', 'Api\Penunjang\PenunjangApiController::detail/$1');
+    $routes->post('orders/(:num)/accept', 'Api\Penunjang\PenunjangApiController::accept/$1');
+    $routes->post('orders/(:num)/validate', 'Api\Penunjang\PenunjangApiController::validateOrder/$1');
+});
+
+$routes->get('cetak/skdp/(:num)', 'Klinis\PenunjangController::printSkdp/$1');
+$routes->get('cetak/spri/(:num)', 'Klinis\PenunjangController::printSpri/$1');
 
 $routes->get('farmasi', 'Klinis\PharmacyController::index');
 $routes->group('farmasi/api', static function (RouteCollection $routes) {

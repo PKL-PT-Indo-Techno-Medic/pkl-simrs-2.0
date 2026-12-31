@@ -332,6 +332,22 @@
     </div>
     </div>
 </div>
+
+<!-- Sub-Panel Antrean TPPRI (SPRI Masuk dari Poli) -->
+<div class="card card-panel" style="margin-top:18px;">
+    <div class="card-header-blue">
+        <span>Antrean TPPRI — SPRI Rawat Inap Masuk</span>
+        <button type="button" class="btn btn-sm" style="background:#ffffff;color:#1e88e5;" onclick="loadTppriQueue()">Segarkan TPPRI</button>
+    </div>
+    <div class="card-panel-body">
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>No. SPRI</th><th>Pasien</th><th>Poli Asal / DPJP</th><th>Ruang Target</th><th>Status TPPRI</th><th>Aksi</th></tr></thead>
+                <tbody id="tppriBody"><tr><td colspan="6" style="text-align:center;color:#64748b;">Memuat antrean TPPRI...</td></tr></tbody>
+            </table>
+        </div>
+    </div>
+</div>
 <?= $this->endSection() ?>
 
 <?= $this->section('scripts') ?>
@@ -729,5 +745,37 @@ async function submitSkriningVisual(confirmOverride = false, autoFromSubmit = fa
 }
 
 document.getElementById('btnSimpanSkrining')?.addEventListener('click', () => submitSkriningVisual(false, false));
+
+const TPPRI_API = '<?= base_url('api/admisi/tppri') ?>';
+window.loadTppriQueue = async () => {
+    try {
+        const res = await SimrsAdmin.apiRequest(TPPRI_API);
+        const rows = res.data || [];
+        document.getElementById('tppriBody').innerHTML = rows.length === 0
+            ? '<tr><td colspan="6" style="text-align:center;color:#64748b;">Belum ada SPRI masuk.</td></tr>'
+            : rows.map(s => `
+                <tr>
+                    <td><strong>${esc(s.no_spri_lokal)}</strong><div><a href="<?= base_url('cetak/spri') ?>/${Number(s.spri_id)}" target="_blank" style="font-size:11.5px;">Cetak A5</a></div></td>
+                    <td>${esc(s.nama_lengkap)}<div style="font-size:11.5px;color:#64748b;">${esc(s.no_rm)} | ${esc(s.nama_penjamin)}</div></td>
+                    <td>${esc(s.nama_poli)}<div style="font-size:11.5px;color:#64748b;">${esc(s.nama_dokter)}</div></td>
+                    <td><span class="badge badge-info">${esc(s.ruang_target)}</span></td>
+                    <td><span class="badge ${s.status_tppri === 'MASUK_RANAP' ? 'badge-success' : 'badge-warning'}">${esc(s.status_tppri)}</span></td>
+                    <td>
+                        <select class="select" style="font-size:11.5px;padding:4px;" onchange="updateTppri(${Number(s.spri_id)}, this.value)">
+                            ${['MENUNGGU_TPPRI','KAMAR_DIALOKASIKAN','MASUK_RANAP','BATAL'].map(st => `<option value="${st}" ${s.status_tppri === st ? 'selected' : ''}>${st}</option>`).join('')}
+                        </select>
+                    </td>
+                </tr>
+            `).join('');
+    } catch (e) { console.error(e); }
+};
+window.updateTppri = async (spriId, status) => {
+    try {
+        const res = await SimrsAdmin.apiRequest(`${TPPRI_API}/${spriId}`, { method: 'PATCH', body: { status_tppri: status } });
+        SimrsAdmin.toast(res.message);
+        loadTppriQueue();
+    } catch (e) { SimrsAdmin.toast(e.message, 'error'); }
+};
+loadTppriQueue();
 </script>
 <?= $this->endSection() ?>

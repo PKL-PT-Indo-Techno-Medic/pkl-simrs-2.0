@@ -30,7 +30,7 @@ class PharmacyDispensingService
     {
         $builder = $this->db->table('farmasi_dispensing fd')
             ->select(
-                'fd.*, ro.no_resep, ro.versi_ke, ro.status_order, ro.no_antrean_farmasi, ro.episode_id, '
+                'fd.*, ro.no_resep, ro.versi_ke, ro.status_order, ro.no_antrean_farmasi, ro.episode_id, ro.tipe_antrean_bpjs, ro.is_kronis_prb, '
                 . 'r.kode_booking, r.no_rawat, ps.no_rm, ps.nama_lengkap, pl.nama_poli, d.nama_dokter'
             )
             ->join('resep_order ro', 'ro.resep_id = fd.resep_id', 'inner')
@@ -54,7 +54,7 @@ class PharmacyDispensingService
     {
         $disp = $this->db->table('farmasi_dispensing fd')
             ->select(
-                'fd.*, ro.no_resep, ro.versi_ke, ro.status_order, ro.no_antrean_farmasi, ro.episode_id, '
+                'fd.*, ro.no_resep, ro.versi_ke, ro.status_order, ro.no_antrean_farmasi, ro.episode_id, ro.tipe_antrean_bpjs, ro.is_kronis_prb, '
                 . 'r.id AS kunjungan_id, r.kode_booking, r.no_rawat, ps.no_rm, ps.nama_lengkap, ps.tgl_lahir, '
                 . 'pl.nama_poli, d.nama_dokter, pj.tipe_penjamin'
             )
@@ -81,6 +81,16 @@ class PharmacyDispensingService
             ->getResultArray();
 
         foreach ($items as &$it) {
+            if ($this->db->tableExists('resep_racikan_komposisi') && ($it['jenis_item'] ?? '') === 'RACIKAN') {
+                $it['komposisi'] = $this->db->table('resep_racikan_komposisi rrk')
+                    ->select('rrk.*, mo.nama_dagang, mo.satuan, mo.harga_jual')
+                    ->join('master_obat mo', 'mo.obat_id = rrk.obat_id', 'inner')
+                    ->where('rrk.item_id', (int) $it['item_id'])
+                    ->orderBy('rrk.obat_id', 'ASC')
+                    ->get()->getResultArray();
+            } else {
+                $it['komposisi'] = [];
+            }
             $stokRow = $this->db->table('obat_stok_batch')
                 ->select('COALESCE(SUM(stok_fisik - stok_terkunci), 0) AS tersedia', false)
                 ->where('obat_id', (int) $it['obat_id'])
@@ -194,8 +204,33 @@ class PharmacyDispensingService
             return ['ok' => false, 'http_status' => 422, 'message' => "Status {$disp['status_dispensing']} tidak dapat disiapkan FEFO."];
         }
 
-        // 1. Pengurutan deterministik obat_id ASC anti-deadlock
-        usort($items, static fn ($a, $b) => ((int) $a['obat_id']) <=> ((int) $b['obat_id']));
+        // 1. Expand item racikan menjadi daftar kebutuhan bahan baku, urut deterministik obat_id ASC anti-deadlock
+        $allocTargets = [];
+        foreach ($items as $it) {
+            if (($it['jenis_item'] ?? '') === 'RACIKAN' && ! empty($it['komposisi'])) {
+                foreach ($it['komposisi'] as $k) {
+                    $allocTargets[] = [
+                        'item_id'     => (int) $it['item_id'],
+                        'obat_id'     => (int) $k['obat_id'],
+                        'qty_diminta' => max(1, (int) ceil((float) $k['total_qty_obat'])),
+                        'nama_dagang' => (string) ($k['nama_dagang'] ?? 'Bahan Racikan'),
+                        'satuan'      => (string) ($k['satuan'] ?? 'unit'),
+                        'harga_jual'  => (float) ($k['harga_jual'] ?? 0),
+                    ];
+                }
+            } else {
+                $allocTargets[] = [
+                    'item_id'     => (int) $it['item_id'],
+                    'obat_id'     => (int) $it['obat_id'],
+                    'qty_diminta' => (int) $it['qty_diminta'],
+                    'nama_dagang' => (string) ($it['nama_dagang'] ?? 'Obat'),
+                    'satuan'      => (string) ($it['satuan'] ?? 'unit'),
+                    'harga_jual'  => (float) ($it['harga_jual'] ?? 0),
+                ];
+            }
+        }
+        usort($allocTargets, static fn ($a, $b) => ((int) $a['obat_id']) <=> ((int) $b['obat_id']));
+        $items = $allocTargets;
 
         $now       = new DateTimeImmutable('now', $this->tz);
         $nowSql    = $now->format('Y-m-d H:i:s');
@@ -429,6 +464,10 @@ class PharmacyDispensingService
                 ]);
 
                 $harga = (float) $d['harga_snapshot'];
+                $itemRow = $this->db->table('resep_order_item')->select('qty_hari_7, qty_hari_23')->where('item_id', (int) $d['resep_item_id'])->get()->getRowArray();
+                $kronisTag = ($itemRow && (float) ($itemRow['qty_hari_23'] ?? 0) > 0)
+                    ? ' [KLAIM_KRONIS_23: 7+' . (int) $itemRow['qty_hari_23'] . ' hr]'
+                    : '';
                 $this->db->table('billing_charges_draft')->insert([
                     'kunjungan_id'   => (int) $disp['kunjungan_id'],
                     'episode_id'     => (int) $disp['episode_id'],
@@ -436,7 +475,7 @@ class PharmacyDispensingService
                     'ref_id'         => (int) $d['disp_detail_id'],
                     'tarif_id'       => null,
                     'jenis_penjamin' => $disp['tipe_penjamin'] ?? 'UMUM',
-                    'deskripsi'      => 'Obat: ' . $d['nama_dagang'] . ' (' . ($d['no_batch'] ?? '-') . ')',
+                    'deskripsi'      => 'Obat: ' . $d['nama_dagang'] . ' (' . ($d['no_batch'] ?? '-') . ')' . $kronisTag,
                     'qty'            => $qtyLock,
                     'harga_satuan'   => $harga,
                     'subtotal'       => $harga * $qtyLock,

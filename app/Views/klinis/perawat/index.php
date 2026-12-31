@@ -136,8 +136,16 @@
 
                 <div class="form-grid">
                     <div class="form-field full"><label for="keluhan_utama">Keluhan Utama</label><input type="text" id="keluhan_utama" class="input"></div>
-                    <div class="form-field"><label for="skala_nyeri">Skala Nyeri (0-10)</label><input type="number" id="skala_nyeri" class="input" min="0" max="10" value="0"></div>
-                    <div class="form-field"><label for="risiko_jatuh">Risiko Jatuh</label><select id="risiko_jatuh" class="select"><option value="RENDAH">RENDAH</option><option value="SEDANG">SEDANG</option><option value="TINGGI">TINGGI</option></select></div>
+                    <div class="form-field"><label for="skala_nyeri">Skor Nyeri NRS (0-10)</label><input type="number" id="skala_nyeri" class="input" min="0" max="10" value="0"></div>
+                    <div class="form-field"><label for="lokasi_nyeri">Lokasi Nyeri (Opsional)</label><input type="text" id="lokasi_nyeri" class="input" placeholder="Misal: Epigastrium, Kepala"></div>
+                    <div class="form-field"><label for="skor_risiko_jatuh">Skor Morse Fall (0-125)</label><input type="number" id="skor_risiko_jatuh" class="input" min="0" max="125" value="0" oninput="syncMorseKategori()"></div>
+                    <div class="form-field"><label for="risiko_jatuh">Kategori Risiko Jatuh</label><select id="risiko_jatuh" class="select"><option value="RENDAH">RENDAH (0-24)</option><option value="SEDANG">SEDANG (25-44)</option><option value="TINGGI">TINGGI (&ge;45)</option></select></div>
+                    <div class="form-field"><label for="status_psikologis">Status Psikologis</label><select id="status_psikologis" class="select"><option value="TENANG">TENANG</option><option value="CEMAS">CEMAS</option><option value="TAKUT">TAKUT</option><option value="MARAH">MARAH</option><option value="SEDIH">SEDIH</option><option value="LAINNYA">LAINNYA</option></select></div>
+                    <div class="form-field"><label for="status_fungsional">Status Fungsional</label><select id="status_fungsional" class="select"><option value="MANDIRI">MANDIRI</option><option value="PERLU_BANTUAN">PERLU_BANTUAN</option><option value="KETERGANTUNGAN_TOTAL">KETERGANTUNGAN_TOTAL</option></select></div>
+                    <div class="form-field"><label for="lingkar_kepala_cm">Lingkar Kepala (cm - Anak)</label><input type="number" id="lingkar_kepala_cm" class="input" step="0.1" min="0"></div>
+                    <div class="form-field"><label for="lingkar_lengan_cm">LILA (cm - Gizi/Bumil)</label><input type="number" id="lingkar_lengan_cm" class="input" step="0.1" min="0"></div>
+                    <div class="form-field"><label for="kewaspadaan_ppi">Kewaspadaan Isolasi PPI</label><select id="kewaspadaan_ppi" class="select"><option value="STANDAR">STANDAR</option><option value="DROPLET">DROPLET</option><option value="AIRBORNE">AIRBORNE</option><option value="KONTAK">KONTAK</option></select></div>
+                    <div class="form-field"><label for="catatan_keperawatan">Catatan Keperawatan Lanjutan</label><input type="text" id="catatan_keperawatan" class="input" placeholder="Opsional..."></div>
                 </div>
 
                 <!-- Konfirmasi Alergi Eksplisit -->
@@ -383,6 +391,19 @@ window.openEpisode = async (id) => {
         document.getElementById('ttvOverallBadge').textContent = as.status_ttv_keseluruhan || '-';
     }
 
+    const asl = d.asesmen_lanjut || null;
+    if (asl) {
+        ['lokasi_nyeri','skor_risiko_jatuh','status_psikologis','status_fungsional','lingkar_kepala_cm','lingkar_lengan_cm','kewaspadaan_ppi','catatan_keperawatan'].forEach(f => {
+            const el = document.getElementById(f);
+            if (el && asl[f] !== null && asl[f] !== undefined) {
+                el.value = String(asl[f]).replace(',', '.');
+            }
+        });
+    } else if (sv && sv.perlu_isolasi_ppi) {
+        const ppiEl = document.getElementById('kewaspadaan_ppi');
+        if (ppiEl) ppiEl.value = 'DROPLET';
+    }
+
     const isLocked = !!(as && as.is_locked);
     form.querySelectorAll('input, select, button[type="submit"]').forEach(el => { el.disabled = isLocked; });
     document.getElementById('addendumSection').style.display = isLocked ? 'block' : 'none';
@@ -405,6 +426,13 @@ window.openEpisode = async (id) => {
 function toggleAllergyBox() {
     const val = document.getElementById('status_konfirmasi_alergi').value;
     document.getElementById('allergyInputBox').style.display = val === 'ADA_ALERGI' ? 'block' : 'none';
+}
+
+function syncMorseKategori() {
+    const skor = Number(document.getElementById('skor_risiko_jatuh').value || 0);
+    const sel = document.getElementById('risiko_jatuh');
+    if (!sel) return;
+    sel.value = skor >= 45 ? 'TINGGI' : (skor >= 25 ? 'SEDANG' : 'RENDAH');
 }
 
 window.searchZatAktif = async () => {
@@ -482,7 +510,15 @@ document.getElementById('ttvForm').addEventListener('submit', async (e) => {
                 tb_cm: document.getElementById('tb_cm').value,
                 keluhan_utama: document.getElementById('keluhan_utama').value,
                 skala_nyeri: document.getElementById('skala_nyeri').value,
+                lokasi_nyeri: document.getElementById('lokasi_nyeri').value,
+                skor_risiko_jatuh: document.getElementById('skor_risiko_jatuh').value,
                 risiko_jatuh: document.getElementById('risiko_jatuh').value,
+                status_psikologis: document.getElementById('status_psikologis').value,
+                status_fungsional: document.getElementById('status_fungsional').value,
+                lingkar_kepala_cm: document.getElementById('lingkar_kepala_cm').value,
+                lingkar_lengan_cm: document.getElementById('lingkar_lengan_cm').value,
+                kewaspadaan_ppi: document.getElementById('kewaspadaan_ppi').value,
+                catatan_keperawatan: document.getElementById('catatan_keperawatan').value,
                 status_konfirmasi_alergi: document.getElementById('status_konfirmasi_alergi').value,
                 status_hamil: document.getElementById('status_hamil').value,
                 status_menyusui: document.getElementById('status_menyusui').value,
