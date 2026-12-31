@@ -242,6 +242,7 @@
 <?= $this->endSection() ?>
 
 <?= $this->section('scripts') ?>
+<script src="<?= base_url('assets/js/simrs-ttv-sync.js?v=1') ?>"></script>
 <script>
 const BASE_API = '<?= base_url('dokter/api') ?>';
 const esc = SimrsAdmin.escapeHtml;
@@ -718,10 +719,20 @@ function renderPenunjangAndBranching(d) {
     ).join('') || '<span style="color:#64748b;">Belum ada SKDP diterbitkan.</span>';
 }
 
+const docTtvCopyMap = new Map();
 function renderLongitudinalRme(d) {
-    document.getElementById('longTtvBox').innerHTML = (d.longitudinal_ttv || []).map(t =>
-        `<div style="padding:3px 0;border-bottom:1px dashed #e2e8f0;">${esc(t.created_at)} (${esc(t.nama_poli)}): TD ${esc(t.sistol)}/${esc(t.diastol)}, Nadi ${esc(t.nadi)}, Suhu ${esc(t.suhu)}°C, SpO2 ${esc(t.spo2)}%, IMT ${esc(t.imt || '-')}</div>`
-    ).join('') || 'Belum ada tren TTV.';
+    docTtvCopyMap.clear();
+    document.getElementById('longTtvBox').innerHTML = (d.longitudinal_ttv || []).map((t, idx) => {
+        const key = Number(t.ttv_id || (idx + 1));
+        if (t.copy_text) docTtvCopyMap.set(key, String(t.copy_text));
+        const extra = t.posisi_td
+            ? ` (${esc(t.posisi_td)}), RR ${esc(t.rr_per_menit ?? '-')}, GCS ${esc(t.gcs_total ?? '-')}, AVPU ${esc(t.kesadaran_avpu ?? '-')}`
+            : '';
+        const copyBtn = t.copy_text
+            ? ` <button type="button" class="btn btn-outline btn-sm" style="font-size:10.5px;padding:2px 7px;margin-left:6px;" onclick="window.SimrsTtvSync && window.SimrsTtvSync.copyRecordText(docTtvCopyMap.get(${key}) || '', this)">Salin</button>`
+            : '';
+        return `<div style="padding:4px 0;border-bottom:1px dashed #e2e8f0;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;"><span>${esc(t.created_at)} (${esc(t.nama_poli)}): TD ${esc(t.sistol)}/${esc(t.diastol)}${extra}, Nadi ${esc(t.nadi)}, Suhu ${esc(t.suhu)}°C, SpO2 ${esc(t.spo2)}%, IMT ${esc(t.imt || '-')}</span>${copyBtn}</div>`;
+    }).join('') || 'Belum ada tren TTV.';
     document.getElementById('longPenunjangBox').innerHTML = (d.longitudinal_penunjang || []).map(p =>
         `<div style="padding:3px 0;border-bottom:1px dashed #e2e8f0;">[${esc(p.unit_penunjang)}] <strong>${esc(p.nama_pemeriksaan)}</strong>: ${esc(p.hasil_nilai)} (${esc(p.flag_abnormal)})</div>`
     ).join('') || 'Belum ada hasil penunjang tervalidasi.';

@@ -176,4 +176,44 @@
         </button>
     </div>
     <div id="svFeedback" style="margin-top:8px;font-size:12.5px;display:none;line-height:1.45;"></div>
+
+    <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border, #e2e8f0);">
+        <h4 style="margin:0 0 8px;font-size:14px;font-weight:700;color:#0f172a;">Indikasi Awal Kunjungan (Sinkron ke Perawat &amp; Riwayat TTV)</h4>
+        <div class="form-grid" style="gap:10px;">
+            <div class="form-field full" style="margin-bottom:0;">
+                <label for="indKeluhanAwal">Indikasi / Keluhan Awal</label>
+                <input type="text" id="indKeluhanAwal" class="input" maxlength="255" placeholder="Misal: Demam 3 hari, nyeri perut kanan bawah, kontrol hipertensi">
+            </div>
+            <div class="form-field" style="margin-bottom:0;">
+                <label for="indKategori">Kategori Indikasi</label>
+                <select id="indKategori" class="select">
+                    <option value="REGULER">Reguler</option>
+                    <option value="GAWAT_DARURAT">Gawat Darurat</option>
+                    <option value="IBU_HAMIL">Ibu Hamil</option>
+                    <option value="PENYAKIT_MENULAR">Penyakit Menular</option>
+                    <option value="LANSIA_KURSI_RODA">Lansia / Kursi Roda</option>
+                    <option value="NYERI_HEBAT">Nyeri Hebat</option>
+                </select>
+            </div>
+            <div class="form-field" style="margin-bottom:0;">
+                <label for="indKondisiDatang">Kondisi Datang</label>
+                <select id="indKondisiDatang" class="select">
+                    <option value="JALAN_SENDIRI">Jalan Sendiri</option>
+                    <option value="KURSI_RODA">Kursi Roda</option>
+                    <option value="BRANKAR">Brankar</option>
+                    <option value="DIGENDONG">Digendong</option>
+                </select>
+            </div>
+            <div class="form-field full" style="margin-bottom:0;">
+                <label for="indCatatanAdmisi">Catatan Tambahan Admisi (Opsional)</label>
+                <input type="text" id="indCatatanAdmisi" class="input" maxlength="255" placeholder="Misal: Diantar keluarga, perlu bantuan naik kursi roda">
+            </div>
+        </div>
+        <div style="margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="btnSimpanIndikasi" class="btn btn-primary btn-sm" style="min-height:36px;padding:0 14px;">
+                Simpan Indikasi
+            </button>
+            <span id="indFeedback" style="font-size:12px;display:none;"></span>
+        </div>
+    </div>
 </div>

@@ -229,6 +229,7 @@ class NurseStationService
         $row['can_rollback']  = $this->canRollback($row, $now);
 
         $skriningVisual = (new VisualScreeningService())->findByRegistrationId((int) $row['kunjungan_id']);
+        $admisiIndikasi = (new \App\Services\Clinical\TtvHistoryService())->getAdmisiIndikasi((int) $row['kunjungan_id']);
 
         return [
             'ok'          => true,
@@ -241,6 +242,7 @@ class NurseStationService
                 'history'         => $history,
                 'addendums'       => $addendums,
                 'skrining_visual' => $skriningVisual,
+                'admisi_indikasi' => $admisiIndikasi,
             ],
         ];
     }
@@ -592,6 +594,42 @@ class NurseStationService
 
             $this->db->table('asesmen_perawat')->insert($asesmenData);
             $asesmenId = (int) $this->db->insertID();
+
+            // Rekam snapshot kronologis IMMUTABLE ke ttv_riwayat_log secara atomik (PMK 24/2022)
+            if ($this->db->tableExists('ttv_riwayat_log')) {
+                (new \App\Services\Clinical\TtvHistoryService())->recordValidatedTtv([
+                    'pasien_id'          => (int) $row['pasien_id'],
+                    'registrasi_id'      => (int) $row['kunjungan_id'],
+                    'episode_id'         => $episodeId,
+                    'asesmen_id'         => $asesmenId,
+                    'td_sistolik'        => $payload['td_sistolik'] ?? $payload['sistol'],
+                    'td_diastolik'       => $payload['td_diastolik'] ?? $payload['diastol'],
+                    'posisi_td'          => $payload['posisi_td'] ?? 'DUDUK',
+                    'nadi_bpm'           => $payload['nadi_bpm'] ?? $payload['nadi'],
+                    'irama_nadi'         => $payload['irama_nadi'] ?? 'TERATUR',
+                    'kekuatan_nadi'      => $payload['kekuatan_nadi'] ?? 'KUAT',
+                    'rr_per_menit'       => $payload['rr_per_menit'] ?? $payload['rr'],
+                    'suhu_c'             => $payload['suhu_c'] ?? $payload['suhu'],
+                    'lokasi_suhu'        => $payload['lokasi_suhu'] ?? 'AKSILA',
+                    'spo2_persen'        => $payload['spo2_persen'] ?? $payload['spo2'],
+                    'status_oksigen'     => $payload['status_oksigen'] ?? 'UDARA_RUANGAN',
+                    'o2_flow_lpm'        => $payload['o2_flow_lpm'] ?? null,
+                    'bb_kg'              => $payload['bb_kg'] ?? null,
+                    'tb_cm'              => $payload['tb_cm'] ?? null,
+                    'skor_nyeri'         => $payload['skor_nyeri'] ?? ($payload['skala_nyeri'] ?? 0),
+                    'metode_nyeri'       => $payload['metode_nyeri'] ?? 'NRS',
+                    'lokasi_nyeri'       => $payload['lokasi_nyeri'] ?? null,
+                    'kesadaran_avpu'     => $payload['kesadaran_avpu'] ?? 'ALERT',
+                    'gcs_e'              => $payload['gcs_e'] ?? 4,
+                    'gcs_v'              => $payload['gcs_v'] ?? 5,
+                    'gcs_m'              => $payload['gcs_m'] ?? 6,
+                    'lingkar_kepala_cm'  => $payload['lingkar_kepala_cm'] ?? null,
+                    'lingkar_lengan_cm'  => $payload['lingkar_lengan_cm'] ?? null,
+                    'unit_layanan'       => $row['nama_poli'] ?? 'Poliklinik Rawat Jalan',
+                    'catatan_kondisi'    => $payload['catatan_kondisi'] ?? ($payload['catatan_keperawatan'] ?? null),
+                    'sumber_copy_ttv_id' => $payload['sumber_copy_ttv_id'] ?? null,
+                ], $actorUser, $ipAddress);
+            }
 
             // Simpan pengkajian keperawatan lanjutan (Morse Fall, Nyeri, Psikologis, Fungsional, LK/LILA, PPI)
             if ($this->db->tableExists('asesmen_keperawatan_lanjutan')) {

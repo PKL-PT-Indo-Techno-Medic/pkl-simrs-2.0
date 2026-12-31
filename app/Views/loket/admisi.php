@@ -7,6 +7,7 @@
      data-panggil-url="<?= esc(base_url('api/loket/panggil'), 'attr') ?>"
      data-eskalasi-url="<?= esc(base_url('api/loket/eskalasi-registrasi'), 'attr') ?>"
      data-skrining-url="<?= esc(base_url('api/loket/skrining-visual'), 'attr') ?>"
+     data-indikasi-url="<?= esc(base_url('api/loket/indikasi'), 'attr') ?>"
      data-pasien-search-url="<?= esc(base_url('api/pasien/search'), 'attr') ?>"></div>
 <div class="form-grid" style="margin-bottom:18px;align-items:start;">
     <!-- Panel Kiri: Kontrol Pemanggilan Loket + Skrining Visual & Risiko Cepat -->
@@ -674,6 +675,9 @@ document.getElementById('eskalasiForm').addEventListener('submit', async (e) => 
         if (d.id) {
             setSkriningTarget(Number(d.id), d.kode_booking || '', d.nomor_antrean_poli || '');
             await submitSkriningVisual(false, true);
+            if ((document.getElementById('indKeluhanAwal')?.value || '').trim().length >= 3) {
+                await submitAdmisiIndikasi(true);
+            }
         }
         if (d.status_antrean === 'CHECKED_IN' || d.status_antrean === 'PENDING_BRIDGING') {
             setActiveTicket(null);
@@ -775,6 +779,64 @@ async function submitSkriningVisual(confirmOverride = false, autoFromSubmit = fa
 }
 
 document.getElementById('btnSimpanSkrining')?.addEventListener('click', () => submitSkriningVisual(false, false));
+
+const indKeluhanEl = document.getElementById('indKeluhanAwal');
+const indKatEl     = document.getElementById('indKategori');
+const indKondisiEl = document.getElementById('indKondisiDatang');
+const indCatEl     = document.getElementById('indCatatanAdmisi');
+const indFbEl      = document.getElementById('indFeedback');
+
+async function submitAdmisiIndikasi(autoFromSubmit = false) {
+    const regId = Number(svRegIdEl?.value || 0);
+    if (!regId) {
+        if (indFbEl) {
+            indFbEl.style.display = 'inline';
+            indFbEl.style.color = '#b91c1c';
+            indFbEl.textContent = 'Selesaikan registrasi pasien terlebih dahulu agar ID registrasi tertaut.';
+        }
+        return;
+    }
+    const keluhan = (indKeluhanEl?.value || '').trim();
+    if (keluhan.length < 3) {
+        if (!autoFromSubmit && indFbEl) {
+            indFbEl.style.display = 'inline';
+            indFbEl.style.color = '#b91c1c';
+            indFbEl.textContent = 'Indikasi / keluhan awal minimal 3 karakter.';
+        }
+        return;
+    }
+    try {
+        const res = await SimrsAdmin.apiRequest(admisiCfg.indikasiUrl, {
+            method: 'POST',
+            body: {
+                registrasi_id: regId,
+                keluhan_awal: keluhan,
+                indikasi_khusus: indKatEl?.value || 'REGULER',
+                kondisi_datang: indKondisiEl?.value || 'JALAN_SENDIRI',
+                catatan_admisi: (indCatEl?.value || '').trim(),
+            },
+        });
+        if (indFbEl) {
+            indFbEl.style.display = 'inline';
+            indFbEl.style.color = '#047857';
+            indFbEl.textContent = 'Tersimpan & tersinkron ke Nurse Station.';
+        }
+        if (!autoFromSubmit) {
+            SimrsAdmin.toast(res.message || 'Indikasi awal tersimpan.');
+        }
+    } catch (err) {
+        if (indFbEl) {
+            indFbEl.style.display = 'inline';
+            indFbEl.style.color = '#b91c1c';
+            indFbEl.textContent = err.message || 'Gagal menyimpan indikasi awal.';
+        }
+        if (!autoFromSubmit) {
+            SimrsAdmin.toast(err.message || 'Gagal menyimpan indikasi awal.', 'error');
+        }
+    }
+}
+
+document.getElementById('btnSimpanIndikasi')?.addEventListener('click', () => submitAdmisiIndikasi(false));
 
 const TPPRI_API = '<?= base_url('api/admisi/tppri') ?>';
 window.loadTppriQueue = async () => {

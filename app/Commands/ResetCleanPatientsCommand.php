@@ -30,6 +30,8 @@ class ResetCleanPatientsCommand extends BaseCommand
         // Seluruh tabel transaksi anak (urutan child -> parent hasil inspeksi pg_constraint).
         // Tabel master & akun staf RS TIDAK disentuh.
         $transactionalTables = [
+            'ttv_riwayat_log',
+            'admisi_indikasi_kunjungan',
             'resep_racikan_komposisi',
             'cdss_override_log',
             'farmasi_dispensing_detail',

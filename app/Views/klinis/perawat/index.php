@@ -96,10 +96,25 @@
 
     <!-- PANEL KANAN: WORKSPACE ASESMEN TTV, ALERGI, IGD & ADDENDUM -->
     <div class="card card-panel">
-        <div class="card-header-blue">
+        <div class="card-header-blue" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
             <span id="wsHeaderTitle">Asesmen Keperawatan &amp; TTV Berbasis Usia</span>
-            <span id="wsEpisodeBadge" class="badge badge-muted">Pilih Pasien</span>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <button type="button"
+                        id="btnCopyLastTtv"
+                        class="btn btn-sm"
+                        style="display:none;align-items:center;gap:5px;font-size:11.5px;padding:4px 10px;line-height:1.25;white-space:nowrap;background:#ffffff;color:#0f766e;border:1px solid #99f6e4;"
+                        onclick="window.SimrsTtvSync && window.SimrsTtvSync.applyCopyForward('#ttvForm')"
+                        disabled>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                    <span class="ttv-cf-label"></span>
+                </button>
+                <span id="wsEpisodeBadge" class="badge badge-muted">Pilih Pasien</span>
+            </div>
         </div>
+        <div id="copyForwardNotice" style="display:none;margin:10px 16px 0;padding:8px 12px;border-radius:8px;background:#fef3c7;border:1px solid #fcd34d;color:#92400e;font-size:12px;font-weight:500;"></div>
         <div class="card-panel-body" id="workspaceEmpty">
             <p style="color:#64748b;margin:0;">Klik tombol <strong>Panggil</strong> atau <strong>Buka</strong> pada antrean di sebelah kiri untuk memulai asesmen TTV.</p>
         </div>
@@ -118,34 +133,47 @@
             </div>
 
             <form id="ttvForm">
+                <input type="hidden" name="sumber_copy_ttv_id" id="sumber_copy_ttv_id" value="">
                 <div class="form-grid">
-                    <div class="form-field"><label for="sistol">Sistol (mmHg) *</label><input type="number" id="sistol" class="input ttv-watch" required><small id="ind_SISTOL" class="ttv-ind"></small></div>
-                    <div class="form-field"><label for="diastol">Diastol (mmHg) *</label><input type="number" id="diastol" class="input ttv-watch" required><small id="ind_DIASTOL" class="ttv-ind"></small></div>
-                    <div class="form-field"><label for="nadi">Nadi (x/mnt) *</label><input type="number" id="nadi" class="input ttv-watch" required><small id="ind_NADI" class="ttv-ind"></small></div>
-                    <div class="form-field"><label for="suhu">Suhu (°C) *</label><input type="number" id="suhu" class="input ttv-watch" step="0.1" required><small id="ind_SUHU" class="ttv-ind"></small></div>
-                    <div class="form-field"><label for="rr">RR (x/mnt) *</label><input type="number" id="rr" class="input ttv-watch" required><small id="ind_RR" class="ttv-ind"></small></div>
-                    <div class="form-field"><label for="spo2">SpO2 (%) *</label><input type="number" id="spo2" class="input ttv-watch" required><small id="ind_SPO2" class="ttv-ind"></small></div>
-                    <div class="form-field"><label for="bb_kg">Berat Badan (kg)</label><input type="number" id="bb_kg" class="input ttv-watch" step="0.1"></div>
-                    <div class="form-field"><label for="tb_cm">Tinggi Badan (cm)</label><input type="number" id="tb_cm" class="input ttv-watch" step="0.1"></div>
+                    <div class="form-field"><label for="sistol">Sistol (mmHg) *</label><input type="number" id="sistol" name="sistol" class="input ttv-watch" required><small id="ind_SISTOL" class="ttv-ind"></small></div>
+                    <div class="form-field"><label for="diastol">Diastol (mmHg) *</label><input type="number" id="diastol" name="diastol" class="input ttv-watch" required><small id="ind_DIASTOL" class="ttv-ind"></small></div>
+                    <div class="form-field"><label for="posisi_td">Posisi Ukur TD</label><select id="posisi_td" name="posisi_td" class="select"><option value="DUDUK">Duduk</option><option value="BERBARING">Berbaring</option><option value="BERDIRI">Berdiri</option></select></div>
+                    <div class="form-field"><label for="nadi">Nadi (bpm) *</label><input type="number" id="nadi" name="nadi" class="input ttv-watch" required><small id="ind_NADI" class="ttv-ind"></small></div>
+                    <div class="form-field"><label for="irama_nadi">Irama Nadi</label><select id="irama_nadi" name="irama_nadi" class="select"><option value="TERATUR">Teratur</option><option value="TIDAK_TERATUR">Tidak Teratur</option></select></div>
+                    <div class="form-field"><label for="kekuatan_nadi">Kekuatan Nadi</label><select id="kekuatan_nadi" name="kekuatan_nadi" class="select"><option value="KUAT">Kuat</option><option value="SEDANG">Sedang</option><option value="LEMAH">Lemah</option><option value="TIDAK_TERABA">Tidak Teraba</option></select></div>
+                    <div class="form-field"><label for="rr">RR (x/mnt) *</label><input type="number" id="rr" name="rr" class="input ttv-watch" required><small id="ind_RR" class="ttv-ind"></small></div>
+                    <div class="form-field"><label for="suhu">Suhu (°C) *</label><input type="number" id="suhu" name="suhu" class="input ttv-watch" step="0.1" required><small id="ind_SUHU" class="ttv-ind"></small></div>
+                    <div class="form-field"><label for="lokasi_suhu">Lokasi Ukur Suhu</label><select id="lokasi_suhu" name="lokasi_suhu" class="select"><option value="AKSILA">Aksila</option><option value="ORAL">Oral</option><option value="TIMPANI">Timpani</option><option value="REKTAL">Rektal</option></select></div>
+                    <div class="form-field"><label for="spo2">SpO2 (%) *</label><input type="number" id="spo2" name="spo2" class="input ttv-watch" required><small id="ind_SPO2" class="ttv-ind"></small></div>
+                    <div class="form-field"><label for="status_oksigen">Status Oksigen</label><select id="status_oksigen" name="status_oksigen" class="select" onchange="toggleO2Flow()"><option value="UDARA_RUANGAN">Udara Ruangan</option><option value="NASAL_KANUL">Nasal Kanul</option><option value="SIMPLE_MASK">Simple Mask</option><option value="NRM">NRM</option><option value="VENTILATOR">Ventilator</option></select></div>
+                    <div class="form-field"><label for="o2_flow_lpm">Aliran O2 (L/mnt)</label><input type="number" id="o2_flow_lpm" name="o2_flow_lpm" class="input" step="0.5" min="0" max="60" placeholder="Bila memakai O2" disabled></div>
+                    <div class="form-field"><label for="bb_kg">Berat Badan (kg)</label><input type="number" id="bb_kg" name="bb_kg" class="input ttv-watch" step="0.1"></div>
+                    <div class="form-field"><label for="tb_cm">Tinggi Badan (cm)</label><input type="number" id="tb_cm" name="tb_cm" class="input ttv-watch" step="0.1"></div>
                 </div>
 
-                <div style="margin:8px 0 12px;padding:8px 12px;border-radius:6px;background:#eff6ff;display:flex;justify-content:space-between;align-items:center;">
+                <div style="margin:8px 0 12px;padding:8px 12px;border-radius:6px;background:#eff6ff;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
                     <span>Kalkulasi IMT Otomatis: <strong id="imtValue">-</strong></span>
+                    <span>GCS Total: <strong id="gcsTotalValue">15 (E4 V5 M6)</strong></span>
                     <span>Status TTV Usia: <strong id="ttvOverallBadge" class="badge badge-info">-</strong></span>
                 </div>
 
                 <div class="form-grid">
-                    <div class="form-field full"><label for="keluhan_utama">Keluhan Utama</label><input type="text" id="keluhan_utama" class="input"></div>
-                    <div class="form-field"><label for="skala_nyeri">Skor Nyeri NRS (0-10)</label><input type="number" id="skala_nyeri" class="input" min="0" max="10" value="0"></div>
-                    <div class="form-field"><label for="lokasi_nyeri">Lokasi Nyeri (Opsional)</label><input type="text" id="lokasi_nyeri" class="input" placeholder="Misal: Epigastrium, Kepala"></div>
-                    <div class="form-field"><label for="skor_risiko_jatuh">Skor Morse Fall (0-125)</label><input type="number" id="skor_risiko_jatuh" class="input" min="0" max="125" value="0" oninput="syncMorseKategori()"></div>
-                    <div class="form-field"><label for="risiko_jatuh">Kategori Risiko Jatuh</label><select id="risiko_jatuh" class="select"><option value="RENDAH">RENDAH (0-24)</option><option value="SEDANG">SEDANG (25-44)</option><option value="TINGGI">TINGGI (&ge;45)</option></select></div>
-                    <div class="form-field"><label for="status_psikologis">Status Psikologis</label><select id="status_psikologis" class="select"><option value="TENANG">TENANG</option><option value="CEMAS">CEMAS</option><option value="TAKUT">TAKUT</option><option value="MARAH">MARAH</option><option value="SEDIH">SEDIH</option><option value="LAINNYA">LAINNYA</option></select></div>
-                    <div class="form-field"><label for="status_fungsional">Status Fungsional</label><select id="status_fungsional" class="select"><option value="MANDIRI">MANDIRI</option><option value="PERLU_BANTUAN">PERLU_BANTUAN</option><option value="KETERGANTUNGAN_TOTAL">KETERGANTUNGAN_TOTAL</option></select></div>
-                    <div class="form-field"><label for="lingkar_kepala_cm">Lingkar Kepala (cm - Anak)</label><input type="number" id="lingkar_kepala_cm" class="input" step="0.1" min="0"></div>
-                    <div class="form-field"><label for="lingkar_lengan_cm">LILA (cm - Gizi/Bumil)</label><input type="number" id="lingkar_lengan_cm" class="input" step="0.1" min="0"></div>
-                    <div class="form-field"><label for="kewaspadaan_ppi">Kewaspadaan Isolasi PPI</label><select id="kewaspadaan_ppi" class="select"><option value="STANDAR">STANDAR</option><option value="DROPLET">DROPLET</option><option value="AIRBORNE">AIRBORNE</option><option value="KONTAK">KONTAK</option></select></div>
-                    <div class="form-field"><label for="catatan_keperawatan">Catatan Keperawatan Lanjutan</label><input type="text" id="catatan_keperawatan" class="input" placeholder="Opsional..."></div>
+                    <div class="form-field full"><label for="keluhan_utama">Keluhan Utama</label><input type="text" id="keluhan_utama" name="keluhan_utama" class="input"></div>
+                    <div class="form-field"><label for="skala_nyeri">Skor Nyeri (0-10)</label><input type="number" id="skala_nyeri" name="skala_nyeri" class="input" min="0" max="10" value="0"></div>
+                    <div class="form-field"><label for="metode_nyeri">Metode Skala Nyeri</label><select id="metode_nyeri" name="metode_nyeri" class="select"><option value="NRS">NRS (Numerik)</option><option value="WONG_BAKER">Wong-Baker (Wajah)</option></select></div>
+                    <div class="form-field"><label for="lokasi_nyeri">Lokasi Nyeri (Opsional)</label><input type="text" id="lokasi_nyeri" name="lokasi_nyeri" class="input" placeholder="Misal: Epigastrium, Kepala"></div>
+                    <div class="form-field"><label for="kesadaran_avpu">Kesadaran (AVPU)</label><select id="kesadaran_avpu" name="kesadaran_avpu" class="select"><option value="ALERT">Alert (Sadar Penuh)</option><option value="VERBAL">Verbal</option><option value="PAIN">Pain</option><option value="UNRESPONSIVE">Unresponsive</option></select></div>
+                    <div class="form-field"><label for="gcs_e">GCS E (1-4)</label><select id="gcs_e" name="gcs_e" class="select gcs-watch" onchange="syncGcsTotal()"><option value="4" selected>4 - Spontan</option><option value="3">3 - Suara</option><option value="2">2 - Nyeri</option><option value="1">1 - Tidak Ada</option></select></div>
+                    <div class="form-field"><label for="gcs_v">GCS V (1-5)</label><select id="gcs_v" name="gcs_v" class="select gcs-watch" onchange="syncGcsTotal()"><option value="5" selected>5 - Orientasi Baik</option><option value="4">4 - Bingung</option><option value="3">3 - Kata Tidak Tepat</option><option value="2">2 - Suara Tak Jelas</option><option value="1">1 - Tidak Ada</option></select></div>
+                    <div class="form-field"><label for="gcs_m">GCS M (1-6)</label><select id="gcs_m" name="gcs_m" class="select gcs-watch" onchange="syncGcsTotal()"><option value="6" selected>6 - Ikut Perintah</option><option value="5">5 - Lokalisasi Nyeri</option><option value="4">4 - Fleksi Normal</option><option value="3">3 - Fleksi Abnormal</option><option value="2">2 - Ekstensi</option><option value="1">1 - Tidak Ada</option></select></div>
+                    <div class="form-field"><label for="skor_risiko_jatuh">Skor Morse Fall (0-125)</label><input type="number" id="skor_risiko_jatuh" name="skor_risiko_jatuh" class="input" min="0" max="125" value="0" oninput="syncMorseKategori()"></div>
+                    <div class="form-field"><label for="risiko_jatuh">Kategori Risiko Jatuh</label><select id="risiko_jatuh" name="risiko_jatuh" class="select"><option value="RENDAH">RENDAH (0-24)</option><option value="SEDANG">SEDANG (25-44)</option><option value="TINGGI">TINGGI (&ge;45)</option></select></div>
+                    <div class="form-field"><label for="status_psikologis">Status Psikologis</label><select id="status_psikologis" name="status_psikologis" class="select"><option value="TENANG">TENANG</option><option value="CEMAS">CEMAS</option><option value="TAKUT">TAKUT</option><option value="MARAH">MARAH</option><option value="SEDIH">SEDIH</option><option value="LAINNYA">LAINNYA</option></select></div>
+                    <div class="form-field"><label for="status_fungsional">Status Fungsional</label><select id="status_fungsional" name="status_fungsional" class="select"><option value="MANDIRI">MANDIRI</option><option value="PERLU_BANTUAN">PERLU_BANTUAN</option><option value="KETERGANTUNGAN_TOTAL">KETERGANTUNGAN_TOTAL</option></select></div>
+                    <div class="form-field"><label for="lingkar_kepala_cm">Lingkar Kepala (cm - Anak)</label><input type="number" id="lingkar_kepala_cm" name="lingkar_kepala_cm" class="input" step="0.1" min="0"></div>
+                    <div class="form-field"><label for="lingkar_lengan_cm">LILA (cm - Gizi/Bumil)</label><input type="number" id="lingkar_lengan_cm" name="lingkar_lengan_cm" class="input" step="0.1" min="0"></div>
+                    <div class="form-field"><label for="kewaspadaan_ppi">Kewaspadaan Isolasi PPI</label><select id="kewaspadaan_ppi" name="kewaspadaan_ppi" class="select"><option value="STANDAR">STANDAR</option><option value="DROPLET">DROPLET</option><option value="AIRBORNE">AIRBORNE</option><option value="KONTAK">KONTAK</option></select></div>
+                    <div class="form-field"><label for="catatan_keperawatan">Catatan Kondisi / Keperawatan</label><input type="text" id="catatan_keperawatan" name="catatan_keperawatan" class="input" placeholder="Opsional (mis. baru berjalan cepat)"></div>
                 </div>
 
                 <!-- Konfirmasi Alergi Eksplisit -->
@@ -259,6 +287,8 @@
 <?= $this->endSection() ?>
 
 <?= $this->section('scripts') ?>
+<script>window.SIMRS_BASE_URL = '<?= rtrim(base_url(), '/') ?>';</script>
+<script src="<?= base_url('assets/js/simrs-ttv-sync.js?v=1') ?>"></script>
 <script>
 const BASE_API = '<?= base_url('perawat/api') ?>';
 const esc = SimrsAdmin.escapeHtml;
@@ -362,11 +392,18 @@ window.openEpisode = async (id) => {
             <span style="opacity:0.85;"> (Read-Only, bukan TTV/SOAP)</span>
            </div>`
         : '';
+    const ind = d.admisi_indikasi || null;
+    const indBanner = ind
+        ? `<div id="admisiIndikasiBadge" style="margin-top:6px;padding:6px 10px;border-radius:6px;font-size:12px;border:1px solid #bfdbfe;background:#eff6ff;color:#1e40af;font-weight:600;">
+            Indikasi Admisi (${esc(ind.indikasi_khusus)} / ${esc(ind.kondisi_datang)}): ${esc(ind.keluhan_awal)}${ind.catatan_admisi ? ' — ' + esc(ind.catatan_admisi) : ''}
+           </div>`
+        : `<small id="admisiIndikasiBadge" style="display:none;color:#1e40af;font-weight:600;"></small>`;
     document.getElementById('patientBanner').innerHTML = `
         <strong>${esc(ep.nomor_antrean_poli)} - ${esc(ep.nama_lengkap)}</strong> (${esc(ep.no_rm)})
         <div style="font-size:12.5px;color:#475569;margin-top:4px;">
             Usia: <strong>${esc(ep.usia_tahun)} th (${esc(ep.usia_hari)} hari)</strong> | Kelamin: <strong>${esc(ep.jenis_kelamin)}</strong> | Penjamin: ${esc(ep.nama_penjamin)}
         </div>
+        ${indBanner}
         ${svBanner}
     `;
 
@@ -406,6 +443,13 @@ window.openEpisode = async (id) => {
 
     const isLocked = !!(as && as.is_locked);
     form.querySelectorAll('input, select, button[type="submit"]').forEach(el => { el.disabled = isLocked; });
+    const srcCopyEl = document.getElementById('sumber_copy_ttv_id');
+    if (srcCopyEl) srcCopyEl.value = '';
+    if (!isLocked) { toggleO2Flow(); }
+    syncGcsTotal();
+    if (window.SimrsTtvSync) {
+        window.SimrsTtvSync.refreshCopyForwardButton(Number(ep.pasien_id || 0), currentEpisodeId, isLocked);
+    }
     document.getElementById('addendumSection').style.display = isLocked ? 'block' : 'none';
 
     document.getElementById('allergySelectedList').innerHTML = (d.alergi || []).map(a =>
@@ -433,6 +477,24 @@ function syncMorseKategori() {
     const sel = document.getElementById('risiko_jatuh');
     if (!sel) return;
     sel.value = skor >= 45 ? 'TINGGI' : (skor >= 25 ? 'SEDANG' : 'RENDAH');
+}
+
+function toggleO2Flow() {
+    const st = document.getElementById('status_oksigen')?.value || 'UDARA_RUANGAN';
+    const flow = document.getElementById('o2_flow_lpm');
+    if (!flow) return;
+    const need = st !== 'UDARA_RUANGAN';
+    flow.disabled = !need || (document.getElementById('status_oksigen')?.disabled ?? false);
+    flow.required = need;
+    if (!need) flow.value = '';
+}
+
+function syncGcsTotal() {
+    const e = Number(document.getElementById('gcs_e')?.value || 4);
+    const v = Number(document.getElementById('gcs_v')?.value || 5);
+    const m = Number(document.getElementById('gcs_m')?.value || 6);
+    const el = document.getElementById('gcsTotalValue');
+    if (el) el.textContent = `${e + v + m} (E${e} V${v} M${m})`;
 }
 
 window.searchZatAktif = async () => {
@@ -502,15 +564,26 @@ document.getElementById('ttvForm').addEventListener('submit', async (e) => {
             body: {
                 sistol: document.getElementById('sistol').value,
                 diastol: document.getElementById('diastol').value,
+                posisi_td: document.getElementById('posisi_td').value,
                 nadi: document.getElementById('nadi').value,
+                irama_nadi: document.getElementById('irama_nadi').value,
+                kekuatan_nadi: document.getElementById('kekuatan_nadi').value,
                 suhu: document.getElementById('suhu').value,
+                lokasi_suhu: document.getElementById('lokasi_suhu').value,
                 rr: document.getElementById('rr').value,
                 spo2: document.getElementById('spo2').value,
+                status_oksigen: document.getElementById('status_oksigen').value,
+                o2_flow_lpm: document.getElementById('o2_flow_lpm').value,
                 bb_kg: document.getElementById('bb_kg').value,
                 tb_cm: document.getElementById('tb_cm').value,
                 keluhan_utama: document.getElementById('keluhan_utama').value,
                 skala_nyeri: document.getElementById('skala_nyeri').value,
+                metode_nyeri: document.getElementById('metode_nyeri').value,
                 lokasi_nyeri: document.getElementById('lokasi_nyeri').value,
+                kesadaran_avpu: document.getElementById('kesadaran_avpu').value,
+                gcs_e: document.getElementById('gcs_e').value,
+                gcs_v: document.getElementById('gcs_v').value,
+                gcs_m: document.getElementById('gcs_m').value,
                 skor_risiko_jatuh: document.getElementById('skor_risiko_jatuh').value,
                 risiko_jatuh: document.getElementById('risiko_jatuh').value,
                 status_psikologis: document.getElementById('status_psikologis').value,
@@ -519,6 +592,7 @@ document.getElementById('ttvForm').addEventListener('submit', async (e) => {
                 lingkar_lengan_cm: document.getElementById('lingkar_lengan_cm').value,
                 kewaspadaan_ppi: document.getElementById('kewaspadaan_ppi').value,
                 catatan_keperawatan: document.getElementById('catatan_keperawatan').value,
+                sumber_copy_ttv_id: document.getElementById('sumber_copy_ttv_id')?.value || '',
                 status_konfirmasi_alergi: document.getElementById('status_konfirmasi_alergi').value,
                 status_hamil: document.getElementById('status_hamil').value,
                 status_menyusui: document.getElementById('status_menyusui').value,

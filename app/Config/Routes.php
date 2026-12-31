@@ -152,6 +152,8 @@ $routes->group('api/loket', static function (RouteCollection $routes) {
     $routes->post('eskalasi-registrasi', 'Api\AntreanLoketController::eskalasiRegistrasi');
     $routes->post('skrining-visual', 'Api\VisualScreeningApiController::save');
     $routes->get('skrining-visual/(:num)', 'Api\VisualScreeningApiController::show/$1');
+    $routes->get('indikasi/(:num)', 'Api\TtvHistoryApiController::getAdmisiIndikasi/$1');
+    $routes->post('indikasi', 'Api\TtvHistoryApiController::saveAdmisiIndikasi');
     $routes->get('pasien/pra-registrasi', 'Api\AntreanLoketController::listPreRegistered');
     $routes->post('pasien/(:num)/verifikasi', 'Api\AntreanLoketController::verifyPreRegistered/$1');
     $routes->post('pasien/(:num)/reset-password', 'Api\AntreanLoketController::resetPatientPassword/$1');
@@ -207,6 +209,14 @@ $routes->group('cetak', static function (RouteCollection $routes) {
     $routes->get('sep/(:segment)', 'PrintController::sep/$1');
 });
 $routes->get('api/cetak/thermal/(:segment)/escpos', 'PrintController::thermalEscPos/$1');
+
+// === RIWAYAT TTV KRONOLOGIS IMMUTABLE (READ-ONLY PMK 24/2022) ===
+$routes->get('riwayat-ttv', 'TtvHistoryController::index');
+$routes->group('api/ttv', static function (RouteCollection $routes) {
+    $routes->get('riwayat', 'Api\TtvHistoryApiController::index');
+    $routes->get('terakhir/(:num)', 'Api\TtvHistoryApiController::latestForPatient/$1');
+    $routes->get('copy-text/(:num)', 'Api\TtvHistoryApiController::copyText/$1');
+});
 
 // =========================================================================
 // TITIK 2 FASE 1: NAVIGASI 5 ROLE KLINIS, MASTER KFT & MASTER TARIF

@@ -310,16 +310,34 @@ class DoctorWorkspaceService
             }
         }
 
-        // Longitudinal RME & Percabangan Non-Linier
-        $longTtv = $this->db->table('asesmen_perawat ap2')
-            ->select('ap2.sistol, ap2.diastol, ap2.nadi, ap2.suhu, ap2.spo2, ap2.bb_kg, ap2.tb_cm, ap2.imt, ep2.created_at, pl.nama_poli')
-            ->join('episode_poli ep2', 'ep2.episode_id = ap2.episode_id', 'inner')
-            ->join('registrasi_antrean r2', 'r2.id = ep2.kunjungan_id', 'inner')
-            ->join('poliklinik pl', 'pl.id = ep2.poli_id', 'inner')
-            ->where('r2.pasien_id', (int) $ep['pasien_id'])
-            ->orderBy('ap2.asesmen_id', 'DESC')
-            ->limit(10)
-            ->get()->getResultArray();
+        // Longitudinal RME & Percabangan Non-Linier (prioritaskan ttv_riwayat_log immutable bila tersedia)
+        $longTtv = [];
+        if ($this->db->tableExists('ttv_riwayat_log')) {
+            $ttvSvc  = new \App\Services\Clinical\TtvHistoryService();
+            $histRes = $ttvSvc->listHistory(['pasien_id' => (int) $ep['pasien_id'], 'page' => 1, 'per_page' => 10]);
+            foreach ($histRes['data'] ?? [] as $tr) {
+                $longTtv[] = array_merge($tr, [
+                    'sistol'     => $tr['td_sistolik'],
+                    'diastol'    => $tr['td_diastolik'],
+                    'nadi'       => $tr['nadi_bpm'],
+                    'suhu'       => $tr['suhu_c'],
+                    'spo2'       => $tr['spo2_persen'],
+                    'nama_poli'  => $tr['unit_layanan'],
+                    'created_at' => $tr['waktu_pemeriksaan'],
+                ]);
+            }
+        }
+        if ($longTtv === []) {
+            $longTtv = $this->db->table('asesmen_perawat ap2')
+                ->select('ap2.sistol, ap2.diastol, ap2.nadi, ap2.suhu, ap2.spo2, ap2.bb_kg, ap2.tb_cm, ap2.imt, ep2.created_at, pl.nama_poli')
+                ->join('episode_poli ep2', 'ep2.episode_id = ap2.episode_id', 'inner')
+                ->join('registrasi_antrean r2', 'r2.id = ep2.kunjungan_id', 'inner')
+                ->join('poliklinik pl', 'pl.id = ep2.poli_id', 'inner')
+                ->where('r2.pasien_id', (int) $ep['pasien_id'])
+                ->orderBy('ap2.asesmen_id', 'DESC')
+                ->limit(10)
+                ->get()->getResultArray();
+        }
 
         $longPenunjang = $this->db->tableExists('penunjang_order')
             ? $this->db->table('penunjang_order po')

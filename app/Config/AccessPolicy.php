@@ -94,6 +94,7 @@ class AccessPolicy extends BaseConfig
         '/api/loket/panggil'             => ['roles' => ['ADMISI'], 'methods' => ['POST']],
         '/api/loket/eskalasi-registrasi' => ['roles' => ['ADMISI'], 'methods' => ['POST']],
         '/api/loket/skrining-visual'     => ['roles' => ['ADMISI'], 'methods' => ['GET', 'HEAD', 'POST']],
+        '/api/loket/indikasi'            => ['roles' => ['ADMISI'], 'methods' => ['GET', 'HEAD', 'POST']],
         '/api/loket/pasien'              => ['roles' => ['ADMISI'], 'methods' => ['GET', 'HEAD', 'POST']],
         '/api/admisi/tppri'              => ['roles' => ['ADMISI'], 'methods' => ['GET', 'HEAD', 'POST', 'PATCH']],
 
@@ -130,6 +131,12 @@ class AccessPolicy extends BaseConfig
         // --- Penunjang Medis (Lab / Radiologi / Rehab Medik) ---
         '/penunjang/api' => ['roles' => ['PENUNJANG_MEDIS'], 'methods' => ['GET', 'HEAD', 'POST']],
         '/penunjang'     => ['roles' => ['PENUNJANG_MEDIS'], 'methods' => ['GET', 'HEAD']],
+
+        // --- Titik 2: Riwayat TTV Kronologis Immutable (Read-Only PMK 24/2022) ---
+        '/riwayat-ttv'       => ['roles' => ['PERAWAT', 'DOKTER', 'APOTEKER', 'ADMIN'], 'methods' => ['GET', 'HEAD']],
+        '/api/ttv/riwayat'   => ['roles' => ['PERAWAT', 'DOKTER', 'APOTEKER', 'ADMIN'], 'methods' => ['GET', 'HEAD']],
+        '/api/ttv/copy-text' => ['roles' => ['PERAWAT', 'DOKTER', 'APOTEKER', 'ADMIN'], 'methods' => ['GET', 'HEAD']],
+        '/api/ttv/terakhir'  => ['roles' => ['PERAWAT', 'DOKTER', 'ADMISI'], 'methods' => ['GET', 'HEAD']],
 
         // --- Titik 2A: PERAWAT ---
         '/perawat/api'  => ['roles' => ['PERAWAT'], 'methods' => ['GET', 'HEAD', 'POST']],
@@ -202,6 +209,7 @@ class AccessPolicy extends BaseConfig
                 ['type' => 'link', 'key' => 'kartu_stok', 'label' => 'Kartu Stok FEFO', 'url' => 'admin/kartu-stok', 'icon' => 'table'],
                 ['type' => 'link', 'key' => 'billing_staging', 'label' => 'Billing Staging', 'url' => 'admin/billing-staging', 'icon' => 'dollar'],
                 ['type' => 'link', 'key' => 'bridging_outbox', 'label' => 'Bridging Outbox FIFO', 'url' => 'admin/bridging-outbox', 'icon' => 'activity'],
+                ['type' => 'link', 'key' => 'riwayat_ttv', 'label' => 'Riwayat TTV', 'url' => 'riwayat-ttv', 'icon' => 'pulse'],
             ],
             'ADMISI' => [
                 ['type' => 'section', 'label' => 'Operasional Admisi'],
@@ -225,15 +233,18 @@ class AccessPolicy extends BaseConfig
             'PERAWAT' => [
                 ['type' => 'section', 'label' => 'Nurse Station'],
                 ['type' => 'link', 'key' => 'nurse_station', 'label' => 'Antrean & TTV Poli', 'url' => 'perawat', 'icon' => 'pulse'],
+                ['type' => 'link', 'key' => 'riwayat_ttv', 'label' => 'Riwayat TTV', 'url' => 'riwayat-ttv', 'icon' => 'clipboard'],
                 ['type' => 'link', 'key' => 'display_poli', 'label' => 'Display TV Poli', 'url' => 'display-poli', 'icon' => 'tv', 'new_tab' => true],
             ],
             'DOKTER' => [
                 ['type' => 'section', 'label' => 'Poliklinik Dokter'],
                 ['type' => 'link', 'key' => 'doctor_workspace', 'label' => 'Workspace SOAP & Resep', 'url' => 'dokter', 'icon' => 'doc_plus'],
+                ['type' => 'link', 'key' => 'riwayat_ttv', 'label' => 'Riwayat TTV', 'url' => 'riwayat-ttv', 'icon' => 'pulse'],
             ],
             'APOTEKER' => [
                 ['type' => 'section', 'label' => 'Instalasi Farmasi'],
                 ['type' => 'link', 'key' => 'pharmacy_dispense', 'label' => 'Telaah & Dispensing FEFO', 'url' => 'farmasi', 'icon' => 'pill'],
+                ['type' => 'link', 'key' => 'riwayat_ttv', 'label' => 'Riwayat TTV', 'url' => 'riwayat-ttv', 'icon' => 'pulse'],
             ],
             'PENUNJANG_MEDIS' => [
                 ['type' => 'section', 'label' => 'Penunjang Medis'],
