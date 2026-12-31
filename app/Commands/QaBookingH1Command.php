@@ -17,7 +17,7 @@ class QaBookingH1Command extends BaseCommand
 {
     protected $group       = 'SIMRS';
     protected $name        = 'qa:booking-h1';
-    protected $description = 'Validasi otomatis auto-kuota H-0/H-1, booking online Siti Rahmawati (pra-registrasi), blokir H-2/H-3, dan gerbang APM';
+    protected $description = 'Validasi otomatis auto-kuota H-0/H-1, booking online Dimas Pratama (pra-registrasi), blokir H-2/H-3, dan gerbang APM';
 
     public function run(array $params)
     {
@@ -67,11 +67,11 @@ class QaBookingH1Command extends BaseCommand
         try { $qSvc->assertValidBookingDate($past); } catch (\Throwable) { $blkPast = true; }
         $assert('BH-02', $okH0 && $okH1 && $blkH2 && $blkH3 && $blkPast, 'Aturan window booking: H-0 & H-1 DITERIMA; H-2, H-3, dan tanggal lampau DITOLAK.');
 
-        // BH-03: Akun Siti Rahmawati (pra-registrasi, Umum) ditemukan & status BELUM_VERIFIKASI_LOKET
-        $siti = $db->table('pasien')->where('nik', '3402012008950002')->get()->getRowArray();
-        $assert('BH-03', $siti !== null && $pSvc->isVerifiedAtLoket((int) $siti['id']) === false, 'Data Siti Rahmawati (RM-PRT-0002) terverifikasi sebagai pasien pra-registrasi BELUM_VERIFIKASI_LOKET.');
+        // BH-03: Akun Dimas Pratama (pra-registrasi, Umum) ditemukan & status BELUM_VERIFIKASI_LOKET
+        $dimas = $db->table('pasien')->where('nik', '3402042109970005')->get()->getRowArray();
+        $assert('BH-03', $dimas !== null && $pSvc->isVerifiedAtLoket((int) $dimas['id']) === false, 'Data Dimas Pratama (RM-2026-0005) terverifikasi sebagai pasien pra-registrasi BELUM_VERIFIKASI_LOKET.');
 
-        // BH-04: Konfigurasi system_configs + uji booking nyata H-1 Siti + tolak H-2 + gerbang APM 409 + batal bersih
+        // BH-04: Konfigurasi system_configs + uji booking nyata H-1 Dimas + tolak H-2 + gerbang APM 409 + batal bersih
         $cfgOk    = ($qSvc->getMaxBookingDaysAhead() === 1) && $qSvc->isAllowH0();
         $umumRow  = $db->table('penjamin')->where('kode_penjamin', 'UMUM')->get()->getRowArray();
         $bpjsRow  = $db->table('penjamin')->where('kode_penjamin', 'BPJS')->get()->getRowArray();
@@ -95,14 +95,14 @@ class QaBookingH1Command extends BaseCommand
         $leakZero    = false;
         $kodeBooking = '';
 
-        if ($siti && $umumRow && $bpjsRow && $pasActor && $pickSlot) {
+        if ($dimas && $umumRow && $bpjsRow && $pasActor && $pickSlot) {
             $kuotaId    = (int) $pickSlot['kuota_harian_id'];
             $jadwalId   = (int) $pickSlot['jadwal_dokter_id'];
             $beforeUsed = (int) $db->table('kuota_harian')->where('id', $kuotaId)->get()->getRowArray()['kuota_terpakai_non_jkn'];
 
-            // 1. Booking nyata H-1 untuk Siti (UMUM)
+            // 1. Booking nyata H-1 untuk Dimas (UMUM)
             $resBook = $regSvc->createOnlineBooking([
-                'pasien_id'        => (int) $siti['id'],
+                'pasien_id'        => (int) $dimas['id'],
                 'jadwal_dokter_id' => $jadwalId,
                 'penjamin_id'      => (int) $umumRow['id'],
                 'tgl_periksa'      => $tomorrow,
@@ -117,7 +117,7 @@ class QaBookingH1Command extends BaseCommand
 
             // 2. Uji tolak booking H-2 (UMUM & BPJS wajib HTTP 422)
             $rejUmum = $regSvc->createOnlineBooking([
-                'pasien_id'        => (int) $siti['id'],
+                'pasien_id'        => (int) $dimas['id'],
                 'jadwal_dokter_id' => $jadwalId,
                 'penjamin_id'      => (int) $umumRow['id'],
                 'tgl_periksa'      => $h2,
@@ -127,7 +127,7 @@ class QaBookingH1Command extends BaseCommand
             $blkH2Umum = ((int) ($rejUmum['http_status'] ?? 0) === 422);
 
             $rejBpjs = $regSvc->createOnlineBooking([
-                'pasien_id'        => (int) $siti['id'],
+                'pasien_id'        => (int) $dimas['id'],
                 'jadwal_dokter_id' => $jadwalId,
                 'penjamin_id'      => (int) $bpjsRow['id'],
                 'tgl_periksa'      => $h2,
@@ -136,18 +136,18 @@ class QaBookingH1Command extends BaseCommand
             ], $pasActor, '127.0.0.1');
             $blkH2Bpjs = ((int) ($rejBpjs['http_status'] ?? 0) === 422);
 
-            // 3. Uji gerbang APM menolak Siti dengan 409 VERIFIKASI_LOKET_REQUIRED
+            // 3. Uji gerbang APM menolak Dimas dengan 409 VERIFIKASI_LOKET_REQUIRED
             if ($bookOk) {
                 $apmRes    = $bridge->forwardApmCheckIn($kodeBooking, []);
                 $apmBlk409 = ((int) ($apmRes['http_status'] ?? 0) === 409) && (($apmRes['code'] ?? '') === 'VERIFIKASI_LOKET_REQUIRED');
 
-                // 4. Batalkan booking uji agar kuota & data demo Siti kembali bersih (+0 leak)
+                // 4. Batalkan booking uji agar kuota & data demo Dimas kembali bersih (+0 leak)
                 $cRes = $regSvc->cancelBooking(
                     $kodeBooking,
                     'Pembersihan otomatis QA booking H-1',
                     $pasActor,
                     '127.0.0.1',
-                    (string) $siti['no_rm']
+                    (string) $dimas['no_rm']
                 );
                 $cancelOk  = ($cRes['success'] ?? false) === true;
                 $finalUsed = (int) $db->table('kuota_harian')->where('id', $kuotaId)->get()->getRowArray()['kuota_terpakai_non_jkn'];

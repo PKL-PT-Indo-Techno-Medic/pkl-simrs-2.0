@@ -33,12 +33,11 @@ class InitAuthSeeder extends Seeder
         $algo = defined('PASSWORD_ARGON2ID') ? PASSWORD_ARGON2ID : PASSWORD_BCRYPT;
         $defaultHash = password_hash('Password123!', $algo);
 
-        // Seed 4 Akun Pengujian (1 per role)
+        // Seed 3 Akun Staf/Kios Pengujian (tanpa pasien_demo; pasien bersih dikelola CleanPatientMasterSeeder)
         $users = [
             ['role_id' => $roleMap['ADMIN'],     'username' => 'admin_rs',    'password_hash' => $defaultHash, 'nama_lengkap' => 'Admin SIMRS Utama',    'status_aktif' => true],
             ['role_id' => $roleMap['ADMISI'],    'username' => 'admisi_01',   'password_hash' => $defaultHash, 'nama_lengkap' => 'Siti Loket Zona 1',    'status_aktif' => true],
             ['role_id' => $roleMap['APM_KIOSK'], 'username' => 'apm_lobi_01', 'password_hash' => $defaultHash, 'nama_lengkap' => 'Kios APM Lobi Utama',  'status_aktif' => true],
-            ['role_id' => $roleMap['PASIEN'],    'username' => 'pasien_demo', 'password_hash' => $defaultHash, 'nama_lengkap' => 'Budi Santoso (Pasien)','status_aktif' => true],
         ];
 
         foreach ($users as $user) {

@@ -32,11 +32,11 @@ class QaPortalFlexCommand extends BaseCommand
             }
         };
 
-        // 1. Multi-Identifier Login untuk Budi (Username, NIK, No. RM, No. BPJS -> 1 user sama)
-        $u1     = $self->resolveLoginUserByIdentifier('budi.portal');
-        $u2     = $self->resolveLoginUserByIdentifier('3402011504900001');
-        $u3     = $self->resolveLoginUserByIdentifier('RM-PRT-0001');
-        $u4     = $self->resolveLoginUserByIdentifier('0001234567891');
+        // 1. Multi-Identifier Login untuk Ahmad Fauzi (Username, NIK, No. RM, No. BPJS -> 1 user sama)
+        $u1     = $self->resolveLoginUserByIdentifier('ahmad.bpjs');
+        $u2     = $self->resolveLoginUserByIdentifier('3402011203890001');
+        $u3     = $self->resolveLoginUserByIdentifier('RM-2026-0001');
+        $u4     = $self->resolveLoginUserByIdentifier('0001458900001');
         $sameId = $u1 && $u2 && $u3 && $u4
             && (int) $u1['id'] === (int) $u2['id']
             && (int) $u2['id'] === (int) $u3['id']
@@ -47,12 +47,12 @@ class QaPortalFlexCommand extends BaseCommand
         $adm = $self->resolveLoginUserByIdentifier('admin_rs');
         $assert('PF-02', $adm !== null && strtoupper((string) $adm['kode_role']) === 'ADMIN', 'Login staf RS via username (admin_rs) tetap berjalan normal.');
 
-        // 3. Gerbang Verifikasi APM: Budi (TERVERIFIKASI) = TRUE, Siti (BELUM_VERIFIKASI) = FALSE
-        $budiP = $db->table('pasien')->where('nik', '3402011504900001')->get()->getRowArray();
-        $sitiP = $db->table('pasien')->where('nik', '3402012008950002')->get()->getRowArray();
+        // 3. Gerbang Verifikasi APM: Ahmad (TERVERIFIKASI) = TRUE, Dimas (BELUM_VERIFIKASI) = FALSE
+        $ahmadP = $db->table('pasien')->where('nik', '3402011203890001')->get()->getRowArray();
+        $dimasP = $db->table('pasien')->where('nik', '3402042109970005')->get()->getRowArray();
         $assert(
             'PF-03',
-            $budiP && $sitiP && $self->isVerifiedAtLoket((int) $budiP['id']) === true && $self->isVerifiedAtLoket((int) $sitiP['id']) === false,
+            $ahmadP && $dimasP && $self->isVerifiedAtLoket((int) $ahmadP['id']) === true && $self->isVerifiedAtLoket((int) $dimasP['id']) === false,
             'Gerbang APM meloloskan pasien terverifikasi dan menahan pasien BELUM_VERIFIKASI_LOKET.'
         );
 

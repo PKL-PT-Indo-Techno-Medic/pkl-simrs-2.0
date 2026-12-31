@@ -85,14 +85,13 @@ class QaMasterScenarioSeeder extends Seeder
             }
 
             // =================================================================
-            // 2. USERS (4 baris, password semua: Password123!)
+            // 2. USERS (3 akun staf/kios; pasien dikelola CleanPatientMasterSeeder)
             // =================================================================
             $userIds = [];
             $users   = [
                 ['ADMIN', 'admin_rs', 'Admin SIMRS Utama'],
                 ['ADMISI', 'admisi_01', 'Siti Admisi Loket'],
                 ['APM_KIOSK', 'apm_lobi_01', 'Mesin APM Lobi Utama'],
-                ['PASIEN', 'pasien_demo', 'Budi Santoso (Pasien)'],
             ];
             foreach ($users as [$roleKode, $username, $namaLengkap]) {
                 $userIds[$username] = $this->insertReturningId(
