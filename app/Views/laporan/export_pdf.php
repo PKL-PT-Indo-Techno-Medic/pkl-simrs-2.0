@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title><?= esc($title) ?> | <?= esc($rsNama) ?></title>
+    <title><?= esc(\Config\SimrsBrand::pageTitle($title ?? 'Laporan Kunjungan')) ?></title>
     <link rel="icon" type="image/svg+xml" href="<?= base_url('assets/img/logo-anu-medicine.svg?v=2') ?>">
     <link rel="shortcut icon" href="<?= base_url('favicon.ico?v=2') ?>">
     <style>

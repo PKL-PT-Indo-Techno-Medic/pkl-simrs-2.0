@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Etiket Obat Thermal</title>
+    <title><?= esc(\Config\SimrsBrand::pageTitle('Etiket Obat Thermal')) ?></title>
     <style>
         @page { size: 80mm auto; margin: 4mm; }
         body { font-family: monospace; font-size: 12px; width: 72mm; margin: 0 auto; }

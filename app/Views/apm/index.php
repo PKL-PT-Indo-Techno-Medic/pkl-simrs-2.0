@@ -7,7 +7,7 @@
     <meta name="csrf-name" content="<?= esc(csrf_token()) ?>">
     <meta name="csrf-token" content="<?= esc(csrf_hash()) ?>">
     <meta name="csrf-header" content="<?= esc(config('Security')->headerName) ?>">
-    <title><?= esc($title) ?> | <?= esc($rsNama) ?></title>
+    <title><?= esc(\Config\SimrsBrand::pageTitle($title ?? 'Anjungan Pendaftaran Mandiri')) ?></title>
     <link rel="icon" type="image/svg+xml" href="<?= base_url('assets/img/logo-anu-medicine.svg?v=2') ?>">
     <link rel="icon" type="image/png" sizes="32x32" href="<?= base_url('assets/img/favicon-32x32.png?v=2') ?>">
     <link rel="icon" type="image/png" sizes="16x16" href="<?= base_url('assets/img/favicon-16x16.png?v=2') ?>">
@@ -143,7 +143,10 @@
 <header>
     <div style="display:flex;align-items:center;gap:12px;">
         <img src="<?= base_url('assets/img/logo-anu-medicine.svg?v=2') ?>" alt="Logo Anu Medicine Internasional" width="38" height="38" style="display:block;border-radius:9px;flex-shrink:0;">
-        <h1><?= esc($rsNama) ?> - Anjungan Pendaftaran Mandiri (APM)</h1>
+        <div>
+            <h1><?= esc($rsNama) ?> - Anjungan Pendaftaran Mandiri (APM)</h1>
+            <small style="color:#e0f2fe;font-size:13px;"><?= esc(\Config\SimrsBrand::FULL_NAME) ?></small>
+        </div>
     </div>
     <div class="step-badge" id="stepIndicator">Langkah 1 dari 4</div>
 </header>

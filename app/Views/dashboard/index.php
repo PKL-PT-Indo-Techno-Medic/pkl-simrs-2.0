@@ -109,7 +109,7 @@
 <?php else: ?>
     <div class="card card-panel">
         <div class="card-header-blue">
-            <span>Selamat Datang di SIMRS-REG</span>
+            <span>Selamat Datang di <?= esc(\Config\SimrsBrand::FULL_NAME) ?></span>
         </div>
         <div class="card-panel-body">
             <h3 style="margin-top:0;">Halo, <?= esc($currentUser['nama_lengkap'] ?? '') ?></h3>

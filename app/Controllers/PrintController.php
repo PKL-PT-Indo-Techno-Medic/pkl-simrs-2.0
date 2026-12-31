@@ -72,7 +72,7 @@ class PrintController extends BaseController
         $cut       = "\x1D\x56\x41\x10";
 
         $text = $escInit
-            . $alignCtr . $boldOn . $cfg->getValue('rs_nama', 'SIMRS-REG') . "\n" . $boldOff
+            . $alignCtr . $boldOn . $cfg->getValue('rs_nama', \Config\SimrsBrand::SHORT_NAME) . "\n" . $boldOff
             . $cfg->getValue('rs_alamat', '') . "\n"
             . "--------------------------------\n"
             . $boldOn . "NO. ANTREAN: " . $data['nomor_antrean'] . "\n" . $boldOff

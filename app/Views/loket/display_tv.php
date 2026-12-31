@@ -4,7 +4,7 @@
     <?= $this->include('partials/tab_guard') ?>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= esc($title) ?> | <?= esc($rsNama) ?></title>
+    <title><?= esc(\Config\SimrsBrand::pageTitle($title ?? 'Display Antrean')) ?></title>
     <link rel="icon" type="image/svg+xml" href="<?= base_url('assets/img/logo-anu-medicine.svg?v=2') ?>">
     <link rel="icon" type="image/png" sizes="32x32" href="<?= base_url('assets/img/favicon-32x32.png?v=2') ?>">
     <link rel="icon" type="image/png" sizes="16x16" href="<?= base_url('assets/img/favicon-16x16.png?v=2') ?>">
@@ -392,7 +392,7 @@
         </div>
         <div>
             <h1>Display Informasi Antrean Loket Admisi - <?= $zona ? "Zona {$zona}" : 'Semua Zona' ?></h1>
-            <div class="sub">SIMRS Pendaftaran &amp; Antrean Pasien | <?= esc($rsNama) ?></div>
+            <div class="sub"><?= esc(\Config\SimrsBrand::FULL_NAME) ?> | <?= esc($rsNama) ?></div>
         </div>
     </div>
 

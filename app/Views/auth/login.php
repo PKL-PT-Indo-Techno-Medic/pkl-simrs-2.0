@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login SIMRS-REG | Modul Pendaftaran &amp; Antrean</title>
+    <title><?= esc(\Config\SimrsBrand::pageTitle('Login')) ?></title>
     <link rel="icon" type="image/svg+xml" href="<?= base_url('assets/img/logo-anu-medicine.svg?v=2') ?>">
     <link rel="icon" type="image/png" sizes="32x32" href="<?= base_url('assets/img/favicon-32x32.png?v=2') ?>">
     <link rel="icon" type="image/png" sizes="16x16" href="<?= base_url('assets/img/favicon-16x16.png?v=2') ?>">
@@ -27,7 +27,7 @@
                 <rect x="115" y="28" width="30" height="3" rx="1.5" fill="#475569"/>
                 <!-- Medical Cross Banner inside phone -->
                 <rect x="92" y="42" width="76" height="14" rx="4" fill="#1e88e5"/>
-                <text x="130" y="52" text-anchor="middle" font-size="8" font-weight="bold" fill="#ffffff" font-family="Segoe UI, sans-serif">SIMRS-REG</text>
+                <text x="130" y="52" text-anchor="middle" font-size="8" font-weight="bold" fill="#ffffff" font-family="Segoe UI, sans-serif"><?= esc(\Config\SimrsBrand::SHORT_NAME) ?></text>
                 <!-- Doctor figure -->
                 <circle cx="130" cy="84" r="17" fill="#fed7aa"/>
                 <path d="M114 78 Q130 62 146 78" fill="#1e293b"/>
@@ -56,8 +56,8 @@
             <div style="margin-top:12px;display:flex;align-items:center;justify-content:center;gap:10px;text-align:left;">
                 <img src="<?= base_url('assets/img/logo-anu-medicine.svg?v=2') ?>" alt="Logo Anu Medicine Internasional" width="36" height="36" style="display:block;border-radius:8px;flex-shrink:0;">
                 <div>
-                    <strong style="color:#0f62fe;font-size:15px;display:block;line-height:1.2;">SIMRS-REG (Titik 1)</strong>
-                    <div style="font-size:12px;color:#64748b;margin-top:2px;">Sistem Informasi Pendaftaran &amp; Antrean</div>
+                    <strong style="color:#0f62fe;font-size:15px;display:block;line-height:1.2;"><?= esc(\Config\SimrsBrand::SHORT_NAME) ?></strong>
+                    <div style="font-size:12px;color:#64748b;margin-top:2px;"><?= esc(\Config\SimrsBrand::FULL_NAME) ?></div>
                 </div>
             </div>
         </div>

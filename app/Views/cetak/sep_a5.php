@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>SEP BPJS <?= esc($sep['noSep'] ?? '') ?> (<?= esc($paper) ?>)</title>
+    <title><?= esc(\Config\SimrsBrand::pageTitle('SEP BPJS ' . ($sep['noSep'] ?? '') . ' (' . $paper . ')')) ?></title>
     <link rel="icon" type="image/svg+xml" href="<?= base_url('assets/img/logo-anu-medicine.svg?v=2') ?>">
     <link rel="shortcut icon" href="<?= base_url('favicon.ico?v=2') ?>">
     <style>

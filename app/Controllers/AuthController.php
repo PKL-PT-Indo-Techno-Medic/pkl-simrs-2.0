@@ -49,7 +49,7 @@ class AuthController extends BaseController
             ->setHeader('Pragma', 'no-cache');
 
         return view('auth/login', [
-            'title' => 'Login SIMRS-REG',
+            'title' => 'Login',
         ]);
     }
 

@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Salinan Resep A5</title>
+    <title><?= esc(\Config\SimrsBrand::pageTitle('Salinan Resep A5')) ?></title>
     <style>
         @page { size: A5 portrait; margin: 10mm; }
         body { font-family: Arial, sans-serif; font-size: 12px; color: #111; max-width: 148mm; margin: 0 auto; }

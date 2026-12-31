@@ -12,7 +12,7 @@ $activeMenuKey = $activeMenu ?? 'dashboard';
     <meta name="csrf-name" content="<?= esc(csrf_token()) ?>">
     <meta name="csrf-token" content="<?= esc(csrf_hash()) ?>">
     <meta name="csrf-header" content="<?= esc(config('Security')->headerName) ?>">
-    <title><?= esc($title ?? 'SIMRS-REG') ?> | SIMRS Titik 1</title>
+    <title><?= esc(\Config\SimrsBrand::pageTitle($title ?? null)) ?></title>
     <link rel="icon" type="image/svg+xml" href="<?= base_url('assets/img/logo-anu-medicine.svg?v=2') ?>">
     <link rel="icon" type="image/png" sizes="32x32" href="<?= base_url('assets/img/favicon-32x32.png?v=2') ?>">
     <link rel="icon" type="image/png" sizes="16x16" href="<?= base_url('assets/img/favicon-16x16.png?v=2') ?>">
@@ -32,8 +32,8 @@ $activeMenuKey = $activeMenu ?? 'dashboard';
                 <img src="<?= base_url('assets/img/logo-anu-medicine.svg?v=2') ?>" alt="Logo Anu Medicine Internasional" width="34" height="34" style="display:block;width:34px;height:34px;border-radius:8px;">
             </div>
             <div>
-                <h1>SIMRS-REG</h1>
-                <span>Modul Pendaftaran</span>
+                <h1><?= esc(\Config\SimrsBrand::SHORT_NAME) ?></h1>
+                <span><?= esc(\Config\SimrsBrand::SUBTITLE) ?></span>
             </div>
         </div>
 
@@ -136,7 +136,7 @@ $activeMenuKey = $activeMenu ?? 'dashboard';
                 <rect x="30" y="58" width="4" height="10" fill="#ffffff"/>
                 <rect x="27" y="61" width="10" height="4" fill="#ffffff"/>
             </svg>
-            <p>Sistem Informasi Pendaftaran &amp; Antrean</p>
+            <p><?= esc(\Config\SimrsBrand::FULL_NAME) ?></p>
             <button type="button" class="btn btn-primary btn-sm" style="width:100%;" onclick="document.getElementById('infoModal').classList.add('open')">Info</button>
         </div>
     </aside>
@@ -163,9 +163,9 @@ $activeMenuKey = $activeMenu ?? 'dashboard';
                             <polyline points="9 22 9 12 15 12 15 22"/>
                         </svg>
                     </div>
-                    <h2 class="page-header-title"><?= esc($title ?? 'SIMRS-REG') ?></h2>
+                    <h2 class="page-header-title"><?= esc($title ?? \Config\SimrsBrand::SHORT_NAME) ?></h2>
                 </div>
-                <div class="page-breadcrumb">SIMRS-REG / <?= esc($title ?? 'Dashboard') ?></div>
+                <div class="page-breadcrumb"><?= esc(\Config\SimrsBrand::SHORT_NAME) ?> / <?= esc($title ?? 'Dashboard') ?></div>
             </div>
 
             <?php if (session()->getFlashdata('success')): ?>
@@ -179,7 +179,7 @@ $activeMenuKey = $activeMenu ?? 'dashboard';
         </main>
 
         <footer class="app-footer">
-            SIMRS-REG - Modul Pendaftaran Pasien Multi-Channel &amp; Manajemen Antrean (Titik 1)
+            <?= esc(\Config\SimrsBrand::FOOTER_TEXT) ?>
         </footer>
     </div>
 </div>
@@ -188,11 +188,11 @@ $activeMenuKey = $activeMenu ?? 'dashboard';
 <div class="modal-backdrop" id="infoModal">
     <div class="modal" style="max-width:460px;">
         <div class="modal-header">
-            <h3>Informasi Sistem SIMRS-REG</h3>
+            <h3>Informasi <?= esc(\Config\SimrsBrand::FULL_NAME) ?></h3>
             <button type="button" class="btn btn-outline btn-sm" aria-label="Tutup" onclick="document.getElementById('infoModal').classList.remove('open')"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
         </div>
         <div class="modal-body" style="font-size:13.5px;line-height:1.6;">
-            <p style="margin-top:0;"><strong>SIMRS-REG (Titik 1)</strong> mengelola pendaftaran rawat jalan multi-kanal (E-Pasien, Mobile JKN, Kios APM, dan Loket Admisi) di atas PostgreSQL.</p>
+            <p style="margin-top:0;"><strong><?= esc(\Config\SimrsBrand::FULL_NAME) ?></strong> mengelola pendaftaran rawat jalan multi-kanal (E-Pasien, Mobile JKN, Kios APM, dan Loket Admisi) di atas PostgreSQL.</p>
             <ul style="padding-left:18px;margin-bottom:0;">
                 <li><strong>Batas Daftar:</strong> BPJS maks H-30 | Umum/Asuransi maks H-5</li>
                 <li><strong>Zona 1:</strong> Mata, THT, Saraf, Gigi, Kebidanan, Onkologi</li>

@@ -4,7 +4,7 @@
     <?= $this->include('partials/tab_guard') ?>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= esc($title) ?> | <?= esc($rsNama) ?></title>
+    <title><?= esc(\Config\SimrsBrand::pageTitle($title ?? 'Display TV Antrean Poliklinik')) ?></title>
     <link rel="stylesheet" href="<?= base_url('assets/css/simrs-dropdown.css?v=1') ?>">
     <style>
         :root {
@@ -44,7 +44,7 @@
 <header>
     <div>
         <h1>Display Informasi Antrean Poliklinik</h1>
-        <div class="sub"><?= esc($rsNama) ?> | Monitor Nurse Station &amp; Ruang Periksa Dokter</div>
+        <div class="sub"><?= esc(\Config\SimrsBrand::FULL_NAME) ?> | <?= esc($rsNama) ?> | Monitor Nurse Station &amp; Ruang Periksa Dokter</div>
     </div>
     <div style="display:flex;align-items:center;gap:12px;">
         <select id="poliFilter" data-compact="true" onchange="location.href='<?= base_url('display-poli') ?>' + (this.value ? '?poli_id=' + this.value : '')">

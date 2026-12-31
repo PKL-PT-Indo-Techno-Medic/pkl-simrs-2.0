@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Struk Antrean <?= esc($slip['kode_booking']) ?> (<?= esc((string) $widthMm) ?>mm)</title>
+    <title><?= esc(\Config\SimrsBrand::pageTitle('Struk Antrean ' . $slip['kode_booking'] . ' (' . $widthMm . 'mm)')) ?></title>
     <link rel="icon" type="image/svg+xml" href="<?= base_url('assets/img/logo-anu-medicine.svg?v=2') ?>">
     <link rel="shortcut icon" href="<?= base_url('favicon.ico?v=2') ?>">
     <style>
