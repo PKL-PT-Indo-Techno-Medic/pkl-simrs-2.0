@@ -69,11 +69,14 @@ class ApmApiController extends BaseAdminApiController
         $payload = [
             'status'          => $res['ok'] ? 'OK' : 'ERROR',
             'http_status'     => $httpStatus,
-            'fallback_action' => $fallbackAction,
+            'fallback_action' => ($res['code'] ?? null) === 'VERIFIKASI_LOKET_REQUIRED' ? 'VERIFIKASI_LOKET_ADMISI' : $fallbackAction,
             'message'         => $res['message'],
             'data'            => $res['data'] ?? [],
             'csrf_token'      => csrf_hash(),
         ];
+        if (! empty($res['code'])) {
+            $payload['code'] = $res['code'];
+        }
 
         return $this->response->setStatusCode($httpStatus)->setJSON($payload);
     }

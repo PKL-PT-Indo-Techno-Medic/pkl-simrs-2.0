@@ -450,7 +450,12 @@ async function submitCheckin() {
         btnPrint.style.display = 'inline-flex';
         goStep(4);
     } catch (err) {
-        if (err.status === 409) {
+        if (err.status === 409 && err.code === 'VERIFIKASI_LOKET_REQUIRED') {
+            document.getElementById('resultTitle').textContent = 'Verifikasi KTP 1 Kali di Loket Admisi';
+            banner.className = 'status-banner banner-409';
+            banner.innerHTML = `<strong>Perhatian: Verifikasi Identitas Diperlukan</strong><br>${esc(err.message)}<br><small>Silakan sentuh tombol di bawah untuk mengambil tiket antrean <strong>Loket Admisi</strong>.</small>`;
+            btnEsc.style.display = 'inline-flex';
+        } else if (err.status === 409) {
             document.getElementById('resultTitle').textContent = 'Jadwal Penuh atau Sudah Terdaftar';
             banner.className = 'status-banner banner-409';
             banner.innerHTML = `<strong>${esc(err.message)}</strong><br>Silakan hubungi petugas loket untuk penjadwalan ulang.`;

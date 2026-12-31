@@ -342,9 +342,23 @@
     <div class="card-panel-body">
         <div class="table-wrap">
             <table>
-                <thead><tr><th>No. RM</th><th>Pasien</th><th>NIK / No. HP</th><th>Akun Portal</th><th>Status</th><th>Aksi</th></tr></thead>
-                <tbody id="preRegBody"><tr><td colspan="6" style="text-align:center;color:#64748b;">Memuat daftar pra-registrasi...</td></tr></tbody>
+                <thead><tr><th>No. RM</th><th>Pasien</th><th>NIK / No. HP</th><th>Akun Portal</th><th>Booking Hari Ini</th><th>Status</th><th>Aksi</th></tr></thead>
+                <tbody id="preRegBody"><tr><td colspan="7" style="text-align:center;color:#64748b;">Memuat daftar pra-registrasi...</td></tr></tbody>
             </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Sandi Sementara Pasien 1x Tampil (Cadangan Loket ADMISI) -->
+<div class="modal-backdrop" id="admisiTempPwdModal">
+    <div class="modal" style="max-width:460px;">
+        <div class="modal-header"><h3>Sandi Sementara Akun Pasien (Tampil 1 Kali)</h3><button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('admisiTempPwdModal').classList.remove('open')">&times;</button></div>
+        <div class="modal-body">
+            <p style="margin-top:0;font-size:13px;color:#475569;">Salin sandi sementara ini dan serahkan langsung ke pasien. Sistem akan memaksa pasien membuat sandi baru saat login berikutnya.</p>
+            <div style="display:flex;gap:8px;">
+                <input type="text" id="admisiTempPwdValue" class="input" readonly style="font-family:monospace;font-weight:700;font-size:16px;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="copyAdmisiTempPwd()">Salin</button>
+            </div>
         </div>
     </div>
 </div>
@@ -794,33 +808,65 @@ window.updateTppri = async (spriId, status) => {
 };
 loadTppriQueue();
 
+window.copyAdmisiTempPwd = () => {
+    navigator.clipboard?.writeText(document.getElementById('admisiTempPwdValue').value);
+    SimrsAdmin.toast('Sandi sementara disalin ke clipboard.');
+};
+
 window.loadPreRegQueue = async () => {
     try {
         const res = await SimrsAdmin.apiRequest('<?= base_url('api/loket/pasien/pra-registrasi') ?>');
         const rows = res.data || [];
         document.getElementById('preRegBody').innerHTML = rows.length === 0
-            ? '<tr><td colspan="6" style="text-align:center;color:#64748b;">Tidak ada pasien pra-registrasi menunggu verifikasi KTP.</td></tr>'
-            : rows.map(p => `
+            ? '<tr><td colspan="7" style="text-align:center;color:#64748b;">Tidak ada pasien pra-registrasi menunggu verifikasi KTP.</td></tr>'
+            : rows.map(p => {
+                const regId = Number(p.registrasi_id || 0);
+                const bookingHtml = p.kode_booking
+                    ? `<div><strong>${esc(p.kode_booking)}</strong></div><small style="color:#0f766e;">${esc(p.nama_poli || '-')} | ${esc(p.nomor_antrean_poli || '-')}</small>`
+                    : '<span style="color:#94a3b8;font-size:12px;">Belum ada booking hari ini</span>';
+                return `
                 <tr>
                     <td><strong>${esc(p.no_rm)}</strong></td>
                     <td>${esc(p.nama_lengkap)}<div style="font-size:11.5px;color:#64748b;">${esc(p.tgl_lahir || '-')} | ${esc(p.jenis_kelamin)}</div></td>
                     <td><div>${esc(p.nik || '-')}</div><small style="color:#64748b;">${esc(p.no_hp || '-')}</small></td>
                     <td>${esc(p.username || '-')}</td>
+                    <td>${bookingHtml}</td>
                     <td><span class="badge badge-warning">${esc(p.status_verifikasi)}</span></td>
-                    <td><button type="button" class="btn btn-primary btn-sm" onclick="verifyPreReg(${Number(p.id)})">Verifikasi KTP &amp; General Consent</button></td>
+                    <td style="display:flex;gap:6px;flex-wrap:wrap;">
+                        <button type="button" class="btn btn-primary btn-sm" onclick="verifyPreReg(${Number(p.id)}, ${regId})">Verifikasi KTP &amp; Check-in</button>
+                        ${p.username ? `<button type="button" class="btn btn-warning btn-sm" onclick="resetPatientPortalPwd(${Number(p.id)})">Reset Sandi Pasien</button>` : ''}
+                    </td>
                 </tr>
-            `).join('');
+            `;
+            }).join('');
     } catch (e) { console.error(e); }
 };
-window.verifyPreReg = async (pasienId) => {
-    if (!confirm('Konfirmasi KTP asli sudah cocok & General Consent sudah ditandatangani pasien?')) return;
+window.verifyPreReg = async (pasienId, registrasiId = 0) => {
+    const promptMsg = registrasiId > 0
+        ? 'Konfirmasi KTP asli cocok, General Consent ditandatangani, dan langsung Check-in booking hari ini?'
+        : 'Konfirmasi KTP asli sudah cocok & General Consent sudah ditandatangani pasien?';
+    if (!confirm(promptMsg)) return;
     try {
+        const body = { catatan_verifikasi: 'KTP & General Consent terverifikasi di loket admisi' };
+        if (registrasiId > 0) body.registrasi_id = registrasiId;
         const res = await SimrsAdmin.apiRequest(`<?= base_url('api/loket/pasien') ?>/${pasienId}/verifikasi`, {
             method: 'POST',
-            body: { catatan_verifikasi: 'KTP & General Consent terverifikasi di loket admisi' }
+            body
         });
         SimrsAdmin.toast(res.message);
         loadPreRegQueue();
+    } catch (e) { SimrsAdmin.toast(e.message, 'error'); }
+};
+window.resetPatientPortalPwd = async (pasienId) => {
+    if (!confirm('Generate sandi sementara baru untuk akun portal pasien ini?')) return;
+    try {
+        const res = await SimrsAdmin.apiRequest(`<?= base_url('api/loket/pasien') ?>/${pasienId}/reset-password`, {
+            method: 'POST',
+            body: {}
+        });
+        document.getElementById('admisiTempPwdValue').value = res.data?.temporary_password || '';
+        document.getElementById('admisiTempPwdModal').classList.add('open');
+        SimrsAdmin.toast(res.message);
     } catch (e) { SimrsAdmin.toast(e.message, 'error'); }
 };
 loadPreRegQueue();

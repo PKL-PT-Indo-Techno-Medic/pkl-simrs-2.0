@@ -72,7 +72,9 @@ window.SimrsAdmin = (() => {
                 const errMsg = json.message || `Permintaan gagal (HTTP ${res.status})`;
                 const err = new Error(errMsg);
                 err.status = res.status;
+                err.code = json.code || '';
                 err.errors = json.errors || {};
+                err.payload = json;
                 throw err;
             }
             return json;
@@ -114,7 +116,9 @@ window.SimrsAdmin = (() => {
             const errMsg = json.message || `Permintaan gagal (HTTP ${res.status})`;
             const err = new Error(errMsg);
             err.status = res.status;
+            err.code = json.code || '';
             err.errors = json.errors || {};
+            err.payload = json;
             throw err;
         }
         return json;

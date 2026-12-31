@@ -93,6 +93,7 @@ class Filters extends BaseFilters
                     '/',
                     'login',
                     'daftar-pasien',
+                    'lupa-password',
                     'api/public/pasien/*',
                     'auth/tab-reset',
                     'logout',

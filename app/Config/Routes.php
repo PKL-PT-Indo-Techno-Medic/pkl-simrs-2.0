@@ -17,10 +17,13 @@ $routes->get('auth/tab-reset', 'AuthController::tabReset');
 $routes->match(['get', 'post'], 'logout', 'AuthController::logout');
 $routes->get('api/session/status', 'AuthController::sessionStatus');
 
-// Publik: Aktivasi Pasien Lama & Pra-Registrasi Pasien Baru (rate limit 5/menit/IP)
+// Publik: Aktivasi Pasien Lama, Pra-Registrasi Pasien Baru & OTP Lupa Sandi Mandiri (rate limit 5/menit/IP)
 $routes->get('daftar-pasien', 'PublicPatientRegisterController::index');
 $routes->post('api/public/pasien/aktivasi', 'PublicPatientRegisterController::activate');
 $routes->post('api/public/pasien/pra-registrasi', 'PublicPatientRegisterController::preRegister');
+$routes->get('lupa-password', 'PublicPatientRegisterController::forgotForm');
+$routes->post('api/public/pasien/lupa-password/request', 'PublicPatientRegisterController::requestOtp');
+$routes->post('api/public/pasien/lupa-password/confirm', 'PublicPatientRegisterController::confirmOtp');
 
 // Semua 10 Role: Ganti Password Mandiri / Paksa Ganti Pasca-Reset
 $routes->get('akun/ganti-password', 'AccountPasswordController::index');
@@ -151,6 +154,7 @@ $routes->group('api/loket', static function (RouteCollection $routes) {
     $routes->get('skrining-visual/(:num)', 'Api\VisualScreeningApiController::show/$1');
     $routes->get('pasien/pra-registrasi', 'Api\AntreanLoketController::listPreRegistered');
     $routes->post('pasien/(:num)/verifikasi', 'Api\AntreanLoketController::verifyPreRegistered/$1');
+    $routes->post('pasien/(:num)/reset-password', 'Api\AntreanLoketController::resetPatientPassword/$1');
 });
 $routes->get('api/admisi/tppri', 'Api\TppriApiController::index');
 $routes->patch('api/admisi/tppri/(:num)', 'Api\TppriApiController::updateStatus/$1');

@@ -20,7 +20,83 @@ class PatientSelfService
     }
 
     /**
-     * Tab 1 (/daftar-pasien): Aktivasi portal untuk PASIEN LAMA (No. RM + NIK + Tgl Lahir).
+     * Resolusi akun login dari 1 kolom bebas:
+     * 1. Cek users.username (semua 10 role: staf RS & pasien).
+     * 2. Jika tidak ketemu, cari pasien aktif via NIK (16 digit) / No. RM / No. BPJS (13 digit) -> akun role PASIEN.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function resolveLoginUserByIdentifier(string $identifier): ?array
+    {
+        $raw = trim($identifier);
+        if ($raw === '') {
+            return null;
+        }
+
+        // 1. Cek langsung username (case-insensitive) untuk seluruh 10 role
+        $direct = $this->db->table('users u')
+            ->select('u.*, r.kode_role, r.nama_role')
+            ->join('roles r', 'r.id = u.role_id')
+            ->where('LOWER(u.username)', strtolower($raw))
+            ->get()->getRowArray();
+
+        if ($direct) {
+            return $direct;
+        }
+
+        // 2. Fallback khusus akun PASIEN via NIK (16 digit) / No. RM / No. BPJS (13 digit)
+        // INNER JOIN pasien_portal_verifikasi agar hanya mencocokkan pasien yang sudah punya akun portal aktif
+        $digits  = preg_replace('/\D/', '', $raw) ?? '';
+        $upperRm = strtoupper($raw);
+
+        $builder = $this->db->table('pasien p')
+            ->select('p.id AS pasien_id, u.id AS linked_user_id')
+            ->join('pasien_portal_verifikasi pv', 'pv.pasien_id = p.id', 'inner')
+            ->join('users u', 'u.id = pv.user_id', 'inner')
+            ->join('roles r', 'r.id = u.role_id', 'inner')
+            ->where('p.merged_to_id IS NULL', null, false)
+            ->where('p.status_pasien', 'AKTIF')
+            ->where('r.kode_role', 'PASIEN');
+
+        $builder->groupStart();
+        if (strlen($digits) === 16) {
+            $builder->where('p.nik', $digits)
+                ->orWhere('UPPER(p.no_rm)', $upperRm);
+        } elseif (strlen($digits) === 13) {
+            $builder->groupStart()
+                ->where('p.no_bpjs IS NOT NULL', null, false)
+                ->where('p.no_bpjs', $digits)
+                ->groupEnd()
+                ->orWhere('UPPER(p.no_rm)', $upperRm);
+        } else {
+            $builder->where('UPPER(p.no_rm)', $upperRm);
+        }
+        $builder->groupEnd();
+
+        $pasien = $builder->orderBy('p.id', 'DESC')->get()->getRowArray();
+        if (! $pasien) {
+            return null;
+        }
+
+        $user = $this->db->table('users u')
+            ->select('u.*, r.kode_role, r.nama_role')
+            ->join('roles r', 'r.id = u.role_id')
+            ->where('u.id', (int) $pasien['linked_user_id'])
+            ->where('r.kode_role', 'PASIEN')
+            ->get()->getRowArray();
+
+        if (! $user) {
+            return null;
+        }
+
+        $user['resolved_pasien_id'] = (int) $pasien['pasien_id'];
+
+        return $user;
+    }
+
+    /**
+     * Tab 1 (/daftar-pasien): Aktivasi portal untuk PASIEN LAMA disederhanakan:
+     * Wajib NIK (16 digit) + Tanggal Lahir. No. RM & Username opsional (backwards-compatible dengan tes lama).
      * Catatan skema aktual: users 7 kolom (tanpa pasien_id/created_at/updated_at), pasien tanpa updated_at.
      *
      * @param array<string, mixed> $input
@@ -29,29 +105,32 @@ class PatientSelfService
      */
     public function activateExistingPatient(array $input, string $ipAddress): array
     {
-        $noRm     = strtoupper(trim((string) ($input['no_rm'] ?? '')));
         $nik      = preg_replace('/\D/', '', (string) ($input['nik'] ?? '')) ?? '';
         $tglLahir = trim((string) ($input['tgl_lahir'] ?? ''));
+        $noRmOpt  = strtoupper(trim((string) ($input['no_rm'] ?? '')));
         $username = strtolower(trim((string) ($input['username'] ?? '')));
         $password = (string) ($input['password'] ?? '');
         $confirm  = (string) ($input['password_confirm'] ?? '');
 
-        if ($noRm === '' || strlen($nik) !== 16 || $tglLahir === '') {
-            throw new DomainException('No. RM, NIK 16 digit, dan Tanggal Lahir wajib diisi.');
+        if (strlen($nik) !== 16 || $tglLahir === '') {
+            throw new DomainException('NIK 16 digit dan Tanggal Lahir wajib diisi.');
         }
-        $this->assertValidUsername($username);
         if ($password !== $confirm) {
             throw new DomainException('Konfirmasi kata sandi tidak cocok.');
         }
         $this->security->assertPasswordStrength($password);
 
         $genericErr = 'Data pasien tidak cocok atau akun portal sudah pernah diaktifkan. Hubungi loket admisi bila butuh bantuan.';
-        $pasien     = $this->db->table('pasien')
-            ->where('UPPER(no_rm)', $noRm)
+        $builder    = $this->db->table('pasien')
             ->where('nik', $nik)
             ->where('tgl_lahir', $tglLahir)
-            ->where('merged_to_id IS NULL', null, false)
-            ->get()->getRowArray();
+            ->where('merged_to_id IS NULL', null, false);
+
+        if ($noRmOpt !== '') {
+            $builder->where('UPPER(no_rm)', $noRmOpt);
+        }
+
+        $pasien = $builder->get()->getRowArray();
 
         if (! $pasien) {
             throw new DomainException($genericErr);
@@ -62,7 +141,13 @@ class PatientSelfService
             throw new DomainException($genericErr);
         }
 
-        $this->assertUsernameAvailable($username);
+        if ($username === '') {
+            $username = $this->generateUniquePatientUsername((string) $pasien['no_rm'], $nik);
+        } else {
+            $this->assertValidUsername($username);
+            $this->assertUsernameAvailable($username);
+        }
+
         $roleId = $this->getPatientRoleId();
         $algo   = defined('PASSWORD_ARGON2ID') ? PASSWORD_ARGON2ID : PASSWORD_BCRYPT;
         $hash   = password_hash($password, $algo);
@@ -107,7 +192,7 @@ class PatientSelfService
             'pasien_portal_verifikasi',
             $pasienId,
             null,
-            ['no_rm' => $pasien['no_rm'], 'username' => $username],
+            ['no_rm' => $pasien['no_rm'], 'username' => $username, 'metode' => 'NIK_TGL_LAHIR'],
             $ipAddress
         );
 
@@ -117,6 +202,130 @@ class PatientSelfService
             'no_rm'             => $pasien['no_rm'],
             'username'          => $username,
             'status_verifikasi' => 'TERVERIFIKASI_LOKET',
+        ];
+    }
+
+    /**
+     * Cek apakah pasien sudah terverifikasi KTP & General Consent di loket (gerbang Kios APM).
+     * Pasien lama yang dibuat langsung di loket (belum punya baris di pasien_portal_verifikasi) dianggap TRUE.
+     */
+    public function isVerifiedAtLoket(int $pasienId): bool
+    {
+        if ($pasienId <= 0) {
+            return false;
+        }
+        if (! $this->db->tableExists('pasien_portal_verifikasi')) {
+            return true;
+        }
+
+        $row = $this->db->table('pasien_portal_verifikasi')
+            ->select('status_verifikasi')
+            ->where('pasien_id', $pasienId)
+            ->get()->getRowArray();
+
+        if (! $row) {
+            return true;
+        }
+
+        return strtoupper((string) $row['status_verifikasi']) === 'TERVERIFIKASI_LOKET';
+    }
+
+    /**
+     * 1-Klik Verifikasi KTP & General Consent + (opsional) Check-in kunjungan BOOKED hari ini di Loket ADMISI.
+     * Mendelegasikan ke RegistrationService / VClaimService / AntrolTaskService eksisting agar Task ID 3 tunggal & SEP otomatis.
+     *
+     * @param array<string, mixed> $admisiUser
+     *
+     * @return array<string, mixed>
+     */
+    public function verifyAndCheckInAtAdmissionDesk(
+        int $pasienId,
+        ?int $registrasiId,
+        string $catatan,
+        array $admisiUser,
+        string $ipAddress
+    ): array {
+        $verified = $this->verifyAtAdmissionDesk($pasienId, $catatan, $admisiUser, $ipAddress);
+        $today    = date('Y-m-d');
+
+        $regQuery = $this->db->table('registrasi_antrean r')
+            ->select('r.id, r.kode_booking, r.status_antrean, r.antrean_loket_id, r.nomor_antrean_poli, pj.wajib_bridging_vclaim, k.tgl_periksa')
+            ->join('kuota_harian k', 'k.id = r.kuota_harian_id', 'inner')
+            ->join('penjamin pj', 'pj.id = r.penjamin_id', 'inner')
+            ->where('r.pasien_id', $pasienId)
+            ->where('r.status_antrean', 'BOOKED');
+
+        if ($registrasiId !== null && $registrasiId > 0) {
+            $regQuery->where('r.id', $registrasiId);
+        } else {
+            $regQuery->where('k.tgl_periksa', $today);
+        }
+
+        $reg = $regQuery->orderBy('r.id', 'DESC')->get()->getRowArray();
+
+        $checkedInBooking = null;
+        if ($reg) {
+            $kodeBooking = (string) $reg['kode_booking'];
+            $wajibVclaim = is_bool($reg['wajib_bridging_vclaim'] ?? false)
+                ? (bool) $reg['wajib_bridging_vclaim']
+                : in_array(strtolower(trim((string) ($reg['wajib_bridging_vclaim'] ?? ''))), ['t', 'true', '1', 'yes', 'on'], true);
+
+            $noSep         = null;
+            $statusAntrean = (string) $reg['status_antrean'];
+
+            if ($wajibVclaim && $reg['tgl_periksa'] === $today) {
+                $ruj       = $this->db->table('rujukan_bpjs')->where('pasien_id', $pasienId)->orderBy('id', 'DESC')->get()->getRowArray();
+                $noRujukan = (string) ($ruj['no_rujukan'] ?? '01230001' . date('my') . 'L' . str_pad((string) $reg['id'], 6, '0', STR_PAD_LEFT));
+                $sepRes    = (new VClaimService())->terbitkanSep($kodeBooking, $noRujukan, 'VALID', $admisiUser, $ipAddress, false);
+                $sepStatus = (int) ($sepRes['http_status'] ?? 500);
+
+                if ($sepRes['success'] ?? false) {
+                    $statusAntrean = 'CHECKED_IN';
+                    $noSep         = $sepRes['data']['no_sep'] ?? null;
+                } elseif ($sepStatus === 202) {
+                    $statusAntrean = 'PENDING_BRIDGING';
+                } else {
+                    // Fallback check-in lokal bila rujukan BPJS belum siap di lingkungan lokal
+                    $ciRes = (new RegistrationService())->checkIn($kodeBooking, $admisiUser, $ipAddress, false);
+                    if ($ciRes['success'] ?? false) {
+                        $statusAntrean = (string) ($ciRes['data']['status_antrean'] ?? 'CHECKED_IN');
+                    }
+                }
+            } else {
+                $ciRes = (new RegistrationService())->checkIn($kodeBooking, $admisiUser, $ipAddress, false);
+                if ($ciRes['success'] ?? false) {
+                    $statusAntrean = (string) ($ciRes['data']['status_antrean'] ?? 'CHECKED_IN');
+                }
+            }
+
+            // Push Task ID 3 secara idempoten (hanya jika CHECKED_IN & tanpa antrean loket)
+            if ($statusAntrean === 'CHECKED_IN' && $reg['antrean_loket_id'] === null) {
+                (new AntrolTaskService())->pushTask($kodeBooking, 3, null, false);
+            }
+
+            $checkedInBooking = [
+                'registrasi_id'      => (int) $reg['id'],
+                'kode_booking'       => $kodeBooking,
+                'nomor_antrean_poli' => $reg['nomor_antrean_poli'] ?? null,
+                'status_antrean'     => $statusAntrean,
+                'no_sep'             => $noSep,
+            ];
+
+            $this->audit->record(
+                (int) $admisiUser['id'],
+                'ADMISI_VER_CHECKIN',
+                'registrasi_antrean',
+                (int) $reg['id'],
+                ['status_antrean' => 'BOOKED'],
+                ['status_antrean' => $statusAntrean, 'pasien_id' => $pasienId, 'no_sep' => $noSep],
+                $ipAddress
+            );
+        }
+
+        return [
+            'pasien_id'         => $pasienId,
+            'status_verifikasi' => $verified['status_verifikasi'],
+            'checked_in'        => $checkedInBooking,
         ];
     }
 
@@ -433,14 +642,33 @@ class PatientSelfService
             return [];
         }
 
-        return $this->db->table('pasien_portal_verifikasi pv')
-            ->select('p.id, p.no_rm, p.nik, p.nama_lengkap, p.tgl_lahir, p.jenis_kelamin, p.no_hp, p.alamat, pv.status_verifikasi, pv.sumber_daftar, pv.created_at, u.username')
-            ->join('pasien p', 'p.id = pv.pasien_id', 'inner')
-            ->join('users u', 'u.id = pv.user_id', 'left')
-            ->where('pv.status_verifikasi', 'BELUM_VERIFIKASI_LOKET')
-            ->orderBy('pv.created_at', 'DESC')
-            ->limit(100)
-            ->get()->getResultArray();
+        $today = date('Y-m-d');
+
+        return $this->db->query(
+            "SELECT p.id, p.no_rm, p.nik, p.nama_lengkap, p.tgl_lahir, p.jenis_kelamin,
+                    p.no_hp, p.alamat, pv.status_verifikasi, pv.sumber_daftar, pv.created_at,
+                    u.username,
+                    bk.registrasi_id, bk.kode_booking, bk.nomor_antrean_poli, bk.nama_poli
+             FROM pasien_portal_verifikasi pv
+             INNER JOIN pasien p ON p.id = pv.pasien_id
+             LEFT JOIN users u ON u.id = pv.user_id
+             LEFT JOIN LATERAL (
+                 SELECT r.id AS registrasi_id, r.kode_booking, r.nomor_antrean_poli, pl.nama_poli
+                 FROM registrasi_antrean r
+                 INNER JOIN kuota_harian k ON k.id = r.kuota_harian_id
+                 INNER JOIN jadwal_dokter j ON j.id = k.jadwal_dokter_id
+                 INNER JOIN poliklinik pl ON pl.id = j.poliklinik_id
+                 WHERE r.pasien_id = p.id
+                   AND r.status_antrean = 'BOOKED'
+                   AND k.tgl_periksa = ?
+                 ORDER BY r.id DESC
+                 LIMIT 1
+             ) bk ON TRUE
+             WHERE pv.status_verifikasi = 'BELUM_VERIFIKASI_LOKET'
+             ORDER BY (bk.registrasi_id IS NOT NULL) DESC, pv.created_at DESC
+             LIMIT 100",
+            [$today]
+        )->getResultArray();
     }
 
     public function resolvePatientIdForUser(int $userId): ?int
@@ -481,6 +709,18 @@ class PatientSelfService
         }
 
         return 'RM-' . date('ymdHis') . random_int(10, 99);
+    }
+
+    private function generateUniquePatientUsername(string $noRm, string $nik): string
+    {
+        $base = 'p_' . strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $noRm) ?: substr($nik, -6));
+        $cand = $base;
+        $i    = 1;
+        while ($this->db->table('users')->select('id')->where('LOWER(username)', $cand)->get()->getRowArray()) {
+            $cand = $base . '_' . $i++;
+        }
+
+        return $cand;
     }
 
     private function getPatientRoleId(): int

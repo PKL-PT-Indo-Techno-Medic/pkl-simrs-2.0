@@ -253,19 +253,49 @@ class AntreanLoketController extends BaseAdminApiController
         try {
             $raw     = $this->getPayload();
             $catatan = (string) ($raw['catatan_verifikasi'] ?? 'KTP & General Consent terverifikasi di loket');
-            $res     = (new \App\Services\PatientSelfService())->verifyAtAdmissionDesk(
+            $regId   = ! empty($raw['registrasi_id']) ? (int) $raw['registrasi_id'] : null;
+            $res     = (new \App\Services\PatientSelfService())->verifyAndCheckInAtAdmissionDesk(
                 $pasienId,
+                $regId,
                 $catatan,
                 session()->get('user') ?? [],
                 $this->request->getIPAddress()
             );
 
+            $msg = ! empty($res['checked_in'])
+                ? 'KTP & General Consent terverifikasi sekaligus check-in kunjungan ' . ($res['checked_in']['kode_booking'] ?? '') . ' (' . ($res['checked_in']['status_antrean'] ?? 'CHECKED_IN') . ').'
+                : 'Identitas KTP & General Consent pasien berhasil diverifikasi.';
+
             return $this->jsonSuccess([
-                'message' => 'Identitas KTP & General Consent pasien berhasil diverifikasi.',
+                'message' => $msg,
                 'data'    => $res,
             ]);
         } catch (Throwable $e) {
             return $this->jsonError($e->getMessage(), 422);
+        }
+    }
+
+    /**
+     * Cadangan Reset Sandi Portal Pasien oleh Petugas Loket ADMISI (eksklusif role PASIEN).
+     */
+    public function resetPatientPassword(int $pasienId): ResponseInterface
+    {
+        try {
+            $res = (new \App\Services\AccountSecurityService())->admisiResetPatientPassword(
+                $pasienId,
+                session()->get('user') ?? [],
+                $this->request->getIPAddress()
+            );
+
+            return $this->jsonSuccess([
+                'message' => 'Kata sandi sementara akun pasien berhasil diterbitkan (tampil 1 kali).',
+                'data'    => $res,
+            ]);
+        } catch (Throwable $e) {
+            $msg  = $e->getMessage();
+            $code = (str_contains($msg, 'Akses ditolak') || str_contains($msg, 'hanya berwenang')) ? 403 : 422;
+
+            return $this->jsonError($msg, $code);
         }
     }
 }

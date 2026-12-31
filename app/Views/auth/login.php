@@ -77,9 +77,9 @@
                 <?= csrf_field() ?>
 
                 <div class="form-field">
-                    <label for="username">Username</label>
+                    <label for="username">Username / NIK / No. RM / No. BPJS</label>
                     <input type="text" id="username" name="username" class="input"
-                           value="<?= esc(old('username')) ?>" placeholder="Masukkan username" required autofocus>
+                           value="<?= esc(old('username')) ?>" placeholder="Username, NIK 16 digit, No. RM, atau No. BPJS" required autofocus>
                 </div>
 
                 <div class="form-field">
@@ -114,7 +114,10 @@
             <div class="login-helper-links">
                 <div>Akses terisolasi: Portal Pasien, Loket Admisi, Kios APM, &amp; Admin</div>
                 <div>Display Lobby: Login menggunakan akun <strong>ADMISI</strong> atau <strong>APM_KIOSK</strong></div>
-                <div style="margin-top:8px;"><a href="<?= base_url('daftar-pasien') ?>" style="color:#0f62fe;font-weight:600;text-decoration:none;">Belum punya akun pasien? Daftar / Aktivasi Mandiri &rarr;</a></div>
+                <div style="margin-top:8px;display:flex;justify-content:center;gap:14px;flex-wrap:wrap;">
+                    <a href="<?= base_url('daftar-pasien') ?>" style="color:#0f62fe;font-weight:600;text-decoration:none;">Daftar / Aktivasi Mandiri &rarr;</a>
+                    <a href="<?= base_url('lupa-password') ?>" style="color:#475569;font-weight:600;text-decoration:none;">Lupa Kata Sandi Pasien?</a>
+                </div>
             </div>
         </div>
     </div>

@@ -34,12 +34,12 @@
 
             <!-- TAB A: AKTIVASI PASIEN LAMA -->
             <form id="formAktivasi">
-                <p style="font-size:13px;color:#475569;margin-top:0;">Sudah pernah berobat dan memiliki No. RM? Cocokkan data Anda untuk mengaktifkan akun portal.</p>
+                <p style="font-size:13px;color:#475569;margin-top:0;">Sudah pernah berobat di RS? Cukup masukkan <strong>NIK (16 digit) &amp; Tanggal Lahir</strong> untuk mengaktifkan akun portal. No. RM &amp; Username bersifat opsional (setelah aktif, Anda bisa langsung login memakai NIK, No. RM, atau No. BPJS).</p>
                 <div class="form-grid">
-                    <div class="form-field"><label for="actNoRm">No. Rekam Medis *</label><input type="text" id="actNoRm" class="input" placeholder="Misal: RM-0001" required></div>
-                    <div class="form-field"><label for="actNik">NIK (16 digit) *</label><input type="text" id="actNik" class="input" maxlength="16" required></div>
+                    <div class="form-field"><label for="actNik">NIK (16 digit) *</label><input type="text" id="actNik" class="input" maxlength="16" placeholder="16 digit angka sesuai KTP" required></div>
                     <div class="form-field"><label for="actTgl">Tanggal Lahir *</label><input type="date" id="actTgl" class="input" required></div>
-                    <div class="form-field"><label for="actUsername">Buat Username *</label><input type="text" id="actUsername" class="input" placeholder="huruf kecil / angka" required></div>
+                    <div class="form-field"><label for="actNoRm">No. Rekam Medis (Opsional)</label><input type="text" id="actNoRm" class="input" placeholder="Kosongkan jika lupa No. RM"></div>
+                    <div class="form-field"><label for="actUsername">Username (Opsional)</label><input type="text" id="actUsername" class="input" placeholder="Kosongkan untuk dibuat otomatis"></div>
                     <div class="form-field"><label for="actPass">Kata Sandi *</label><input type="password" id="actPass" class="input" minlength="8" required placeholder="Min 8: Besar, kecil, angka, simbol"></div>
                     <div class="form-field"><label for="actPassConf">Konfirmasi Kata Sandi *</label><input type="password" id="actPassConf" class="input" minlength="8" required></div>
                 </div>

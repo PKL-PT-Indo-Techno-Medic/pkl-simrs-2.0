@@ -55,38 +55,33 @@ class AuthController extends BaseController
 
     public function attemptLogin()
     {
-        $rules = [
-            'username' => 'required|min_length[3]|max_length[50]',
-            'password' => 'required|min_length[6]',
-        ];
+        $identifier = trim((string) ($this->request->getPost('username') ?? $this->request->getPost('identifier') ?? ''));
+        $password   = (string) $this->request->getPost('password');
+        $ipAddress  = $this->request->getIPAddress();
 
-        if (! $this->validate($rules)) {
+        if (strlen($identifier) < 3 || strlen($identifier) > 50 || strlen($password) < 6) {
             return redirect()->to('/login')
                 ->withInput()
-                ->with('error', 'Username dan password wajib diisi dengan benar.');
+                ->with('error', 'Kredensial tidak valid.');
         }
 
-        $username  = trim((string) $this->request->getPost('username'));
-        $password  = (string) $this->request->getPost('password');
-        $ipAddress = $this->request->getIPAddress();
-
-        // 1. Proteksi Brute-Force (maks 5 percobaan per 60 detik per IP + username)
+        // 1. Proteksi Brute-Force (maks 5 percobaan per 60 detik per IP + identifier)
         $throttler   = Services::throttler();
-        $throttleKey = 'weblogin_' . md5($ipAddress . '_' . strtolower($username));
+        $throttleKey = 'weblogin_' . md5($ipAddress . '_' . strtolower($identifier));
         if ($throttler->check($throttleKey, self::MAX_ATTEMPTS, self::DECAY_SECONDS) === false) {
             return redirect()->to('/login')
                 ->withInput()
                 ->with('error', 'Terlalu banyak percobaan login. Tunggu 1 menit.');
         }
 
-        // 2. Verifikasi ke PostgreSQL (JOIN roles -> ambil kode_role & nama_role)
+        // 2. Multi-Identifier Lookup ke PostgreSQL (username 10 role / NIK / No. RM / No. BPJS -> PASIEN)
         $userModel = new UserModel();
-        $user      = $userModel->findWithRoleByUsername($username);
+        $user      = (new \App\Services\PatientSelfService())->resolveLoginUserByIdentifier($identifier);
 
         if (! $user || ! password_verify($password, (string) $user['password_hash'])) {
             return redirect()->to('/login')
                 ->withInput()
-                ->with('error', 'Username atau password salah.');
+                ->with('error', 'Kredensial tidak valid.');
         }
 
         // 3. Cek status_aktif (aman untuk boolean PostgreSQL 't'/'f' maupun true/false)
@@ -108,7 +103,9 @@ class AuthController extends BaseController
 
         $kodeRole = strtoupper((string) $user['kode_role']);
         $pasienId = $kodeRole === 'PASIEN'
-            ? $userModel->resolvePasienIdForUser(array_merge($user, ['kode_role' => $kodeRole]))
+            ? (! empty($user['resolved_pasien_id'])
+                ? (int) $user['resolved_pasien_id']
+                : $userModel->resolvePasienIdForUser(array_merge($user, ['kode_role' => $kodeRole])))
             : (! empty($user['pasien_id']) ? (int) $user['pasien_id'] : null);
 
         $tabId    = bin2hex(random_bytes(16));

@@ -18,6 +18,63 @@ class PublicPatientRegisterController extends BaseController
         ]);
     }
 
+    public function forgotForm()
+    {
+        if (session()->get('logged_in') === true && session()->get('user')) {
+            return redirect()->to(\Config\AccessPolicy::landingPathFor((string) (session()->get('kode_role') ?? '')));
+        }
+
+        return view('auth/lupa_password', [
+            'title' => 'Lupa Kata Sandi Pasien (OTP Mandiri)',
+        ]);
+    }
+
+    public function requestOtp()
+    {
+        if ($limited = $this->checkRateLimit('otp_req')) {
+            return $limited;
+        }
+
+        try {
+            $body = $this->request->getJSON(true) ?? $this->request->getPost();
+            $res  = (new \App\Services\AccountSecurityService())->requestPatientOtpReset($body, $this->request->getIPAddress());
+
+            return $this->response->setStatusCode(200)->setJSON([
+                'status'  => 'success',
+                'message' => 'Kode OTP 6 digit telah diterbitkan untuk nomor ' . $res['tujuan_masked'] . ' (berlaku 5 menit).',
+                'data'    => $res,
+            ]);
+        } catch (\Throwable $e) {
+            return $this->response->setStatusCode(422)->setJSON([
+                'status'  => 'error',
+                'message' => $e->getMessage(),
+            ]);
+        }
+    }
+
+    public function confirmOtp()
+    {
+        if ($limited = $this->checkRateLimit('otp_cfm')) {
+            return $limited;
+        }
+
+        try {
+            $body = $this->request->getJSON(true) ?? $this->request->getPost();
+            $res  = (new \App\Services\AccountSecurityService())->confirmPatientOtpReset($body, $this->request->getIPAddress());
+
+            return $this->response->setStatusCode(200)->setJSON([
+                'status'  => 'success',
+                'message' => 'Kata sandi baru berhasil disimpan. Silakan login memakai NIK / No. RM / No. BPJS / Username Anda.',
+                'data'    => $res,
+            ]);
+        } catch (\Throwable $e) {
+            return $this->response->setStatusCode(422)->setJSON([
+                'status'  => 'error',
+                'message' => $e->getMessage(),
+            ]);
+        }
+    }
+
     public function activate()
     {
         if ($limited = $this->checkRateLimit('activate')) {

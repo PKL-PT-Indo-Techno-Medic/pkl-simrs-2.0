@@ -507,6 +507,16 @@ class CoreBridgeClient
             ];
         }
 
+        // Gerbang Verifikasi Loket: pasien pra-registrasi wajib verifikasi KTP & General Consent 1x di Loket Admisi
+        if (! (new PatientSelfService())->isVerifiedAtLoket((int) $reg['pasien_id'])) {
+            return [
+                'ok'          => false,
+                'http_status' => 409,
+                'code'        => 'VERIFIKASI_LOKET_REQUIRED',
+                'message'     => 'Akun pra-registrasi Anda memerlukan verifikasi KTP & General Consent 1 kali di Loket Admisi. Silakan menuju Loket Admisi — biodata Anda sudah tersimpan, tidak perlu daftar ulang.',
+            ];
+        }
+
         $actorUser   = $this->resolveApmActorUser();
         $ipAddress   = service('request')->getIPAddress();
         $wajibVclaim = $this->toPgBool($reg['wajib_bridging_vclaim'] ?? false);
