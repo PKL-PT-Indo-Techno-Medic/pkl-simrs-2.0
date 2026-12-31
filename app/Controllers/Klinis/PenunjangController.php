@@ -17,9 +17,13 @@ class PenunjangController extends BaseController
         ]);
     }
 
-    public function printSkdp(int $skdpId): string
+    public function printSkdp(int $skdpId)
     {
-        $skdp = (new ClinicalBranchingService())->getSkdpForPrint($skdpId, session()->get('user') ?? []);
+        $user = session()->get('user') ?? [];
+        $skdp = (new ClinicalBranchingService())->getSkdpForPrint($skdpId, $user);
+        if (! $skdp && strtoupper((string) ($user['kode_role'] ?? '')) === 'PASIEN') {
+            return $this->response->setStatusCode(403)->setBody('Akses ditolak.');
+        }
         $cfg  = new SystemConfigModel();
 
         return view('cetak/skdp_a5', [

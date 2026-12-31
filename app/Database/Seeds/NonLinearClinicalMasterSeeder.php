@@ -46,12 +46,23 @@ class NonLinearClinicalMasterSeeder extends Seeder
         // 3. Tarif layanan penunjang (idempoten via ON CONFLICT)
         $tarifs = [
             ['PNJ-LAB-DL', 'Laboratorium Darah Lengkap (CBC)', 'PENUNJANG_LAB', '90.59', 'UMUM', 65000, 20000, 85000],
+            ['PNJ-LAB-HB', 'Laboratorium Hemoglobin (Hb)', 'PENUNJANG_LAB', '90.59', 'UMUM', 20000, 5000, 25000],
+            ['PNJ-LAB-LEU', 'Laboratorium Leukosit (WBC)', 'PENUNJANG_LAB', '90.59', 'UMUM', 20000, 5000, 25000],
+            ['PNJ-LAB-PLT', 'Laboratorium Trombosit (PLT)', 'PENUNJANG_LAB', '90.59', 'UMUM', 20000, 5000, 25000],
             ['PNJ-LAB-GDS', 'Laboratorium Gula Darah Sewaktu (GDS)', 'PENUNJANG_LAB', '90.59', 'UMUM', 25000, 10000, 35000],
-            ['PNJ-LAB-UR', 'Laboratorium Urine Rutin / Lengkap', 'PENUNJANG_LAB', '91.39', 'UMUM', 35000, 10000, 45000],
-            ['PNJ-LAB-CR', 'Laboratorium Kreatinin & Ureum', 'PENUNJANG_LAB', '90.59', 'UMUM', 55000, 15000, 70000],
+            ['PNJ-LAB-HBA', 'Laboratorium HbA1c', 'PENUNJANG_LAB', '90.59', 'UMUM', 120000, 30000, 150000],
+            ['PNJ-LAB-CHOL', 'Laboratorium Kolesterol Total', 'PENUNJANG_LAB', '90.59', 'UMUM', 35000, 10000, 45000],
+            ['PNJ-LAB-TG', 'Laboratorium Trigliserida', 'PENUNJANG_LAB', '90.59', 'UMUM', 35000, 10000, 45000],
+            ['PNJ-LAB-SGOT', 'Laboratorium SGOT (AST)', 'PENUNJANG_LAB', '90.59', 'UMUM', 30000, 10000, 40000],
+            ['PNJ-LAB-SGPT', 'Laboratorium SGPT (ALT)', 'PENUNJANG_LAB', '90.59', 'UMUM', 30000, 10000, 40000],
+            ['PNJ-LAB-URE', 'Laboratorium Ureum Serum', 'PENUNJANG_LAB', '90.59', 'UMUM', 30000, 10000, 40000],
+            ['PNJ-LAB-CR', 'Laboratorium Kreatinin Serum', 'PENUNJANG_LAB', '90.59', 'UMUM', 55000, 15000, 70000],
+            ['PNJ-LAB-UR', 'Laboratorium Urinalisis Lengkap', 'PENUNJANG_LAB', '91.39', 'UMUM', 35000, 10000, 45000],
             ['PNJ-RAD-THX', 'Radiologi Foto Thorax PA', 'PENUNJANG_RAD', '87.44', 'UMUM', 110000, 40000, 150000],
+            ['PNJ-RAD-EKG', 'Elektrokardiografi (EKG) 12 Lead', 'PENUNJANG_RAD', '89.52', 'UMUM', 65000, 25000, 90000],
             ['PNJ-RAD-USG', 'Radiologi USG Abdomen Lengkap', 'PENUNJANG_RAD', '88.76', 'UMUM', 210000, 90000, 300000],
-            ['PNJ-RHB-IR', 'Rehab Medik Fisioterapi Inframerah', 'PENUNJANG_REHAB', '93.35', 'UMUM', 60000, 30000, 90000],
+            ['PNJ-RHB-NEB', 'Rehab Medik Nebulizer / Inhalasi Terapi', 'PENUNJANG_REHAB', '93.94', 'UMUM', 55000, 25000, 80000],
+            ['PNJ-RHB-IR', 'Rehab Medik Fisioterapi Inframerah / Diatermi', 'PENUNJANG_REHAB', '93.35', 'UMUM', 60000, 30000, 90000],
             ['PNJ-RHB-ROM', 'Rehab Medik Latihan ROM & Mobilisasi', 'PENUNJANG_REHAB', '93.12', 'UMUM', 75000, 35000, 110000],
         ];
 
@@ -69,15 +80,26 @@ class NonLinearClinicalMasterSeeder extends Seeder
             $tarifMap[$kode] = $tRow ? (int) $tRow['tarif_id'] : null;
         }
 
-        // 4. Master pemeriksaan penunjang (Lab, Radiologi, Rehab Medik)
+        // 4. Master pemeriksaan penunjang standar LOINC (19 item: LAB, RADIOLOGI, REHAB)
         $pemeriksaan = [
-            ['LAB-DL', 'Darah Lengkap (Hb, Leukosit, Trombosit, Ht)', 'LAB', 'PNJ-LAB-DL', 'g/dL', 'Hb 12-16 | Leukosit 4-10 rb | Trombosit 150-400 rb', '58410-2'],
+            ['LAB-DL', 'Darah Lengkap (CBC)', 'LAB', 'PNJ-LAB-DL', 'g/dL', 'Hb 12-16 | Leukosit 4-10 rb | Trombosit 150-400 rb', '58410-2'],
+            ['LAB-HB', 'Hemoglobin (Hb)', 'LAB', 'PNJ-LAB-HB', 'g/dL', '12.0 - 16.0', '718-7'],
+            ['LAB-LEU', 'Leukosit (WBC)', 'LAB', 'PNJ-LAB-LEU', '10^3/uL', '4.0 - 10.0', '6690-2'],
+            ['LAB-PLT', 'Trombosit (PLT)', 'LAB', 'PNJ-LAB-PLT', '10^3/uL', '150 - 400', '777-3'],
             ['LAB-GDS', 'Gula Darah Sewaktu (GDS)', 'LAB', 'PNJ-LAB-GDS', 'mg/dL', '70 - 140', '2345-7'],
-            ['LAB-UR', 'Urine Lengkap / Rutin', 'LAB', 'PNJ-LAB-UR', 'kualitatif', 'Jernih, Kuning, Leukosit <5/LPB', '24356-8'],
+            ['LAB-HBA', 'HbA1c', 'LAB', 'PNJ-LAB-HBA', '%', '< 5.7 (Normal) | < 7.0 (Target DM)', '4548-4'],
+            ['LAB-CHOL', 'Kolesterol Total', 'LAB', 'PNJ-LAB-CHOL', 'mg/dL', '< 200', '2093-3'],
+            ['LAB-TG', 'Trigliserida', 'LAB', 'PNJ-LAB-TG', 'mg/dL', '< 150', '2571-8'],
+            ['LAB-SGOT', 'SGOT (AST)', 'LAB', 'PNJ-LAB-SGOT', 'U/L', '10 - 40', '1920-8'],
+            ['LAB-SGPT', 'SGPT (ALT)', 'LAB', 'PNJ-LAB-SGPT', 'U/L', '7 - 56', '1742-6'],
+            ['LAB-URE', 'Ureum Serum', 'LAB', 'PNJ-LAB-URE', 'mg/dL', '15 - 45', '3094-0'],
             ['LAB-CR', 'Kreatinin Serum', 'LAB', 'PNJ-LAB-CR', 'mg/dL', '0.6 - 1.3', '2160-0'],
+            ['LAB-UR', 'Urinalisis Lengkap', 'LAB', 'PNJ-LAB-UR', 'kualitatif', 'Jernih, Kuning, Leukosit <5/LPB', '24356-8'],
             ['RAD-THX', 'Foto Thorax PA', 'RADIOLOGI', 'PNJ-RAD-THX', 'deskriptif', 'Cor & Pulmo dalam batas normal', '36643-5'],
+            ['RAD-EKG', 'EKG 12 Lead', 'RADIOLOGI', 'PNJ-RAD-EKG', 'deskriptif', 'Irama sinus reguler', '11524-6'],
             ['RAD-USG', 'USG Abdomen Lengkap', 'RADIOLOGI', 'PNJ-RAD-USG', 'deskriptif', 'Hepar, GB, Lien, Ren dalam batas normal', '24558-9'],
-            ['RHB-IR', 'Fisioterapi Inframerah (IR)', 'REHAB', 'PNJ-RHB-IR', 'sesi', 'Nyeri berkurang / toleransi baik', '72133-2'],
+            ['RHB-NEB', 'Nebulizer / Inhalasi Terapi', 'REHAB', 'PNJ-RHB-NEB', 'sesi', 'Bronkospasme membaik', '9394-0'],
+            ['RHB-IR', 'Fisioterapi Diatermi / Inframerah (TENS)', 'REHAB', 'PNJ-RHB-IR', 'sesi', 'Nyeri berkurang / toleransi baik', '72133-2'],
             ['RHB-ROM', 'Latihan ROM & Mobilisasi Sendi', 'REHAB', 'PNJ-RHB-ROM', 'sesi', 'Peningkatan derajat gerak sendi', '72134-0'],
         ];
 
@@ -95,6 +117,47 @@ class NonLinearClinicalMasterSeeder extends Seeder
                     'status_aktif'     => true,
                 ]);
             }
+        }
+
+        // 4b. Obat KFA/Fornas esensial & bahan racikan + batch FEFO (idempoten)
+        $obats = [
+            ['93000101', 'Cefadroxil', 'Cefadroxil 500 mg Kapsul', 'Kapsul', '500 mg', 'Kapsul', 1500, 'SEFALOSPORIN'],
+            ['93000102', 'Glimepiride', 'Glimepiride 2 mg Tablet', 'Tablet', '2 mg', 'Tablet', 900, 'SULFONILUREA'],
+            ['93000103', 'Simvastatin', 'Simvastatin 10 mg Tablet', 'Tablet', '10 mg', 'Tablet', 700, 'STATIN'],
+            ['93000104', 'Salbutamol', 'Salbutamol 2 mg Tablet', 'Tablet', '2 mg', 'Tablet', 400, 'BETA2_AGONIS'],
+            ['93000105', 'Chlorpheniramine Maleate', 'CTM 4 mg Tablet', 'Tablet', '4 mg', 'Tablet', 250, 'ANTIHISTAMIN'],
+            ['93000106', 'Ambroxol', 'Ambroxol 30 mg Tablet', 'Tablet', '30 mg', 'Tablet', 450, 'MUKOLITIK'],
+            ['93000107', 'Captopril', 'Captopril 25 mg Tablet', 'Tablet', '25 mg', 'Tablet', 500, 'ACE_INHIBITOR'],
+            ['93000108', 'Warfarin', 'Warfarin 2 mg Tablet', 'Tablet', '2 mg', 'Tablet', 1800, 'ANTIKOAGULAN'],
+            ['93000109', 'Dexamethasone', 'Dexamethasone 0.5 mg Tablet', 'Tablet', '0.5 mg', 'Tablet', 350, 'KORTIKOSTEROID'],
+        ];
+        $expDate = date('Y-m-d', strtotime('+365 days'));
+        foreach ($obats as [$kfa, $gen, $dag, $bentuk, $kuat, $sat, $harga, $zatHint]) {
+            $rowObat = $db->table('master_obat')->where('kode_kfa', $kfa)->get()->getRowArray();
+            if (! $rowObat) {
+                $db->table('master_obat')->insert([
+                    'kode_kfa'       => $kfa,
+                    'nama_generik'   => $gen,
+                    'nama_dagang'    => $dag,
+                    'bentuk_sediaan' => $bentuk,
+                    'kekuatan'       => $kuat,
+                    'satuan'         => $sat,
+                    'kategori_item'  => 'OBAT',
+                    'is_fornas'      => true,
+                    'harga_jual'     => $harga,
+                ]);
+                $obatId = (int) $db->insertID();
+            } else {
+                $obatId = (int) $rowObat['obat_id'];
+            }
+
+            $noBatch = 'KFA-B-' . substr($kfa, -4);
+            $db->query(
+                "INSERT INTO obat_stok_batch (obat_id, depo_id, no_batch, tgl_kadaluarsa, stok_fisik, stok_terkunci)
+                 VALUES (?, 1, ?, ?, 500, 0)
+                 ON CONFLICT (obat_id, depo_id, no_batch) DO NOTHING",
+                [$obatId, $noBatch, $expDate]
+            );
         }
 
         // 5. Template SOAP Cepat untuk dokter pertama (DR-UMU-01 / dokter aktif pertama)

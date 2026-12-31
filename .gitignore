@@ -89,6 +89,9 @@ $RECYCLE.BIN/
 /writable/debugbar/*
 !/writable/debugbar/index.html
 
+/writable/imports/*
+!/writable/imports/index.html
+
 php_errors.log
 
 #-------------------------

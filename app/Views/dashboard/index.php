@@ -120,5 +120,37 @@
             </p>
         </div>
     </div>
+
+    <?php if ($role === 'PASIEN'): ?>
+        <div class="card card-panel" style="margin-top:16px;">
+            <div class="card-header-blue">
+                <span>Surat Rencana Kontrol (SKDP) Aktif</span>
+            </div>
+            <div class="card-panel-body" id="dashSkdpBox" style="font-size:13px;color:#475569;">
+                Memuat jadwal kontrol Anda...
+            </div>
+        </div>
+        <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const req = await SimrsAjax.request('<?= base_url('api/e-pasien/skdp') ?>');
+                const rows = req.json?.data || [];
+                const esc = SimrsAdmin.escapeHtml;
+                document.getElementById('dashSkdpBox').innerHTML = rows.length
+                    ? rows.map(s => `<div style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <div>
+                            <strong>${esc(s.no_skdp_lokal)}</strong>${s.no_surat_kontrol_bpjs ? ` <span class="badge badge-success">${esc(s.no_surat_kontrol_bpjs)}</span>` : ''}
+                            <div>${esc(s.nama_poli)} — ${esc(s.nama_dokter)} | Kontrol: <strong>${esc(s.tgl_rencana_kontrol)}</strong></div>
+                            <div style="font-size:12px;color:#64748b;">${esc(s.alasan_kontrol)}</div>
+                        </div>
+                        <a href="<?= base_url('cetak/skdp') ?>/${Number(s.skdp_id)}" target="_blank" class="btn btn-outline btn-sm">Cetak SKDP</a>
+                    </div>`).join('')
+                    : 'Belum ada surat rencana kontrol (SKDP) aktif.';
+            } catch (_) {
+                document.getElementById('dashSkdpBox').textContent = 'Gagal memuat SKDP.';
+            }
+        });
+        </script>
+    <?php endif; ?>
 <?php endif; ?>
 <?= $this->endSection() ?>

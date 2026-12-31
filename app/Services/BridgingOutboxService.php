@@ -187,12 +187,17 @@ class BridgingOutboxService
                 continue;
             }
 
-            // Mode mock / sandbox dispatch
+            // Mode mock / sandbox dispatch melalui ExternalSandboxAdapter (tanpa login eksternal)
             $mode = strtolower((string) env('BPJS_MODE', 'mock'));
             if ($mode === 'mock') {
+                $adapterRes = (new \App\Services\Clinical\ExternalSandboxAdapter())->dispatch(
+                    (string) $row['target_sistem'],
+                    (string) $row['endpoint_action'],
+                    $payload
+                );
                 $this->db->table('bridging_outbox')->where('outbox_id', (int) $row['outbox_id'])->update([
                     'status'            => 'SENT',
-                    'last_http_code'    => 200,
+                    'last_http_code'    => $adapterRes['http_code'],
                     'last_error_masked' => null,
                     'sent_at'           => $nowSql,
                 ]);
