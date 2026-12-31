@@ -123,6 +123,25 @@ class StrictSessionFilter implements FilterInterface
             'last_activity' => $now,
         ]);
 
+        // 7. Paksa Ganti Password pasca-reset Admin (terkunci hanya ke /akun/ganti-password, /api/akun/ganti-password, /logout, /api/session/status)
+        $allowedWhenForced = ['/akun/ganti-password', '/api/akun/ganti-password', '/logout', '/api/session/status'];
+        if (
+            ! in_array($path, $allowedWhenForced, true)
+            && (new \App\Services\AccountSecurityService())->mustChangePassword($userId)
+        ) {
+            if ($this->isJsonRequest($request)) {
+                return Services::response()->setStatusCode(403)->setJSON([
+                    'success'      => false,
+                    'status'       => 'PASSWORD_CHANGE_REQUIRED',
+                    'message'      => 'Anda wajib mengganti kata sandi sementara sebelum melanjutkan.',
+                    'redirect_url' => base_url('akun/ganti-password'),
+                ]);
+            }
+
+            return redirect()->to('/akun/ganti-password')
+                ->with('error', 'Demi keamanan, Anda wajib mengganti kata sandi sementara sebelum membuka menu lain.');
+        }
+
         return null;
     }
 

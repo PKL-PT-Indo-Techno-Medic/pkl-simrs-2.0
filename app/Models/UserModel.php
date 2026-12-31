@@ -156,6 +156,19 @@ class UserModel extends Model
      */
     public function resolvePasienIdForUser(array $user): ?int
     {
+        // Prioritas 0: Tautan resmi portal pasien mandiri (pasien_portal_verifikasi)
+        if (! empty($user['id']) && $this->db->tableExists('pasien_portal_verifikasi')) {
+            $linked = $this->db->table('pasien_portal_verifikasi pv')
+                ->select('pv.pasien_id')
+                ->join('pasien p', 'p.id = pv.pasien_id', 'inner')
+                ->where('pv.user_id', (int) $user['id'])
+                ->where('p.merged_to_id IS NULL', null, false)
+                ->get()->getRowArray();
+            if ($linked && ! empty($linked['pasien_id'])) {
+                return (int) $linked['pasien_id'];
+            }
+        }
+
         if (! empty($user['pasien_id'])) {
             $direct = $this->db->table('pasien')
                 ->select('id')

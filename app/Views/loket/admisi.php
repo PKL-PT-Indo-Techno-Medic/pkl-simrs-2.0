@@ -333,6 +333,22 @@
     </div>
 </div>
 
+<!-- Sub-Panel Antrean Verifikasi Pasien Pra-Registrasi Mandiri -->
+<div class="card card-panel" style="margin-top:18px;">
+    <div class="card-header-blue">
+        <span>Antrean Verifikasi Pasien Pra-Registrasi (KTP &amp; General Consent)</span>
+        <button type="button" class="btn btn-sm" style="background:#ffffff;color:#1e88e5;" onclick="loadPreRegQueue()">Segarkan</button>
+    </div>
+    <div class="card-panel-body">
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>No. RM</th><th>Pasien</th><th>NIK / No. HP</th><th>Akun Portal</th><th>Status</th><th>Aksi</th></tr></thead>
+                <tbody id="preRegBody"><tr><td colspan="6" style="text-align:center;color:#64748b;">Memuat daftar pra-registrasi...</td></tr></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
 <!-- Sub-Panel Antrean TPPRI (SPRI Masuk dari Poli) -->
 <div class="card card-panel" style="margin-top:18px;">
     <div class="card-header-blue">
@@ -777,5 +793,36 @@ window.updateTppri = async (spriId, status) => {
     } catch (e) { SimrsAdmin.toast(e.message, 'error'); }
 };
 loadTppriQueue();
+
+window.loadPreRegQueue = async () => {
+    try {
+        const res = await SimrsAdmin.apiRequest('<?= base_url('api/loket/pasien/pra-registrasi') ?>');
+        const rows = res.data || [];
+        document.getElementById('preRegBody').innerHTML = rows.length === 0
+            ? '<tr><td colspan="6" style="text-align:center;color:#64748b;">Tidak ada pasien pra-registrasi menunggu verifikasi KTP.</td></tr>'
+            : rows.map(p => `
+                <tr>
+                    <td><strong>${esc(p.no_rm)}</strong></td>
+                    <td>${esc(p.nama_lengkap)}<div style="font-size:11.5px;color:#64748b;">${esc(p.tgl_lahir || '-')} | ${esc(p.jenis_kelamin)}</div></td>
+                    <td><div>${esc(p.nik || '-')}</div><small style="color:#64748b;">${esc(p.no_hp || '-')}</small></td>
+                    <td>${esc(p.username || '-')}</td>
+                    <td><span class="badge badge-warning">${esc(p.status_verifikasi)}</span></td>
+                    <td><button type="button" class="btn btn-primary btn-sm" onclick="verifyPreReg(${Number(p.id)})">Verifikasi KTP &amp; General Consent</button></td>
+                </tr>
+            `).join('');
+    } catch (e) { console.error(e); }
+};
+window.verifyPreReg = async (pasienId) => {
+    if (!confirm('Konfirmasi KTP asli sudah cocok & General Consent sudah ditandatangani pasien?')) return;
+    try {
+        const res = await SimrsAdmin.apiRequest(`<?= base_url('api/loket/pasien') ?>/${pasienId}/verifikasi`, {
+            method: 'POST',
+            body: { catatan_verifikasi: 'KTP & General Consent terverifikasi di loket admisi' }
+        });
+        SimrsAdmin.toast(res.message);
+        loadPreRegQueue();
+    } catch (e) { SimrsAdmin.toast(e.message, 'error'); }
+};
+loadPreRegQueue();
 </script>
 <?= $this->endSection() ?>

@@ -113,26 +113,23 @@
     </div>
 </div>
 
-<!-- Modal Reset Password -->
+<!-- Modal Sandi Sementara 1x Tampil -->
 <div class="modal-backdrop" id="pwModal">
-    <div class="modal">
+    <div class="modal" style="max-width:460px;">
         <div class="modal-header">
-            <h3 id="pwModalTitle">Reset Kata Sandi</h3>
+            <h3 id="pwModalTitle">Sandi Sementara (Tampil 1 Kali)</h3>
             <button type="button" class="btn btn-outline btn-sm" aria-label="Tutup" onclick="closePwModal()"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
         </div>
-        <form id="pwForm">
-            <div class="modal-body">
-                <input type="hidden" id="pwUserId">
-                <div class="form-field">
-                    <label for="new_password">Kata Sandi Baru (min. 8 karakter) *</label>
-                    <input type="password" id="new_password" class="input" minlength="8" maxlength="128" required>
-                </div>
+        <div class="modal-body">
+            <p style="margin-top:0;font-size:13px;color:#475569;">Salin sandi sementara ini dan serahkan ke pemilik akun. Sistem akan memaksa penggantian sandi saat login berikutnya.</p>
+            <div style="display:flex;gap:8px;">
+                <input type="text" id="new_password" class="input" readonly style="font-family:monospace;font-weight:700;font-size:16px;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="copyTempPassword()">Salin</button>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-outline" onclick="closePwModal()">Batal</button>
-                <button type="submit" class="btn btn-warning">Reset Sandi</button>
-            </div>
-        </form>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-outline" onclick="closePwModal()">Tutup</button>
+        </div>
     </div>
 </div>
 <?= $this->endSection() ?>
@@ -173,7 +170,7 @@ const table = SimrsAdmin.createServerTable({
                 <td><span class="badge ${row.status_aktif ? 'badge-success' : 'badge-danger'}">${row.status_aktif ? 'Aktif' : 'Nonaktif'}</span></td>
                 <td>
                     <button class="btn btn-outline btn-sm" onclick="editRow(${Number(row.id)})">Ubah</button>
-                    <button class="btn btn-outline btn-sm" onclick="openPw(${Number(row.id)})">Reset Sandi</button>
+                    ${isSelf ? '' : `<button class="btn btn-outline btn-sm" onclick="openPw(${Number(row.id)})">Reset Sandi</button>`}
                     ${isSelf ? '' : `<button class="btn btn-outline btn-sm" onclick="toggleRow(${Number(row.id)})">${row.status_aktif ? 'Nonaktifkan' : 'Aktifkan'}</button>`}
                 </td>
             </tr>
@@ -215,14 +212,25 @@ window.editRow = (id) => {
     document.getElementById('formModal').classList.add('open');
 };
 
-window.openPw = (id) => {
+window.openPw = async (id) => {
     const r = rowStore.get(id);
     if (!r) return;
-    document.getElementById('pwUserId').value = r.id;
-    document.getElementById('pwModalTitle').textContent = `Reset Sandi: ${r.username}`;
-    document.getElementById('new_password').value = '';
-    document.getElementById('pwModal').classList.add('open');
+    if (!confirm(`Generate sandi sementara acak untuk akun "${r.username}"? Pengguna wajib mengganti sandi saat login berikutnya.`)) return;
+    try {
+        const res = await SimrsAdmin.apiRequest(`${API_URL}/${id}/reset-password`, { method: 'POST', body: {} });
+        document.getElementById('pwModalTitle').textContent = `Sandi Sementara: ${r.username} (1x Tampil)`;
+        document.getElementById('new_password').value = res.data?.temporary_password || '';
+        document.getElementById('pwModal').classList.add('open');
+        SimrsAdmin.toast(res.message);
+    } catch (err) {
+        SimrsAdmin.toast(err.message, 'error');
+    }
 };
+
+function copyTempPassword() {
+    navigator.clipboard?.writeText(document.getElementById('new_password').value);
+    SimrsAdmin.toast('Sandi sementara disalin ke clipboard.');
+}
 
 window.toggleRow = async (id) => {
     try {
@@ -254,21 +262,6 @@ document.getElementById('entityForm').addEventListener('submit', async (e) => {
         SimrsAdmin.toast(res.message);
         closeModal();
         table.reload();
-    } catch (err) {
-        SimrsAdmin.toast(err.message, 'error');
-    }
-});
-
-document.getElementById('pwForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const id = document.getElementById('pwUserId').value;
-    try {
-        const res = await SimrsAdmin.apiRequest(`${API_URL}/${id}/password`, {
-            method: 'PATCH',
-            body: { password: document.getElementById('new_password').value }
-        });
-        SimrsAdmin.toast(res.message);
-        closePwModal();
     } catch (err) {
         SimrsAdmin.toast(err.message, 'error');
     }

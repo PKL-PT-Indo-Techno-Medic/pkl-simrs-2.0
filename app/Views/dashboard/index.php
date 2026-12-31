@@ -124,6 +124,16 @@
     <?php if ($role === 'PASIEN'): ?>
         <div class="card card-panel" style="margin-top:16px;">
             <div class="card-header-blue">
+                <span>Status Verifikasi Loket &amp; Profil Akun</span>
+                <a href="<?= base_url('akun/ganti-password') ?>" class="btn btn-sm" style="background:#fff;color:#1e88e5;">Ganti Kata Sandi</a>
+            </div>
+            <div class="card-panel-body" id="dashProfilBox" style="font-size:13px;color:#475569;">
+                Memuat status verifikasi...
+            </div>
+        </div>
+
+        <div class="card card-panel" style="margin-top:16px;">
+            <div class="card-header-blue">
                 <span>Surat Rencana Kontrol (SKDP) Aktif</span>
             </div>
             <div class="card-panel-body" id="dashSkdpBox" style="font-size:13px;color:#475569;">
@@ -132,10 +142,27 @@
         </div>
         <script>
         document.addEventListener('DOMContentLoaded', async () => {
+            const esc = SimrsAdmin.escapeHtml;
+            try {
+                const pr = await SimrsAjax.request('<?= base_url('api/e-pasien/profil') ?>');
+                const p = pr.json?.data || null;
+                if (p) {
+                    const verif = p.status_verifikasi || 'TERVERIFIKASI_LOKET';
+                    const isOk = verif === 'TERVERIFIKASI_LOKET';
+                    document.getElementById('dashProfilBox').innerHTML = `
+                        <div>No. RM: <strong>${esc(p.no_rm)}</strong> | Nama: <strong>${esc(p.nama_lengkap)}</strong></div>
+                        <div style="margin-top:6px;">
+                            <span class="badge ${isOk ? 'badge-success' : 'badge-warning'}">${isOk ? 'Terverifikasi di Loket' : 'Menunggu Verifikasi KTP di Loket'}</span>
+                            ${!isOk ? '<span style="margin-left:8px;font-size:12px;">Harap bawa KTP asli saat kunjungan pertama untuk tanda tangan General Consent.</span>' : ''}
+                        </div>
+                    `;
+                }
+            } catch (_) {
+                document.getElementById('dashProfilBox').textContent = 'Status profil tidak tersedia.';
+            }
             try {
                 const req = await SimrsAjax.request('<?= base_url('api/e-pasien/skdp') ?>');
                 const rows = req.json?.data || [];
-                const esc = SimrsAdmin.escapeHtml;
                 document.getElementById('dashSkdpBox').innerHTML = rows.length
                     ? rows.map(s => `<div style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
                         <div>

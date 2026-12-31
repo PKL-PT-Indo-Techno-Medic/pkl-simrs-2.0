@@ -114,6 +114,7 @@
             <div class="login-helper-links">
                 <div>Akses terisolasi: Portal Pasien, Loket Admisi, Kios APM, &amp; Admin</div>
                 <div>Display Lobby: Login menggunakan akun <strong>ADMISI</strong> atau <strong>APM_KIOSK</strong></div>
+                <div style="margin-top:8px;"><a href="<?= base_url('daftar-pasien') ?>" style="color:#0f62fe;font-weight:600;text-decoration:none;">Belum punya akun pasien? Daftar / Aktivasi Mandiri &rarr;</a></div>
             </div>
         </div>
     </div>

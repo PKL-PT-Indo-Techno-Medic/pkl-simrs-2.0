@@ -141,28 +141,19 @@ class UserController extends BaseAdminApiController
 
     public function resetPassword(int $id): ResponseInterface
     {
-        $model    = new UserModel();
-        $existing = $model->findSafeById($id);
-        if (! $existing) {
-            return $this->jsonError('Pengguna tidak ditemukan.', 404);
+        try {
+            $res = (new \App\Services\AccountSecurityService())->adminResetPassword(
+                $id,
+                session()->get('user') ?? [],
+                $this->request->getIPAddress()
+            );
+
+            return $this->jsonSuccess([
+                'message' => 'Kata sandi sementara berhasil dibuat (tampil 1 kali).',
+                'data'    => $res,
+            ]);
+        } catch (\Throwable $e) {
+            return $this->jsonError($e->getMessage(), 422);
         }
-
-        $raw        = $this->getPayload();
-        $validation = Services::validation();
-        $validation->setRules([
-            'password' => 'required|min_length[8]|max_length[128]',
-        ]);
-
-        if (! $validation->run($raw)) {
-            return $this->jsonError('Kata sandi minimal 8 karakter.', 422, $validation->getErrors());
-        }
-
-        $model->update($id, [
-            'password_hash' => password_hash((string) $raw['password'], PASSWORD_ARGON2ID),
-        ]);
-
-        return $this->jsonSuccess([
-            'message' => 'Kata sandi pengguna berhasil direset.',
-        ]);
     }
 }

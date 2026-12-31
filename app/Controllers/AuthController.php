@@ -157,6 +157,11 @@ class AuthController extends BaseController
             $ipAddress
         );
 
+        if ((new \App\Services\AccountSecurityService())->mustChangePassword($safeUser['id'])) {
+            return redirect()->to('/akun/ganti-password')
+                ->with('error', 'Sandi Anda baru saja di-reset Admin. Silakan buat kata sandi baru terlebih dahulu.');
+        }
+
         return redirect()->to($this->exclusiveLandingByRole($kodeRole));
     }
 

@@ -17,6 +17,15 @@ $routes->get('auth/tab-reset', 'AuthController::tabReset');
 $routes->match(['get', 'post'], 'logout', 'AuthController::logout');
 $routes->get('api/session/status', 'AuthController::sessionStatus');
 
+// Publik: Aktivasi Pasien Lama & Pra-Registrasi Pasien Baru (rate limit 5/menit/IP)
+$routes->get('daftar-pasien', 'PublicPatientRegisterController::index');
+$routes->post('api/public/pasien/aktivasi', 'PublicPatientRegisterController::activate');
+$routes->post('api/public/pasien/pra-registrasi', 'PublicPatientRegisterController::preRegister');
+
+// Semua 10 Role: Ganti Password Mandiri / Paksa Ganti Pasca-Reset
+$routes->get('akun/ganti-password', 'AccountPasswordController::index');
+$routes->post('api/akun/ganti-password', 'AccountPasswordController::update');
+
 // === ROLE ADMIN (EKSKLUSIF) ===
 $routes->group('admin', static function (RouteCollection $routes) {
     $routes->get('dashboard', 'DashboardController::index');
@@ -28,6 +37,7 @@ $routes->group('admin', static function (RouteCollection $routes) {
     $routes->get('kuota-harian', 'Admin\MasterPageController::kuotaHarian');
     $routes->get('configs', 'Admin\MasterPageController::configs');
     $routes->get('users', 'Admin\MasterPageController::users');
+    $routes->get('pasien', 'Admin\AdminPatientController::index');
     $routes->get('user-klinis-mapping', 'Admin\MasterPageController::userKlinisMapping');
     $routes->get('monitoring', 'Admin\MonitoringController::index');
     $routes->get('klinis-sla', 'Admin\ClinicalOpsController::klinisSla');
@@ -88,6 +98,14 @@ $routes->group('api/admin', static function (RouteCollection $routes) {
     $routes->put('users/(:num)', 'Api\Admin\UserController::update/$1');
     $routes->patch('users/(:num)/status', 'Api\Admin\UserController::toggleStatus/$1');
     $routes->patch('users/(:num)/password', 'Api\Admin\UserController::resetPassword/$1');
+    $routes->post('users/(:num)/reset-password', 'Api\Admin\UserController::resetPassword/$1');
+
+    // Manajemen Data Pasien Admin (ZERO DELETE - PMK 24/2022)
+    $routes->get('pasien', 'Api\Admin\AdminPatientApiController::index');
+    $routes->patch('pasien/(:num)', 'Api\Admin\AdminPatientApiController::update/$1');
+    $routes->post('pasien/(:num)/arsip', 'Api\Admin\AdminPatientApiController::toggleArchive/$1');
+    $routes->post('pasien/merge', 'Api\Admin\AdminPatientApiController::merge');
+    $routes->post('pasien/(:num)/reset-password', 'Api\Admin\AdminPatientApiController::resetPortalPassword/$1');
 
     // Mapping Akun Nakes Klinis (user_klinis_mapping)
     $routes->get('user-klinis-mapping', 'Api\Admin\UserKlinisMappingController::index');
@@ -131,6 +149,8 @@ $routes->group('api/loket', static function (RouteCollection $routes) {
     $routes->post('eskalasi-registrasi', 'Api\AntreanLoketController::eskalasiRegistrasi');
     $routes->post('skrining-visual', 'Api\VisualScreeningApiController::save');
     $routes->get('skrining-visual/(:num)', 'Api\VisualScreeningApiController::show/$1');
+    $routes->get('pasien/pra-registrasi', 'Api\AntreanLoketController::listPreRegistered');
+    $routes->post('pasien/(:num)/verifikasi', 'Api\AntreanLoketController::verifyPreRegistered/$1');
 });
 $routes->get('api/admisi/tppri', 'Api\TppriApiController::index');
 $routes->patch('api/admisi/tppri/(:num)', 'Api\TppriApiController::updateStatus/$1');
@@ -163,6 +183,8 @@ $routes->get('e-pasien', 'PortalController::index');
 $routes->get('e-pasien/status', 'PortalController::status');
 $routes->get('api/e-pasien/tiket-aktif', 'Api\EPasienTicketController::activeTicket');
 $routes->get('api/e-pasien/skdp', 'Api\EPasienSkdpApiController::index');
+$routes->get('api/e-pasien/profil', 'Api\EPasienProfilApiController::show');
+$routes->patch('api/e-pasien/profil', 'Api\EPasienProfilApiController::update');
 $routes->group('api/portal', static function (RouteCollection $routes) {
     $routes->get('slots', 'Api\PortalApiController::slots');
     $routes->post('booking', 'Api\PortalApiController::booking');

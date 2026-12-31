@@ -92,6 +92,8 @@ class Filters extends BaseFilters
                 'except' => [
                     '/',
                     'login',
+                    'daftar-pasien',
+                    'api/public/pasien/*',
                     'auth/tab-reset',
                     'logout',
                     'api/health-db',

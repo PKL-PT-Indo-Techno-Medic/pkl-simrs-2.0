@@ -74,9 +74,11 @@ class AccessPolicy extends BaseConfig
      * @var array<string, array{roles: list<string>, methods: list<string>}>
      */
     public const ROUTE_RULES = [
-        // --- Sesi bersama (semua 9 role) ---
-        '/logout'             => ['roles' => self::ALL_ROLES, 'methods' => ['GET', 'HEAD', 'POST']],
-        '/api/session/status' => ['roles' => self::ALL_ROLES, 'methods' => ['GET', 'HEAD']],
+        // --- Sesi bersama (semua 10 role) ---
+        '/logout'                  => ['roles' => self::ALL_ROLES, 'methods' => ['GET', 'HEAD', 'POST']],
+        '/api/session/status'      => ['roles' => self::ALL_ROLES, 'methods' => ['GET', 'HEAD']],
+        '/akun/ganti-password'     => ['roles' => self::ALL_ROLES, 'methods' => ['GET', 'HEAD']],
+        '/api/akun/ganti-password' => ['roles' => self::ALL_ROLES, 'methods' => ['POST']],
 
         // --- Titik 1: ADMIN & Laporan ---
         '/admin'       => ['roles' => ['ADMIN'], 'methods' => ['GET', 'HEAD']],
@@ -92,6 +94,7 @@ class AccessPolicy extends BaseConfig
         '/api/loket/panggil'             => ['roles' => ['ADMISI'], 'methods' => ['POST']],
         '/api/loket/eskalasi-registrasi' => ['roles' => ['ADMISI'], 'methods' => ['POST']],
         '/api/loket/skrining-visual'     => ['roles' => ['ADMISI'], 'methods' => ['GET', 'HEAD', 'POST']],
+        '/api/loket/pasien'              => ['roles' => ['ADMISI'], 'methods' => ['GET', 'HEAD', 'POST']],
         '/api/admisi/tppri'              => ['roles' => ['ADMISI'], 'methods' => ['GET', 'HEAD', 'POST', 'PATCH']],
 
         // --- Titik 1: APM_KIOSK ---
@@ -121,7 +124,7 @@ class AccessPolicy extends BaseConfig
 
         // --- Titik 1: PASIEN ---
         '/e-pasien'     => ['roles' => ['PASIEN'], 'methods' => ['GET', 'HEAD']],
-        '/api/e-pasien' => ['roles' => ['PASIEN'], 'methods' => ['GET', 'HEAD']],
+        '/api/e-pasien' => ['roles' => ['PASIEN'], 'methods' => ['GET', 'HEAD', 'PATCH']],
         '/api/portal'   => ['roles' => ['PASIEN'], 'methods' => ['GET', 'HEAD', 'POST']],
 
         // --- Penunjang Medis (Lab / Radiologi / Rehab Medik) ---
@@ -193,6 +196,7 @@ class AccessPolicy extends BaseConfig
                 ['type' => 'link', 'key' => 'monitoring', 'label' => 'Monitoring Log', 'url' => 'admin/monitoring', 'icon' => 'activity'],
                 ['type' => 'link', 'key' => 'configs', 'label' => 'Konfigurasi Multi-RS', 'url' => 'admin/configs', 'icon' => 'settings'],
                 ['type' => 'link', 'key' => 'users', 'label' => 'Users & Roles', 'url' => 'admin/users', 'icon' => 'user'],
+                ['type' => 'link', 'key' => 'admin_pasien', 'label' => 'Data Pasien', 'url' => 'admin/pasien', 'icon' => 'users'],
                 ['type' => 'link', 'key' => 'user_klinis_mapping', 'label' => 'Mapping Akun Nakes', 'url' => 'admin/user-klinis-mapping', 'icon' => 'user_plus'],
                 ['type' => 'link', 'key' => 'klinis_sla', 'label' => 'Dashboard SLA Klinis', 'url' => 'admin/klinis-sla', 'icon' => 'clock'],
                 ['type' => 'link', 'key' => 'kartu_stok', 'label' => 'Kartu Stok FEFO', 'url' => 'admin/kartu-stok', 'icon' => 'table'],
@@ -216,6 +220,7 @@ class AccessPolicy extends BaseConfig
                 ['type' => 'section', 'label' => 'Portal E-Pasien'],
                 ['type' => 'link', 'key' => 'portal', 'label' => 'Daftar Poli Daring', 'url' => 'e-pasien', 'icon' => 'calendar'],
                 ['type' => 'link', 'key' => 'portal_status', 'label' => 'Cek Status & Batal', 'url' => 'e-pasien/status', 'icon' => 'search'],
+                ['type' => 'link', 'key' => 'ganti_password', 'label' => 'Ganti Kata Sandi', 'url' => 'akun/ganti-password', 'icon' => 'settings'],
             ],
             'PERAWAT' => [
                 ['type' => 'section', 'label' => 'Nurse Station'],

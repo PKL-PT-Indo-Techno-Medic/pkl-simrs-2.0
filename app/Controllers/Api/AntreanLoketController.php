@@ -240,4 +240,32 @@ class AntreanLoketController extends BaseAdminApiController
             'data'    => $result['data'] ?? [],
         ], $result['http_status']);
     }
+
+    public function listPreRegistered(): ResponseInterface
+    {
+        return $this->jsonSuccess([
+            'data' => (new \App\Services\PatientSelfService())->listPreRegistered(),
+        ]);
+    }
+
+    public function verifyPreRegistered(int $pasienId): ResponseInterface
+    {
+        try {
+            $raw     = $this->getPayload();
+            $catatan = (string) ($raw['catatan_verifikasi'] ?? 'KTP & General Consent terverifikasi di loket');
+            $res     = (new \App\Services\PatientSelfService())->verifyAtAdmissionDesk(
+                $pasienId,
+                $catatan,
+                session()->get('user') ?? [],
+                $this->request->getIPAddress()
+            );
+
+            return $this->jsonSuccess([
+                'message' => 'Identitas KTP & General Consent pasien berhasil diverifikasi.',
+                'data'    => $res,
+            ]);
+        } catch (Throwable $e) {
+            return $this->jsonError($e->getMessage(), 422);
+        }
+    }
 }
