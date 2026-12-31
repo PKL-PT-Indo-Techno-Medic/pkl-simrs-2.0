@@ -46,12 +46,27 @@ class DashboardController extends BaseController
             $recentPatients = (new PasienModel())->getPaginatedList(['page' => 1, 'per_page' => 5])['data'] ?? [];
         }
 
-        return view('dashboard/index', [
+        $extra = [];
+        if ($role === 'PASIEN') {
+            $windowMeta       = (new \App\Services\QuotaRollingService())->getBookingWindowMeta();
+            $pasienId         = (int) ($user['pasien_id'] ?? 0);
+            $statusVerifikasi = ($pasienId > 0 && ! (new \App\Services\PatientSelfService())->isVerifiedAtLoket($pasienId))
+                ? 'BELUM_VERIFIKASI_LOKET'
+                : 'TERVERIFIKASI_LOKET';
+            $extra = [
+                'todayDate'        => $windowMeta['today_date'],
+                'tomorrowDate'     => $windowMeta['tomorrow_date'],
+                'maxBookingDays'   => $windowMeta['max_booking_days'],
+                'statusVerifikasi' => $statusVerifikasi,
+            ];
+        }
+
+        return view('dashboard/index', array_merge([
             'title'          => 'Dashboard',
             'currentUser'    => $user,
             'stats'          => $stats,
             'recentPatients' => $recentPatients,
             'activeMenu'     => 'dashboard',
-        ]);
+        ], $extra));
     }
 }

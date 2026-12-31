@@ -2,11 +2,19 @@
 
 <?= $this->section('content') ?>
 <?php
-$isPasienRole = strtoupper((string) ($currentUser['kode_role'] ?? '')) === 'PASIEN';
+$isPasienRole     = strtoupper((string) ($currentUser['kode_role'] ?? '')) === 'PASIEN';
+$todayDate        = (string) ($todayDate ?? $today ?? date('Y-m-d'));
+$tomorrowDate     = (string) ($tomorrowDate ?? date('Y-m-d', strtotime($todayDate . ' +1 day')));
+$maxBookingDays   = (int) ($maxBookingDays ?? 1);
+$statusVerifikasi = (string) ($statusVerifikasi ?? 'TERVERIFIKASI_LOKET');
+$noRm             = (string) ($noRm ?? '');
+$isPraReg         = $isPasienRole && $statusVerifikasi === 'BELUM_VERIFIKASI_LOKET';
 ?>
 <div id="portalConfig" hidden
      data-is-pasien="<?= $isPasienRole ? '1' : '0' ?>"
-     data-today="<?= esc($today, 'attr') ?>"
+     data-today="<?= esc($todayDate, 'attr') ?>"
+     data-tomorrow="<?= esc($tomorrowDate, 'attr') ?>"
+     data-max-days="<?= esc((string) $maxBookingDays, 'attr') ?>"
      data-search-url="<?= esc(base_url('api/pasien/search'), 'attr') ?>"
      data-slots-url="<?= esc(base_url('api/portal/slots'), 'attr') ?>"
      data-booking-url="<?= esc(base_url('api/portal/booking'), 'attr') ?>"></div>
@@ -15,18 +23,35 @@ $isPasienRole = strtoupper((string) ($currentUser['kode_role'] ?? '')) === 'PASI
         <div class="patient-header-row" style="margin-bottom:0;">
             <div>
                 <h3 style="margin:0;">Portal E-Pasien - <?= esc($rsNama) ?></h3>
-                <span style="font-size:13px;color:#475569;">Pendaftaran Rawat Jalan Daring (BPJS maks H-30 | Umum/Asuransi maks H-5)</span>
+                <span style="font-size:13px;color:#475569;">Pendaftaran poli online dibuka untuk <strong>Hari Ini (H-0)</strong> dan <strong>Besok (H-1)</strong>.</span>
             </div>
             <div class="patient-action-group">
-                <a href="<?= base_url('e-pasien/status') ?>" class="btn btn-outline patient-btn-mobile-full">Cek Status &amp; Pembatalan →</a>
+                <a href="<?= esc(base_url('e-pasien/status'), 'attr') ?>" class="btn btn-outline patient-btn-mobile-full">Cek Status &amp; Pembatalan →</a>
             </div>
         </div>
     </div>
 
+    <?php if ($isPraReg): ?>
+        <div class="alert" style="margin-bottom:16px;background:#fffbeb;border:1px solid #fcd34d;color:#92400e;">
+            <strong>Akun pra-registrasi:</strong> Anda sudah dapat booking jadwal poli online di bawah ini. Pada kunjungan pertama, silakan verifikasi KTP asli di Loket Admisi untuk check-in.
+        </div>
+    <?php endif; ?>
+
     <div class="patient-layout-grid">
         <div class="patient-priority-2">
             <div id="slotWindowAlert" class="alert alert-danger" style="display:none;"></div>
+            <div id="autoShiftNotice" class="alert" style="display:none;margin-bottom:12px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;"></div>
             <div id="bookingFormAlert" class="alert" style="display:none;margin-bottom:12px;"></div>
+
+            <!-- Pilihan Cepat Tanggal H-0 & H-1 -->
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px;">
+                <button type="button" id="pillH0" class="btn btn-primary btn-sm" data-date="<?= esc($todayDate, 'attr') ?>">
+                    Hari Ini (H-0) · <?= esc(date('d/m/Y', strtotime($todayDate))) ?>
+                </button>
+                <button type="button" id="pillH1" class="btn btn-outline btn-sm" data-date="<?= esc($tomorrowDate, 'attr') ?>">
+                    Besok (H-1) · <?= esc(date('d/m/Y', strtotime($tomorrowDate))) ?>
+                </button>
+            </div>
 
             <!-- Kartu Digital Reservasi (QR Code kode_booking + Estimasi Jam) -->
             <div class="card patient-card-pad" id="digitalCard" style="display:none;max-width:480px;margin-bottom:18px;">
@@ -66,7 +91,10 @@ $isPasienRole = strtoupper((string) ($currentUser['kode_role'] ?? '')) === 'PASI
                     <div class="form-field full patient-form-full">
                         <div class="alert alert-success" style="margin:0;">
                             Terhubung sebagai pasien: <strong><?= esc($currentUser['nama_lengkap'] ?? '') ?></strong>
-                            (ID Rekam Medis: #<?= esc((string) ($currentUser['pasien_id'] ?? '-')) ?>)
+                            (No. RM: <strong><?= esc($noRm !== '' ? $noRm : ('#' . (string) ($currentUser['pasien_id'] ?? '-'))) ?></strong>)
+                            <?php if ($isPraReg): ?>
+                                <div style="margin-top:4px;font-size:12px;color:#92400e;">Status: <strong>Belum Verifikasi Loket</strong> (tetap bisa booking online)</div>
+                            <?php endif; ?>
                         </div>
                     </div>
                 <?php endif; ?>
@@ -75,10 +103,11 @@ $isPasienRole = strtoupper((string) ($currentUser['kode_role'] ?? '')) === 'PASI
                     <label for="portalPenjamin">1. Penjamin / Cara Bayar *</label>
                     <select id="portalPenjamin" class="select">
                         <?php foreach ($penjamins as $pen): ?>
-                            <option value="<?= esc((string) $pen['id']) ?>"
-                                    data-batas="<?= esc((string) $pen['batas_hari_daftar']) ?>"
-                                    data-jenis="<?= esc($pen['tipe_penjamin'] ?? $pen['jenis_penjamin'] ?? 'UMUM') ?>">
-                                <?= esc($pen['nama_penjamin']) ?> (Maks H-<?= esc((string) $pen['batas_hari_daftar']) ?>)
+                            <?php $effPenMax = min((int) ($pen['batas_hari_daftar'] ?? 1), $maxBookingDays); ?>
+                            <option value="<?= esc((string) $pen['id'], 'attr') ?>"
+                                    data-batas="<?= esc((string) $effPenMax, 'attr') ?>"
+                                    data-jenis="<?= esc($pen['tipe_penjamin'] ?? $pen['jenis_penjamin'] ?? 'UMUM', 'attr') ?>">
+                                <?= esc($pen['nama_penjamin']) ?> (Online H-0 / H-<?= esc((string) $effPenMax) ?>)
                             </option>
                         <?php endforeach; ?>
                     </select>
@@ -86,8 +115,8 @@ $isPasienRole = strtoupper((string) ($currentUser['kode_role'] ?? '')) === 'PASI
 
                 <div class="form-field patient-form-full">
                     <label for="portalTanggal">2. Tanggal Periksa *</label>
-                    <input type="date" id="portalTanggal" class="input" value="<?= esc($today) ?>" min="<?= esc($today) ?>">
-                    <span id="batasHint" style="font-size:12px;color:#0f766e;"></span>
+                    <input type="date" id="portalTanggal" class="input" value="<?= esc($todayDate, 'attr') ?>" min="<?= esc($todayDate, 'attr') ?>" max="<?= esc($tomorrowDate, 'attr') ?>">
+                    <span id="batasHint" style="font-size:12px;color:#0f766e;">Pendaftaran poli online dibuka untuk Hari Ini (H-0) dan Besok (H-1).</span>
                 </div>
 
                 <div class="form-field patient-form-full">
@@ -127,24 +156,72 @@ $isPasienRole = strtoupper((string) ($currentUser['kode_role'] ?? '')) === 'PASI
 const esc = SimrsAdmin.escapeHtml;
 const portalCfg = document.getElementById('portalConfig').dataset;
 const isPasienRole = portalCfg.isPasien === '1';
+const maxConfigDays = parseInt(portalCfg.maxDays || '1', 10);
 const slotStore = new Map();
+let initialAutoShiftDone = false;
+
+function syncQuickDatePills() {
+    const tgl = document.getElementById('portalTanggal').value;
+    const p0 = document.getElementById('pillH0');
+    const p1 = document.getElementById('pillH1');
+    if (p0) {
+        const active0 = tgl === portalCfg.today;
+        p0.className = `btn btn-sm ${active0 ? 'btn-primary' : 'btn-outline'}`;
+    }
+    if (p1) {
+        const active1 = tgl === portalCfg.tomorrow;
+        p1.className = `btn btn-sm ${active1 ? 'btn-primary' : 'btn-outline'}`;
+    }
+}
 
 function syncDateLimit() {
     const sel = document.getElementById('portalPenjamin');
     const opt = sel.options[sel.selectedIndex];
-    const maxDays = parseInt(opt?.dataset?.batas || '5', 10);
+    const penDays = parseInt(opt?.dataset?.batas || '1', 10);
+    const maxDays = Math.max(0, Math.min(penDays, maxConfigDays));
     const [yy, mm, dd] = String(portalCfg.today || '').split('-').map(Number);
     const maxDate = new Date(Date.UTC(yy, mm - 1, dd + maxDays));
     const maxStr = maxDate.toISOString().slice(0, 10);
-    document.getElementById('portalTanggal').max = maxStr;
-    document.getElementById('batasHint').textContent = `Rentang daftar: hari ini s.d. ${maxStr} (H-${maxDays})`;
+    const input = document.getElementById('portalTanggal');
+    input.min = portalCfg.today;
+    input.max = maxStr;
+    if (input.value > maxStr) input.value = maxStr;
+    if (input.value < portalCfg.today) input.value = portalCfg.today;
+    document.getElementById('batasHint').textContent = `Pendaftaran poli online dibuka untuk Hari Ini (H-0) dan Besok (H-1, maks ${maxStr}).`;
+    syncQuickDatePills();
+}
+
+const pillH0 = document.getElementById('pillH0');
+const pillH1 = document.getElementById('pillH1');
+if (pillH0) {
+    pillH0.addEventListener('click', () => {
+        initialAutoShiftDone = true;
+        document.getElementById('autoShiftNotice').style.display = 'none';
+        document.getElementById('portalTanggal').value = portalCfg.today;
+        syncQuickDatePills();
+        loadSlots();
+    });
+}
+if (pillH1) {
+    pillH1.addEventListener('click', () => {
+        initialAutoShiftDone = true;
+        document.getElementById('autoShiftNotice').style.display = 'none';
+        document.getElementById('portalTanggal').value = portalCfg.tomorrow;
+        syncQuickDatePills();
+        loadSlots();
+    });
 }
 
 document.getElementById('portalPenjamin').addEventListener('change', () => {
     syncDateLimit();
     loadSlots();
 });
-document.getElementById('portalTanggal').addEventListener('change', loadSlots);
+document.getElementById('portalTanggal').addEventListener('change', () => {
+    initialAutoShiftDone = true;
+    document.getElementById('autoShiftNotice').style.display = 'none';
+    syncQuickDatePills();
+    loadSlots();
+});
 document.getElementById('portalZona').addEventListener('change', loadSlots);
 document.getElementById('portalPoli').addEventListener('change', loadSlots);
 document.getElementById('btnLoadSlots').addEventListener('click', loadSlots);
@@ -213,6 +290,23 @@ async function loadSlots() {
 
     const slots = res.slots || [];
     slotStore.clear();
+
+    // Auto-pindah ke Besok (H-1) saat pertama buka jika seluruh sesi Hari Ini (H-0) sudah tutup/berakhir
+    const hasBookable = slots.some((s) => Boolean(s.bisa_daftar));
+    if (!initialAutoShiftDone && tgl === portalCfg.today && !hasBookable && maxConfigDays >= 1) {
+        initialAutoShiftDone = true;
+        document.getElementById('portalTanggal').value = portalCfg.tomorrow;
+        syncQuickDatePills();
+        const notice = document.getElementById('autoShiftNotice');
+        if (notice) {
+            notice.textContent = 'Seluruh sesi Hari Ini (H-0) sudah berakhir atau penuh. Menampilkan otomatis jadwal Besok (H-1).';
+            notice.style.display = 'block';
+        }
+        loadSlots();
+        return;
+    }
+    initialAutoShiftDone = true;
+
     if (slots.length === 0) {
         grid.innerHTML = '<div class="card" style="grid-column:1/-1;color:#64748b;">Belum ada jadwal dokter atau kuota harian pada tanggal dan filter yang dipilih.</div>';
         return;
@@ -221,18 +315,22 @@ async function loadSlots() {
     grid.innerHTML = slots.map((s) => {
         const jadwalId = Number(s.jadwal_dokter_id);
         slotStore.set(jadwalId, s);
+        const badgeLabel = s.bisa_daftar
+            ? `Sisa ${esc(s.sisa_kuota)}/${esc(s.kuota_maks)}`
+            : (s.is_sesi_berakhir ? 'Sesi Berakhir' : esc(s.status_slot || 'TUTUP'));
         return `
         <div class="stat-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
             <div>
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-                    <span class="badge badge-info">Zona ${esc(s.zona_layanan)} | ${esc(s.sesi)}</span>
-                    <span class="badge ${s.bisa_daftar ? 'badge-success' : 'badge-danger'}">${s.bisa_daftar ? `Sisa ${esc(s.sisa_kuota)}/${esc(s.kuota_maks)}` : esc(s.alasan_tutup)}</span>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <span class="badge badge-info" style="white-space:nowrap;">${esc(s.zona_layanan)} | ${esc(s.sesi)}</span>
+                    <span class="badge ${s.bisa_daftar ? 'badge-success' : 'badge-danger'}" style="white-space:nowrap;" title="${esc(s.alasan_tutup || '')}">${badgeLabel}</span>
                 </div>
                 <h4 style="margin:8px 0 2px;">${esc(s.nama_poli)}</h4>
                 <div style="font-size:13px;font-weight:600;color:#0f172a;">${esc(s.nama_dokter)}</div>
                 <div style="font-size:12px;color:#475569;margin-top:4px;">
                     Jam Praktik: ${esc(s.jam_mulai)} – ${esc(s.jam_selesai)} | Estimasi dilayani: <strong>${esc(s.estimasi_jam)} WIB</strong>
                 </div>
+                ${!s.bisa_daftar && s.alasan_tutup ? `<div style="font-size:11.5px;color:#b91c1c;margin-top:4px;">${esc(s.alasan_tutup)}</div>` : ''}
             </div>
             <button type="button" class="btn btn-primary" ${s.bisa_daftar ? '' : 'disabled'}
                 onclick="bookSlot(this, ${jadwalId})">
@@ -318,15 +416,17 @@ syncDateLimit();
 loadSlots();
 <?php if ($isPasienRole): ?>
 (async () => {
+    const skdpApiUrl = <?= json_encode(base_url('api/e-pasien/skdp')) ?>;
+    const skdpPrintBase = <?= json_encode(base_url('cetak/skdp')) ?>;
     try {
-        const req = await SimrsAjax.request('<?= base_url('api/e-pasien/skdp') ?>');
+        const req = await SimrsAjax.request(skdpApiUrl);
         const rows = req.json?.data || [];
         document.getElementById('skdpPatientBox').innerHTML = rows.length
             ? rows.map(s => `<div style="padding:8px;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
                 <div><strong>${esc(s.no_skdp_lokal)}</strong> — ${esc(s.nama_poli)} (${esc(s.nama_dokter)})<div style="font-size:12px;">Tgl Kontrol: <strong>${esc(s.tgl_rencana_kontrol)}</strong> | ${esc(s.alasan_kontrol)}</div></div>
-                <a href="<?= base_url('cetak/skdp') ?>/${Number(s.skdp_id)}" target="_blank" class="btn btn-outline btn-sm">Cetak SKDP</a>
+                <a href="${esc(skdpPrintBase)}/${Number(s.skdp_id)}" target="_blank" class="btn btn-outline btn-sm">Cetak SKDP</a>
             </div>`).join('')
-            : 'Belum ada surat rencana kontrol (SKDP) aktif.';
+            : 'Belum ada Surat Rencana Kontrol (SKDP diterbitkan dokter setelah pemeriksaan selesai). Anda tetap bisa mendaftar poli reguler di atas.';
     } catch (_) {
         document.getElementById('skdpPatientBox').textContent = 'Gagal memuat SKDP.';
     }

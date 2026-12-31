@@ -272,7 +272,7 @@ class CoreBridgeClient
             'jenis_kunjungan'  => (int) ($payload['jenis_kunjungan'] ?? 1),
         ];
 
-        $res = $service->createBooking($bookingInput, $actorUser, $ipAddress);
+        $res = $service->createOnlineBooking($bookingInput, $actorUser, $ipAddress);
         if (! ($res['success'] ?? false)) {
             return [
                 'ok'          => false,

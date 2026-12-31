@@ -10,11 +10,11 @@ use Config\Services;
 class PortalApiController extends BaseAdminApiController
 {
     /**
-     * Katalog slot kuota real-time (validasi H-30 / H-5 & cut-off H-0).
+     * Katalog slot kuota real-time (window H-0 & H-1 + auto-kuota harian).
      */
     public function slots(): ResponseInterface
     {
-        $tgl        = trim((string) ($this->request->getGet('tgl_periksa') ?? date('Y-m-d')));
+        $rawTgl     = trim((string) ($this->request->getGet('tgl_periksa') ?? ''));
         $penjaminId = (int) ($this->request->getGet('penjamin_id') ?? 0);
         $zonaRaw    = $this->request->getGet('zona');
         $poliRaw    = $this->request->getGet('poli_id');
@@ -22,7 +22,31 @@ class PortalApiController extends BaseAdminApiController
         $zona   = is_numeric($zonaRaw) ? (int) $zonaRaw : null;
         $poliId = is_numeric($poliRaw) ? (int) $poliRaw : null;
 
-        $result = (new PortalCatalogService())->getAvailableSlots($tgl, $penjaminId, $zona, $poliId);
+        $meta = (new \App\Services\QuotaRollingService())->getBookingWindowMeta();
+        $tgl  = $rawTgl !== '' ? $rawTgl : $meta['today_date'];
+
+        $catalogSvc = new PortalCatalogService();
+        $result     = $catalogSvc->getAvailableSlots($tgl, $penjaminId, $zona, $poliId);
+
+        // Jika tanggal tidak diminta eksplisit dan seluruh sesi H-0 sudah tutup/berakhir, auto-arahkan ke H-1
+        if ($rawTgl === '' && ($result['window_valid'] ?? false)) {
+            $hasBookableToday = false;
+            foreach ($result['slots'] ?? [] as $slot) {
+                if (! empty($slot['bisa_daftar'])) {
+                    $hasBookableToday = true;
+                    break;
+                }
+            }
+            if (! $hasBookableToday && $meta['max_booking_days'] >= 1) {
+                $result                     = $catalogSvc->getAvailableSlots($meta['tomorrow_date'], $penjaminId, $zona, $poliId);
+                $result['auto_shifted_h1']  = true;
+                $result['selected_tanggal'] = $meta['tomorrow_date'];
+            } else {
+                $result['selected_tanggal'] = $tgl;
+            }
+        } else {
+            $result['selected_tanggal'] = $tgl;
+        }
 
         return $this->jsonSuccess($result);
     }

@@ -135,6 +135,7 @@
         <div class="card card-panel" style="margin-top:16px;">
             <div class="card-header-blue">
                 <span>Surat Rencana Kontrol (SKDP) Aktif</span>
+                <a href="<?= esc(base_url('e-pasien'), 'attr') ?>" class="btn btn-sm" style="background:#fff;color:#1e88e5;">Daftar Poli Online →</a>
             </div>
             <div class="card-panel-body" id="dashSkdpBox" style="font-size:13px;color:#475569;">
                 Memuat jadwal kontrol Anda...
@@ -143,8 +144,12 @@
         <script>
         document.addEventListener('DOMContentLoaded', async () => {
             const esc = SimrsAdmin.escapeHtml;
+            const profilUrl = <?= json_encode(base_url('api/e-pasien/profil')) ?>;
+            const skdpUrl = <?= json_encode(base_url('api/e-pasien/skdp')) ?>;
+            const skdpPrintBase = <?= json_encode(base_url('cetak/skdp')) ?>;
+            const portalBookUrl = <?= json_encode(base_url('e-pasien')) ?>;
             try {
-                const pr = await SimrsAjax.request('<?= base_url('api/e-pasien/profil') ?>');
+                const pr = await SimrsAjax.request(profilUrl);
                 const p = pr.json?.data || null;
                 if (p) {
                     const verif = p.status_verifikasi || 'TERVERIFIKASI_LOKET';
@@ -153,7 +158,7 @@
                         <div>No. RM: <strong>${esc(p.no_rm)}</strong> | Nama: <strong>${esc(p.nama_lengkap)}</strong></div>
                         <div style="margin-top:6px;">
                             <span class="badge ${isOk ? 'badge-success' : 'badge-warning'}">${isOk ? 'Terverifikasi di Loket' : 'Menunggu Verifikasi KTP di Loket'}</span>
-                            ${!isOk ? '<span style="margin-left:8px;font-size:12px;">Harap bawa KTP asli saat kunjungan pertama untuk tanda tangan General Consent.</span>' : ''}
+                            ${!isOk ? '<span style="margin-left:8px;font-size:12px;">Anda sudah bisa booking jadwal poli online (H-0 / H-1). Harap bawa KTP asli saat kunjungan pertama untuk verifikasi & tanda tangan General Consent.</span>' : ''}
                         </div>
                     `;
                 }
@@ -161,7 +166,7 @@
                 document.getElementById('dashProfilBox').textContent = 'Status profil tidak tersedia.';
             }
             try {
-                const req = await SimrsAjax.request('<?= base_url('api/e-pasien/skdp') ?>');
+                const req = await SimrsAjax.request(skdpUrl);
                 const rows = req.json?.data || [];
                 document.getElementById('dashSkdpBox').innerHTML = rows.length
                     ? rows.map(s => `<div style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -170,9 +175,9 @@
                             <div>${esc(s.nama_poli)} — ${esc(s.nama_dokter)} | Kontrol: <strong>${esc(s.tgl_rencana_kontrol)}</strong></div>
                             <div style="font-size:12px;color:#64748b;">${esc(s.alasan_kontrol)}</div>
                         </div>
-                        <a href="<?= base_url('cetak/skdp') ?>/${Number(s.skdp_id)}" target="_blank" class="btn btn-outline btn-sm">Cetak SKDP</a>
+                        <a href="${esc(skdpPrintBase)}/${Number(s.skdp_id)}" target="_blank" class="btn btn-outline btn-sm">Cetak SKDP</a>
                     </div>`).join('')
-                    : 'Belum ada surat rencana kontrol (SKDP) aktif.';
+                    : `Belum ada Surat Rencana Kontrol (SKDP diterbitkan dokter setelah pemeriksaan selesai). Anda tetap bisa mendaftar poli reguler melalui menu <a href="${esc(portalBookUrl)}">Daftar Poli Online</a>.`;
             } catch (_) {
                 document.getElementById('dashSkdpBox').textContent = 'Gagal memuat SKDP.';
             }

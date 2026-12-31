@@ -5,9 +5,13 @@ namespace App\Services;
 use App\Models\PenjaminModel;
 use Config\Database;
 use DateTimeImmutable;
+use DateTimeZone;
+use DomainException;
 
 /**
  * Service Read-Only Katalog Jadwal & Sisa Kuota Real-Time untuk Portal E-Pasien (FR-02).
+ * Mengunci window pendaftaran poli online reguler pada H-0 & H-1 (system_configs)
+ * serta memicu auto-materialize kuota_harian secara idempoten.
  */
 class PortalCatalogService
 {
@@ -16,45 +20,42 @@ class PortalCatalogService
      */
     public function getAvailableSlots(string $tglPeriksa, int $penjaminId, ?int $zonaLayanan = null, ?int $poliId = null): array
     {
+        $tz         = new DateTimeZone('Asia/Jakarta');
+        $rollingSvc = new QuotaRollingService();
+        $meta       = $rollingSvc->getBookingWindowMeta();
+        $configMax  = $meta['max_booking_days'];
+
+        // Pastikan kuota_harian H-0..H+$configMax selalu terisi otomatis & idempoten
+        $rollingSvc->ensureRollingWindow($configMax);
+
         $penjamin = (new PenjaminModel())->find($penjaminId);
         if (! $penjamin) {
             return [
-                'window_valid'   => false,
-                'window_message' => 'Penjamin tidak ditemukan.',
-                'slots'          => [],
+                'window_valid'     => false,
+                'window_message'   => 'Penjamin tidak ditemukan.',
+                'today_date'       => $meta['today_date'],
+                'tomorrow_date'    => $meta['tomorrow_date'],
+                'max_booking_days' => $configMax,
+                'allow_h0'         => $meta['allow_h0'],
+                'slots'            => [],
             ];
         }
 
-        $today   = new DateTimeImmutable(date('Y-m-d'));
-        $target  = DateTimeImmutable::createFromFormat('Y-m-d', $tglPeriksa);
-        $maxDays = (int) ($penjamin['batas_hari_daftar'] ?? 5);
+        $penjaminMax  = (int) ($penjamin['batas_hari_daftar'] ?? 5);
+        $effectiveMax = min($penjaminMax, $configMax);
 
-        if (! $target || $target->format('Y-m-d') !== $tglPeriksa) {
+        try {
+            $diffDays = $rollingSvc->assertValidBookingDate($tglPeriksa, $effectiveMax);
+        } catch (DomainException $e) {
             return [
-                'window_valid'   => false,
-                'window_message' => 'Format tanggal periksa tidak valid (gunakan YYYY-MM-DD).',
-                'slots'          => [],
-            ];
-        }
-
-        $diffDays = (int) $today->diff($target)->format('%r%a');
-        if ($diffDays < 0) {
-            return [
-                'window_valid'   => false,
-                'window_message' => 'Tanggal periksa tidak boleh di masa lalu.',
-                'slots'          => [],
-            ];
-        }
-
-        if ($diffDays > $maxDays) {
-            return [
-                'window_valid'   => false,
-                'window_message' => sprintf(
-                    'Penjamin %s hanya dapat mendaftar maksimal H-%d sebelum tanggal periksa.',
-                    $penjamin['nama_penjamin'],
-                    $maxDays
-                ),
-                'slots'          => [],
+                'window_valid'      => false,
+                'window_message'    => $e->getMessage(),
+                'batas_hari_daftar' => $effectiveMax,
+                'max_booking_days'  => $configMax,
+                'today_date'        => $meta['today_date'],
+                'tomorrow_date'     => $meta['tomorrow_date'],
+                'allow_h0'          => $meta['allow_h0'],
+                'slots'             => [],
             ];
         }
 
@@ -79,8 +80,8 @@ class PortalCatalogService
         $rows    = $builder->orderBy('poliklinik.zona_layanan', 'ASC')->orderBy('poliklinik.nama_poli', 'ASC')->orderBy('jadwal_dokter.jam_mulai', 'ASC')->get()->getResultArray();
         $tipePen = strtoupper((string) ($penjamin['tipe_penjamin'] ?? $penjamin['jenis_penjamin'] ?? 'UMUM'));
         $isJkn   = $tipePen === 'BPJS';
-        $isToday = $diffDays === 0;
-        $nowTs   = time();
+        $isToday = ($diffDays === 0);
+        $nowDT   = new DateTimeImmutable('now', $tz);
 
         $slots = [];
         foreach ($rows as $row) {
@@ -89,10 +90,13 @@ class PortalCatalogService
             $statusSlot = (string) ($row['status_kuota'] ?? 'TUTUP');
             $sisa       = max(0, $maks - $terpakai);
 
-            $cutoffMenit  = (int) $row['batas_tutup_menit'];
-            $jamSelesaiTs = strtotime($tglPeriksa . ' ' . $row['jam_selesai']);
-            $cutoffTs     = $jamSelesaiTs !== false ? ($jamSelesaiTs - ($cutoffMenit * 60)) : null;
-            $isCutoff     = $isToday && $cutoffTs !== null && $nowTs >= $cutoffTs;
+            $cutoffMenit  = (int) ($row['batas_tutup_menit'] ?? 30);
+            $jamSelesaiDT = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $tglPeriksa . ' ' . $row['jam_selesai'], $tz)
+                ?: DateTimeImmutable::createFromFormat('Y-m-d H:i', $tglPeriksa . ' ' . substr((string) $row['jam_selesai'], 0, 5), $tz);
+            $cutoffDT = $jamSelesaiDT ? $jamSelesaiDT->modify("-{$cutoffMenit} minutes") : null;
+
+            // KRITIS: Cut-off H-0 HANYA berlaku untuk hari ini ($diffDays === 0), JANGAN pernah terapkan pada H-1 (besok)!
+            $isCutoff = $isToday && $cutoffDT !== null && $nowDT >= $cutoffDT;
 
             $bisaDaftar  = ($statusSlot === 'BUKA') && $sisa > 0 && ! $isCutoff;
             $alasanTutup = null;
@@ -101,13 +105,19 @@ class PortalCatalogService
             } elseif ($sisa <= 0) {
                 $alasanTutup = 'Kuota penuh';
             } elseif ($isCutoff) {
-                $alasanTutup = "Cut-off H-0 ({$cutoffMenit} menit sebelum praktik berakhir)";
+                $alasanTutup = "SESI_BERAKHIR (Cut-off H-0, {$cutoffMenit} menit sebelum praktik berakhir)";
             }
 
             // Estimasi jam dilayani (+10 menit per antrean berjalan)
-            $jamMulaiTs  = strtotime($tglPeriksa . ' ' . $row['jam_mulai']);
-            $estimasiTs  = $jamMulaiTs !== false ? min($jamSelesaiTs ?: $jamMulaiTs, $jamMulaiTs + ($terpakai * 600)) : null;
-            $estimasiJam = $estimasiTs !== null ? date('H:i', $estimasiTs) : substr((string) $row['jam_mulai'], 0, 5);
+            $jamMulaiDT  = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $tglPeriksa . ' ' . $row['jam_mulai'], $tz)
+                ?: DateTimeImmutable::createFromFormat('Y-m-d H:i', $tglPeriksa . ' ' . substr((string) $row['jam_mulai'], 0, 5), $tz);
+            $estTs = $jamMulaiDT ? ($jamMulaiDT->getTimestamp() + ($terpakai * 600)) : null;
+            if ($estTs !== null && $jamSelesaiDT) {
+                $estTs = min($jamSelesaiDT->getTimestamp(), $estTs);
+            }
+            $estimasiJam = $estTs !== null
+                ? (new DateTimeImmutable('@' . $estTs))->setTimezone($tz)->format('H:i')
+                : substr((string) $row['jam_mulai'], 0, 5);
 
             $slots[] = [
                 'kuota_harian_id'  => (int) $row['id'],
@@ -126,8 +136,9 @@ class PortalCatalogService
                 'kuota_maks'       => $maks,
                 'kuota_terpakai'   => $terpakai,
                 'sisa_kuota'       => $sisa,
-                'status_slot'      => $statusSlot,
+                'status_slot'      => $isCutoff ? 'SESI_BERAKHIR' : $statusSlot,
                 'is_cutoff_h0'     => $isCutoff,
+                'is_sesi_berakhir' => $isCutoff,
                 'bisa_daftar'      => $bisaDaftar,
                 'alasan_tutup'     => $alasanTutup,
                 'estimasi_jam'     => $estimasiJam,
@@ -135,16 +146,22 @@ class PortalCatalogService
         }
 
         return [
-            'window_valid'      => true,
-            'window_message'    => null,
-            'batas_hari_daftar' => $maxDays,
-            'penjamin'          => [
+            'window_valid'        => true,
+            'window_message'      => null,
+            'batas_hari_daftar'   => $effectiveMax,
+            'penjamin_batas_hari' => $penjaminMax,
+            'max_booking_days'    => $configMax,
+            'today_date'          => $meta['today_date'],
+            'tomorrow_date'       => $meta['tomorrow_date'],
+            'allow_h0'            => $meta['allow_h0'],
+            'diff_days'           => $diffDays,
+            'penjamin'            => [
                 'id'             => (int) $penjamin['id'],
                 'kode_penjamin'  => $penjamin['kode_penjamin'],
                 'nama_penjamin'  => $penjamin['nama_penjamin'],
                 'jenis_penjamin' => $tipePen,
             ],
-            'slots'             => $slots,
+            'slots'               => $slots,
         ];
     }
 }

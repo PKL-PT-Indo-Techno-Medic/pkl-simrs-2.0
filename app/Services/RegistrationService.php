@@ -31,6 +31,60 @@ class RegistrationService
     }
 
     
+    /**
+     * Booking poli online reguler dari Portal E-Pasien:
+     * - Auto-materialize kuota_harian H-0..H+BOOKING_MAX_DAYS_AHEAD secara idempoten.
+     * - Kunci batas maksimal hari efektif = min(penjamin.batas_hari_daftar, BOOKING_MAX_DAYS_AHEAD)
+     *   sehingga H-2/H-3 ke atas ditolak HTTP 422 (kecuali bila membawa skdp_id valid milik pasien).
+     * - Pasien pra-registrasi (BELUM_VERIFIKASI_LOKET) TETAP diizinkan booking online (BOOKED);
+     *   pembatasan verifikasi KTP hanya ada di gerbang Check-in Kios APM.
+     */
+    public function createOnlineBooking(array $input, array $actorUser, string $ipAddress): array
+    {
+        $pasienId   = (int) ($input['pasien_id'] ?? 0);
+        $penjaminId = (int) ($input['penjamin_id'] ?? 0);
+        $tglPeriksa = trim((string) ($input['tgl_periksa'] ?? ''));
+        $skdpId     = isset($input['skdp_id']) && is_numeric($input['skdp_id']) ? (int) $input['skdp_id'] : 0;
+
+        if ($pasienId <= 0 || $penjaminId <= 0 || $tglPeriksa === '') {
+            return $this->fail(422, 'Field pasien_id, jadwal_dokter_id, penjamin_id, dan tgl_periksa wajib diisi.');
+        }
+
+        $penjamin = $this->db->table('penjamin')->where('id', $penjaminId)->get()->getRowArray();
+        if (! $penjamin) {
+            return $this->fail(404, 'Data penjamin tidak ditemukan.');
+        }
+
+        $rollingSvc = new QuotaRollingService();
+        $configMax  = $rollingSvc->getMaxBookingDaysAhead();
+        $rollingSvc->ensureRollingWindow($configMax);
+
+        $isValidSkdp = false;
+        if ($skdpId > 0 && $this->db->tableExists('surat_rencana_kontrol')) {
+            $skdp = $this->db->table('surat_rencana_kontrol')
+                ->select('skdp_id')
+                ->where('skdp_id', $skdpId)
+                ->where('pasien_id', $pasienId)
+                ->where('tgl_rencana_kontrol', $tglPeriksa)
+                ->get()
+                ->getRowArray();
+            $isValidSkdp = ($skdp !== null);
+        }
+
+        $penjaminMax  = (int) ($penjamin['batas_hari_daftar'] ?? 5);
+        $effectiveMax = $isValidSkdp ? $penjaminMax : min($penjaminMax, $configMax);
+
+        try {
+            $rollingSvc->assertValidBookingDate($tglPeriksa, $effectiveMax);
+        } catch (DomainException $e) {
+            return $this->fail(422, $e->getMessage());
+        }
+
+        $input['kanal_daftar'] = strtoupper(trim((string) ($input['kanal_daftar'] ?? 'EPASIEN'))) ?: 'EPASIEN';
+
+        return $this->createBooking($input, $actorUser, $ipAddress);
+    }
+
     public function createBooking(array $input, array $actorUser, string $ipAddress): array
     {
         // =====================================================================
